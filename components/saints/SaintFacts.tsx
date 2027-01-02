@@ -26,7 +26,8 @@ export function SaintFacts({ saint }: { saint: Pick<Saint, "born" | "reposed" | 
   return (
     <dl className="grid grid-cols-2 gap-x-6 gap-y-4 lg:hidden">
       {facts.map((f) => (
-        <div key={f.labelKey} className="min-w-0">
+        // The last one alone in its row has the whole of it: several feast days stand on one line.
+        <div key={f.labelKey} className="min-w-0 last:odd:col-span-2">
           <dt className="font-sans text-caption text-quiet">
             <T k={f.labelKey} />
           </dt>

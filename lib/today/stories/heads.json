@@ -4,6 +4,7 @@
   "apostle-timothy": { "day": "01-22", "minutes": 1, "hook": "In a prison in Rome, the Apostle Paul is writing his last letter.", "kept": "In a prison in Rome, the Apostle Paul is writing his last letter." },
   "athanasius-the-great": { "day": "01-18", "minutes": 1, "hook": "A boy plays bishop on the beach, and baptizes his playmates.", "kept": "“It is a cloud which soon vanishes away.”" },
   "clement-of-ancyra": { "day": "01-23", "minutes": 1, "hook": "A dying mother asks her son for one favor.", "kept": "“whoso shall receive one such little child in my name receiveth me.”", "from": "Matthew 18:5" },
+  "cyrus-and-john": { "day": "01-31", "minutes": 1, "hook": "A soldier is looking for a doctor, but not to be healed.", "kept": "“freely ye have received, freely give.”", "from": "Matthew 10:8" },
   "ephraim-the-syrian": { "day": "01-28", "minutes": 1, "hook": "He is in prison for sheep he never stole.", "kept": "“In this day so sweet, let us not be harsh!”" },
   "euthymius-the-great": { "day": "01-20", "minutes": 1, "hook": "Four hundred travelers are at the door, and the bread is nearly gone.", "kept": "“God loveth a cheerful giver.”", "from": "2 Corinthians 9:7" },
   "george-the-chozebite": { "day": "01-08", "minutes": 1, "hook": "A lion lies at his door, and he tells it to move.", "kept": "“They that sow in tears shall reap in joy.”", "from": "Psalms 125:5", "waits": true },

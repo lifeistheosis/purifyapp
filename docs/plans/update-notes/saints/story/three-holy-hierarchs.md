@@ -46,7 +46,7 @@
 > **10 · Take this with you today**  
 > Seven hundred years earlier, Gregory said of Basil and himself: “We struggled, not each to gain the first place for himself, but to yield it to the other; for we made each other’s reputation to be our own.”  
 > *Yield: give up. Reputation: good name*  
-> <sub>St. Gregory the Theologian, Funeral Oration on the Great S. Basil, Bishop of Cæsarea in Cappadocia, Gregory, Oration XLIII (Funeral Oration on the Great S. Basil, Bishop of Cæsarea in Cappadocia), 20</sub>  
+> <sub>St. Gregory the Theologian, Funeral Oration on the Great S. Basil, Bishop of Cæsarea in Cappadocia, Oration XLIII, 20</sub>  
 > <sub>On the picture that is sent: St. Gregory the Theologian, of St. Basil and himself</sub>
 
 269 words, 1 minute to read by the app's own measure, 180 words a minute.

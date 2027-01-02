@@ -21,7 +21,7 @@ import { orthodoxPascha } from "@/lib/calendar/pascha";
 import { getMessages } from "@/lib/i18n";
 import { FIGURES } from "@/lib/readAloud/covers";
 import { COVER_ART } from "@/lib/reading/coverArt";
-import { feastDayIn } from "@/lib/saints/feastDay";
+import { feastDaysIn } from "@/lib/saints/feastDay";
 import { getSaint } from "@/lib/saints/saints";
 import { WALKTHROUGHS } from "@/lib/walkthroughs";
 import {
@@ -276,7 +276,7 @@ describe("the note sheet", () => {
       const name = out.indexOf(`>${html(words[job.nameKey])}</p>`);
       expect(icon, `${code} icon`).toBeGreaterThan(-1);
       expect(name, `${code} name`).toBeGreaterThan(icon);
-      expect(out, code).toContain(`${html(words["saints.feastLabel"])} ${html(feastDayIn(job.feast, code))}`);
+      expect(out, code).toContain(`${html(words["saints.feastLabel"])} ${html(feastDaysIn([job.feast], code))}`);
       expect(out.indexOf(html(words[job.churchKey])), `${code} lines`).toBeGreaterThan(name);
       expect(out.indexOf(html(words["walk.place.ausis.line"])), `${code} place`).toBeGreaterThan(out.indexOf(html(words[job.churchKey])));
       // The icon is beside the name it shows, so a screen reader hears the name once.

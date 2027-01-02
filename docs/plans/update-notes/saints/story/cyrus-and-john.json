@@ -1,0 +1,54 @@
+{
+  "slug": "cyrus-and-john",
+  "minutes": 1,
+  "cards": [
+    {
+      "title": "Sts. Cyrus and John",
+      "day": "January 31",
+      "text": "A soldier is looking for a doctor, but not to be healed. He has given up rank and riches, and wants to live like this man."
+    },
+    {
+      "text": "The doctor is Cyrus of Alexandria. There, the Church tells, he healed the sick and took no money. He told them about Christ, and many believed.",
+      "gloss": "Alexandria: a great city in Egypt"
+    },
+    {
+      "text": "It is the early 300s. Christians are being hunted. The governor ordered Cyrus seized, so he left for Arabia. There he lives as a monk, and heals by prayer alone.",
+      "gloss": "Arabia: here, the land next to Egypt. Monk: a man who leaves everything to live for God alone"
+    },
+    {
+      "scene": "desert",
+      "text": "The soldier is John, from Edessa. He looks for Cyrus in Alexandria, then in Arabia. At last he finds him, and stays.",
+      "gloss": "Edessa: today Urfa, in Turkey"
+    },
+    {
+      "text": "Then the two hear of a mother, Athanasia, in prison for Christ with her three daughters. Theoctiste is fifteen, Theodota thirteen, Eudoxia eleven."
+    },
+    {
+      "scene": "gate",
+      "text": "Cyrus fears that girls so young may lose heart. If he goes to them, he can be seized himself. He goes, and John with him."
+    },
+    {
+      "text": "Do not be afraid, they tell the girls. Remember what the Lord said: “he that endureth to the end shall be saved.”",
+      "gloss": "Endureth: holds on",
+      "cite": { "kind": "scripture", "book": "matthew", "chapter": 10, "from": 22 }
+    },
+    {
+      "text": "The governor seizes both men too. He offers them honors if they leave Christ, then has them tortured in front of the girls. No one gives Christ up. All six die by the sword."
+    },
+    {
+      "text": "A hundred years later, the bishop opens the tomb of Cyrus and John, to bring them to a church where the sick can pray. Nobody can tell their bones apart. So the two stay together.",
+      "gloss": "The bishop: St. Cyril, the chief shepherd of the Christians of Alexandria"
+    },
+    {
+      "title": "Take this with you today",
+      "text": "Come here, the bishop tells the sick. Here nothing is sold. For the Lord told those He sent to heal: “freely ye have received, freely give.”",
+      "gloss": "Freely: as a gift, without payment",
+      "cite": { "kind": "scripture", "book": "matthew", "chapter": 10, "from": 8 }
+    }
+  ],
+  "doors": {
+    "orthodox": { "label": "Read their life", "href": "/saints/cyrus-and-john" },
+    "learning": { "label": "How the Church prays over the sick", "href": "/dictionary#holy-unction" },
+    "new": { "label": "Read where Jesus says this", "href": "/bible/matthew/10#v5" }
+  }
+}

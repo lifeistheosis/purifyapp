@@ -854,7 +854,7 @@ export const LIFE_SOURCE_BOOKS = {
     publicDomain: true,
     at: "https://archive.org/details/assemani-et-alii-1732-1746-ephraem-syri-opera-omnia-gr-lt-1",
   },
-  // What is certain of his life and what is not: the four bishops and three sieges of Nisibis, the year 363, his cell, his works, his Testament, and the day and the year of his death.
+  // What is certain of his life and what is not: the four bishops and three sieges of Nisibis, the year 363, his cell, his works, his Testament, and the day and the year of his death. That his hymns are in verse, and his sermons usually too.
   gwynn: {
     name: "John Gwynn, Introductory Dissertation on Ephraim the Syrian (Nicene and Post-Nicene Fathers, Series 2, Volume 13, 1898)",
     publicDomain: true,
@@ -973,6 +973,48 @@ export const LIFE_SOURCE_BOOKS = {
     name: "The Acts of the Apostles (11:26), King James Version",
     publicDomain: true,
     at: "https://purifyapp.net/bible/acts/11",
+  },
+  // His birth in Alexandria, that he took no money, Arabia, John and his search, the mother and her daughters with their years, the death of the six, Rome and Munich, and the prayer of those who cannot sleep.
+  oca0131: {
+    name: "The Orthodox Church in America, Lives of the Saints, January 31",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/01/31",
+  },
+  // Canopus and the year 311, Menouthis and its evil spirits, the angel, St. Cyril, and the healings.
+  oca0628: {
+    name: "The Orthodox Church in America, Lives of the Saints, June 28",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/06/28",
+  },
+  // The oldest witness. Homily 2: why he looked for martyrs, the monk and the soldier, the bones that could not be told apart. Homily 3: the place of healing without trade, and Matthew 10:8. The note of Angelo Mai under it: the church of Abba Cyrus, and Abukir.
+  cyrilRelics: {
+    name: "St. Cyril of Alexandria, three short homilies for the moving of the relics of Sts. Cyrus and John (Migne, Patrologia Graeca 77, columns 1099 to 1106), in Greek and Latin",
+    publicDomain: true,
+    at: "https://archive.org/details/bim_early-english-books-1641-1700_patrologiae-cursus-completus-_1859_77",
+  },
+  // Preface 1, 3 and 4: his eyes, the two short homilies, the seventy miracles. Praise 9: what the doctors said, and how he was healed. 11: the monk and the soldier. 18: the names, the years and the governor. 23: the day, and the two coffins. 24 to 27: Menouthis, the angel, and the one tomb.
+  sophronius0131: {
+    name: "St. Sophronius of Jerusalem, Praise and Miracles of Sts. Cyrus and John (Migne, Patrologia Graeca 87, part 3, columns 3379 to 3676), in Greek and Latin",
+    publicDomain: true,
+    at: "https://archive.org/details/patrologicursus97migngoog",
+  },
+  // The first, by its numbers: 6 the sickbeds, 7 the governor and Arabia, 8 John, and the fear for the girls, 9 the honors, 10 what the girls were made to see. The second: what the two told the girls in the words of the Lord (columns 3689 to 3692), and the two coffins (3693).
+  olderlives0131: {
+    name: "Two older Lives of Sts. Cyrus and John, by writers who are not named (Migne, Patrologia Graeca 87, part 3, columns 3677 to 3696), in Greek and Latin",
+    publicDomain: true,
+    at: "https://archive.org/details/patrologicursus97migngoog",
+  },
+  // Columns 1229 to 1250, by its numbers: 7 the sickbeds, 8 the governor, the Lord’s word about fleeing, Arabia and prayer alone, 9 John, the mother and the girls, 10 to 13 the judge, the deaths and the two coffins.
+  metaphrast0131: {
+    name: "The Life of Sts. Cyrus and John, in the collection of St. Symeon the Metaphrast (Migne, Patrologia Graeca 114), in Greek and Latin",
+    publicDomain: true,
+    at: "https://archive.org/details/bim_early-english-books-1641-1700_patrologiae-cursus-completus-_1864_114",
+  },
+  // Page 431: the name Anargyroi, without silver, Edessa, the day of Athanasia and her daughters, and why St. Sophronius wrote.
+  nikodemos0131: {
+    name: "St. Nikodemos of the Holy Mountain, Synaxarist I, January 31, in Greek",
+    publicDomain: true,
+    at: "https://archive.org/details/synaxariststndde01nikouoft",
   },
 } as const satisfies Record<string, LifeSourceBook>;
 
@@ -1288,6 +1330,15 @@ export const LIFE_SOURCES: Readonly<Record<string, readonly (readonly LifeSource
     ["ignatiusLetters", "eusebiusIgnatius"],
     ["ignatiusRomans", "eusebiusIgnatius"],
     ["oca1220", "oca0129", "chrysostomIgnatius", "jerome", "evagrius"],
+  ],
+  "cyrus-and-john": [
+    ["oca0131", "metaphrast0131", "olderlives0131", "nikodemos0131", "hapgood"],
+    ["metaphrast0131", "olderlives0131", "oca0131"],
+    ["oca0131", "metaphrast0131", "nikodemos0131", "sophronius0131"],
+    ["oca0131", "oca0628", "metaphrast0131", "olderlives0131", "sophronius0131"],
+    ["metaphrast0131", "olderlives0131", "sophronius0131", "oca0131", "oca0628"],
+    ["cyrilRelics", "sophronius0131", "oca0628"],
+    ["sophronius0131", "cyrilRelics", "oca0131", "oca0628", "hapgood", "nikodemos0131"],
   ],
 };
 

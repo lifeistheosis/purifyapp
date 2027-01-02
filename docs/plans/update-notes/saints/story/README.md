@@ -78,7 +78,7 @@ On January 2, 2027, 08:14 UTC. A story opens on Today only on the day its first 
 | January 28 | St. Ephraim the Syrian | On the branch |
 | January 29 | St. Ignatius of Antioch, the return of his relics | On the branch |
 | January 30 | The Three Holy Hierarchs | On the branch |
-| January 31 | Sts. Cyrus and John | Written, and being checked |
+| January 31 | Sts. Cyrus and John | On the branch |
 | February 1 to 6 | St. Tryphon; the Meeting of the Lord (a feast, no story); Sts. Symeon and Anna; St. Isidore of Pelusium; St. Agatha; St. Photius | Being written, each new saint with a page |
 
 January 6 is the Theophany, and has no saint's story. A day of several saints with no page of their own (January 30) has a name of its own in `DAY_ICONS` (`lib/today/firstScreen.ts`), with the day's icon; its doors are theirs.

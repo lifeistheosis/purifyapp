@@ -85,6 +85,9 @@ export const LIFE_QUOTES: Readonly<Record<string, readonly { words: string; cite
   "ignatius-of-antioch": [
     { words: "Now I begin to be a disciple.", cite: { kind: "work", saint: "ignatius-of-antioch", work: "epistle-to-the-romans", section: 6, paragraph: 0 } },
   ],
+  "cyrus-and-john": [
+    { words: "freely ye have received, freely give.", cite: { kind: "scripture", book: "matthew", chapter: 10, from: 8 } },
+  ],
 };
 
 /**

@@ -2,7 +2,7 @@
 
 My record, for the Overseer and the next chat. His notes in his own words: `../notes.md`. The first step is to count, to find and to prepare. Since January 2, 2027 what is ready goes straight onto the branch (`../all-in.md`), and what waits for a priest's look stands in Ven's own test build alone.
 
-**At work, January 2, 2027, 07:45 UTC:** the stories and full lives of January 27 to 31 are written and with their checker. Each day's saints and feasts are being put into Spanish, Portuguese and Italian come after. Then February, where ten days still have no saint's page at all.
+**At work, January 2, 2027, 08:30 UTC:** every day of January has its saint's story and his whole life. Each day's saints and feasts are written in Spanish and are being read by a second reader, who also holds the calendar's English to two Church calendars; Portuguese and Italian come after. February is being written, where ten days still have no saint's page at all.
 
 **Ven's answers, January 1, 2027.** At 19:32 UTC, "Nine old icons in place of new ones": **No,** the nine stay as they are. "Eight saints: a drawing, or wait for an icon?": **Wait for an icon.** And at 23:54 UTC, "The saint of the day tells his story": **Yes.**
 
@@ -19,7 +19,7 @@ My record, for the Overseer and the next chat. His notes in his own words: `../n
 | 1k | N52, the second sheet: the twenty-one old painted icons of the build, on three sides, those with a question first | `icons-for-a-priest-2.pdf` | Ready. It waits for a place in the envelope for his priest |
 | 1d | N52, the works free in English and not here | `works.md` | Half done, a draft |
 | 1i | N52, one word of the *Life of Antony*, as the book prints it | `patches.md`, `life-of-antony.patch` | **On the branch** since January 2 |
-| 2 | N33, the saint of the day in cards | `story/README.md`: how each is made, and the days. Each saint there: `<slug>.md` and `<slug>.json` | **On the branch:** every day of January from the 2nd to the 30th has its saint's story, but the 6th (the Theophany). The 8th and the 9th stand in Ven's own test build alone. Each was checked by one who had not written it |
+| 2 | N33, the saint of the day in cards | `story/README.md`: how each is made, and the days. Each saint there: `<slug>.md` and `<slug>.json` | **On the branch:** every day of January from the 2nd to the 31st has its saint's story, but the 6th (the Theophany). The 8th and the 9th stand in Ven's own test build alone. Each was checked by one who had not written it |
 | 3 | N51, the list of Hispanic saints | `hispanic-saints.md`, `hispanic-saints.json` | **Done,** and read again by one who had not written it. For Ven and his priest: five questions stand in it |
 | 3b | N51 and N52, the first fourteen of them, each with a page in English and in Spanish, and eight old books | `hispanic/`, a sheet of sources for each; `docs/editorial/ingest-review/spain-and-portugal.md` for the books; the clergy's questions are items 46 and 47 of `docs/editorial-standards.md` | **On the branch** since January 2. Each was checked by one who had not written it. Four of the books (St. Gregory's letters to St. Leander, and three of St. Pacian) stand in Ven's own test build alone, for his priest |
 | 5 | N51 and N54, each day's saints and feasts in Spanish, Portuguese and Italian ("That much", January 1) | `docs/languages.md`, "Each day's saints and feasts" | Begun with Spanish on January 2 |
@@ -79,12 +79,12 @@ Written by `count.mjs` from the app's own files. Every one of the 296 pictures w
 
 | His line | Stands at |
 |---|---|
-| N33, "clicking the saint of the day tells its story in a engaging and brief way. 1-10 cards" | **Done for January 2 to 26,** but the 6th, a feast. January 27 to 31 are written and being checked. February and the rest of the year are not written yet |
+| N33, "clicking the saint of the day tells its story in a engaging and brief way. 1-10 cards" | **Done for January 2 to 31,** but the 6th, a feast. February is being written. The rest of the year is not written yet |
 | N33, "kinda like a daily breif rundown", fitted to what somebody picked at the first steps | Suggestions' own part of Today. The story itself is the same for everyone; its last card has three doors, for who is Orthodox, who is learning and who is new |
 | N51, "a Spanish full revamp on the app" | The menus and the Bible are others' parts and largely there. From this section: fourteen lives in Spanish. Each day's saints are being written. The other lives and the Fathers' works are not begun |
 | N51, "and Hispanic saints" | The list is done. Fourteen have their pages. Their icons are missing but for St. Vincent's |
 | N52, "ALL of the saints updated" | Not done. Every saint is counted, none is skipped, and they are taken in batches by the coming feasts |
-| N52, "biography updated (if needed)" | Since January 1 every saint of January 2 to 29 who stands on Today, and the fourteen of Spain. The other short entries wait for their batch |
+| N52, "biography updated (if needed)" | Since January 1 every saint of January 2 to 31 who stands on Today, and the fourteen of Spain. The other short entries wait for their batch |
 | N52, "works updated (if found)" | Eleven old books since January 1. What is free for twenty more Fathers is in `works.md` |
 | N52, "icons uploaded (all saints required)" | Thirty-seven old icons found and cut, all in Ven's own test build until his priest has looked. 52 saints of the count, and thirteen of Spain, still have none |
 | N54, "saints and their works" in Portuguese and Italian | Not begun. Each day's saints come first, by the Spanish example |
