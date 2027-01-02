@@ -75,7 +75,7 @@ import {
   type TheologyEntry,
 } from "@/lib/search/engine";
 import { inReadersLanguage } from "@/lib/search/match";
-import { SEARCH_OPEN_EVENT, placeOf } from "@/lib/search/open";
+import { SEARCH_OPEN_EVENT, placeOf, wordsOf } from "@/lib/search/open";
 import {
   DOORS,
   DOOR_HINT,
@@ -244,9 +244,9 @@ export function CommandPalette() {
   // Where the browser can tell: the keyboard up over the screen's foot.
   const keyboard = useKeyboardUp();
 
-  const show = useCallback((place?: string) => {
+  const show = useCallback((place?: string, words = "") => {
     setTurn(turnFor(place ?? placeForPath(window.location.pathname)));
-    setQuery("");
+    setQuery(words);
     setSubmitted(false);
     setExpanded(new Set());
     setActive(0);
@@ -288,7 +288,7 @@ export function CommandPalette() {
   // keyboard only for focus given inside the reader's own tap.
   useEffect(() => {
     function onOpen(e: Event) {
-      flushSync(() => show(placeOf(e)));
+      flushSync(() => show(placeOf(e), wordsOf(e)));
       inputRef.current?.focus();
     }
     window.addEventListener(SEARCH_OPEN_EVENT, onOpen);

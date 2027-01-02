@@ -19,13 +19,13 @@
 /** Dispatched on window to open the search from anywhere. */
 export const SEARCH_OPEN_EVENT = "purify:search-open";
 
-/** What an opening says: the place it was opened from, when it names one. */
-export type SearchOpenDetail = { place?: string };
+/** What an opening says: the place it was opened from, when it names one, and the words it begins with, when it has them. */
+export type SearchOpenDetail = { place?: string; words?: string };
 
-/** Open the one search, turned to `place` when one is given. */
-export function openSearch(place?: string): void {
+/** Open the one search, turned to `place` when one is given, with `words` typed already where they are given. */
+export function openSearch(place?: string, words?: string): void {
   if (typeof window === "undefined") return;
-  const detail: SearchOpenDetail = place ? { place } : {};
+  const detail: SearchOpenDetail = { ...(place ? { place } : {}), ...(words ? { words } : {}) };
   window.dispatchEvent(new CustomEvent<SearchOpenDetail>(SEARCH_OPEN_EVENT, { detail }));
 }
 
@@ -35,4 +35,10 @@ export function placeOf(event: Event): string | undefined {
   if (!detail || typeof detail !== "object") return undefined;
   const place = (detail as { place?: unknown }).place;
   return typeof place === "string" && place.trim() ? place.trim() : undefined;
+}
+
+/** The words an opening brought with it, or none. */
+export function wordsOf(event: Event): string {
+  const words = (event as CustomEvent<{ words?: unknown } | null>).detail?.words;
+  return typeof words === "string" ? words.trim() : "";
 }
