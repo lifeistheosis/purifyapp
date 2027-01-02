@@ -49,4 +49,28 @@ describe("the visible part of the screen", () => {
     s.move({ scale: 2, height: 420 });
     expect(read()).toEqual({ top: 0, height: 844 });
   });
+
+  it("tells a phone on its side from a tablet whose keys are up", async () => {
+    const aside = async (width: number, height: number, keys: number) => {
+      vi.resetModules();
+      const s = screen(width, height);
+      Object.assign(s.win, { innerWidth: width });
+      vi.stubGlobal("window", s.win);
+      const { onItsSide } = await import("../viewport");
+      const before = onItsSide();
+      // The Android app's window grows shorter with the keys, a step for every frame (build 98).
+      for (const left of [height - keys / 2, height - keys]) {
+        Object.assign(s.win, { innerHeight: left });
+        s.move({ height: left });
+        expect(onItsSide()).toBe(before);
+      }
+      return before;
+    };
+    expect(await aside(964, 434, 220)).toBe(true);
+    expect(await aside(844, 390, 200)).toBe(true);
+    expect(await aside(1024, 768, 350)).toBe(false);
+    expect(await aside(1280, 800, 400)).toBe(false);
+    expect(await aside(390, 844, 336)).toBe(false);
+    expect(await aside(320, 548, 260)).toBe(false);
+  });
 });

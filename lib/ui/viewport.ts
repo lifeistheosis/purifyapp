@@ -133,6 +133,21 @@ export function screenHeight(): number {
   return Math.max(tallest.height, window.innerHeight);
 }
 
+/**
+ * A phone on its side: as wide as a tablet, with no height to spare (under 561px, as the player's own rule says). By the
+ * height with no keyboard, or a tablet on its side would be taken for one while the keys are up.
+ */
+export function onItsSide(): boolean {
+  return window.innerWidth >= 640 && screenHeight() < 561;
+}
+
+const notAside = () => false;
+
+/** The same, read live. False on the server and before hydration. */
+export function useOnItsSide(): boolean {
+  return useSyncExternalStore(subscribeFrame, onItsSide, notAside);
+}
+
 const noKeyboard = () => false;
 
 /**
