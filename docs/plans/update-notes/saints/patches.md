@@ -2,13 +2,14 @@
 
 Each is its own file, made over the branch and over `origin/main`. After a patch goes in, `node scripts/page-dates.mjs` gives the page its new day: the push guard asks for it on a push to `main`.
 
-## Where each stands, January 1, 2027, 19:55 UTC
+## Where each stands, January 2, 2027, 00:45 UTC
 
 | The patch | What it is | Where it stands |
 |---|---|---|
 | `seraphim`, `seraphim-more`, `malachi`, `anthony`, `xenia` | Four saints of January, made true | **Live** with the website's January update. Looked at on [St. Seraphim's](https://purifyapp.net/saints/seraphim-of-sarov), [the Prophet Malachi's](https://purifyapp.net/saints/prophet-malachi), [St. Anthony's](https://purifyapp.net/saints/anthony-the-great) and [St. Xenia's](https://purifyapp.net/saints/xenia-of-rome) pages |
 | `new-icons.patch` | The first pictures of thirteen saints | Ready. Waits for his priest's look (`icons-for-a-priest.pdf`), then for Ven's tap |
 | `lighter-icons.patch` | Nine icons at the size a screen draws them | Ready, for the same round |
+| `life-of-antony.patch` | One word of a Father's book, as it is printed | Ready, for any round |
 | `old-icons-nine.patch` | January 1, 2027. Old icons for nine saints, in place of today's pictures | **Not laid on.** Ven said No on January 1, 19:32 UTC. Kept since each picture is found, proved and cut, should he ever ask for one |
 | `old-icons-drawn.patch` | January 1, 2027. Drawings of about 1600 for eight saints | **Not laid on.** Ven said "Wait for an icon" on January 1, 19:32 UTC. Kept since the drawing is still the only old free picture found of each |
 | `old-icons.patch` | January 1, 2027. The two before it in one, all seventeen | **Not laid on,** by the same two answers. Kept since the halves cannot lie on each other, and this one shows how they go together |
@@ -149,6 +150,13 @@ All are public domain or CC0, so none needs a name beside it: each old address l
 
 **`lighter-icons.patch`.** Nine pictures were larger than any screen draws them: up to 800 high, where a phone draws 728. At 640 high they weigh 601 KB less, under the same names. Beside each other at a phone's own pixels no difference was seen. So with the thirteen in, the apps are 40 KB lighter than today, and not 561 KB heavier. Not touched: St. John Chrysostom, St. Justinian and the Fathers of Sinai, which posts and shared pictures draw larger. It lies on alone, in any order, and cannot be taken off with `-R` (the old pictures are in git).
 
+## One word of the Life of Antony
+
+**`life-of-antony.patch`.** The app's *Life of Antony*, chapter 3, says that he did not turn back "to his own palace". The book says "to his own **place**": [page 196](https://archive.org/details/cu31924096463454/page/n293) of the Nicene and Post-Nicene Fathers, Second Series, volume IV. He was a farmer's son, and had no palace. The same text stands on two pages, St. Anthony's and St. Athanasius's, so the patch mends both files, one word in each.
+
+- Found by the one who checked his story in cards. Then the app's whole Life was laid beside the scan by machine: no sentence is missing or added, and one more letter differs, in chapter 57. The app has "thou shalt see", where the book printed "thou shall see". That one is left.
+- It lies on the branch and on `origin/main`. With it in, the 2,776 tests of the saints, the citations, the reading and the library pass (January 2, 2027, 00:39 UTC).
+
 ## The sheet for one who knows icons
 
 **`icons-for-a-priest.pdf`: the thirteen, on three sides**, in the look of the other papers for his priest (`../prayers/README.md`): each picture, its saint and day, what it is, how he is named on it, its page, and Yes, No and a line. The nine and the eight were on an earlier print of January 1 and are out since his answers. To print it again, lay `new-icons.patch` on and run `node docs/plans/update-notes/saints/icons-for-a-priest.mjs`. It takes names, days and addresses from the app's own record, and stops at a picture without its rights.
@@ -156,6 +164,7 @@ All are public domain or CC0, so none needs a name beside it: each old address l
 ## Checked, January 1, 2027, 19:55 UTC
 
 - **What would go in now, the thirteen and the lighter icons, with the five of January under them:** typecheck 0 errors, and 4,615 tests pass over the folders they touch, none fails. Both patches lie on the branch and on `origin/main`.
-- **Earlier that day, with the nine in as well:** the whole unit suite, 20,289 tests, none failed, and lint clean.
+- **Again on January 2, 2027, 00:01 UTC,** over the branch as it is since the three new names, the fixes' test for pictures that are not there among them: 2,787 tests of the saints, the credits and the journal pass, none fails.
+- **Earlier on January 1, with the nine in as well:** the whole unit suite, 20,289 tests, none failed, and lint clean.
 - Every one of the pages was opened in a browser as a phone shows it (393 by 852, at 2.8), and every picture was looked at in both round frames. None is among the pictures with white at an edge.
 - **Not run:** the whole suite and lint without the nine, the apps' builds and the website's, and `scripts/page-dates.mjs`, which the push to `main` asks for.
