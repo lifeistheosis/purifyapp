@@ -1,0 +1,7 @@
+{
+  "shots": [
+    { "say": "Discover as it opens: one great picture, and ten of the twelve doors on the first screen", "open": "/discover/", "store": { "purify:level": "practicing", "purify:background": "orthodox" } },
+    { "say": "A short scroll, and all of it is there", "open": "/discover/", "do": [["end"], ["wait", 700]], "store": { "purify:level": "practicing", "purify:background": "orthodox" } },
+    { "say": "In Light", "open": "/discover/", "look": "parchment", "store": { "purify:level": "practicing", "purify:background": "orthodox" } }
+  ]
+}

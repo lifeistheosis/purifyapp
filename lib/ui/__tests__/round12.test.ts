@@ -323,7 +323,8 @@ describe("5. Prayers in four parts", () => {
 
 describe("2. Discover's doors as tiles, and Arrange sections", () => {
   // The tiles took their own pictures on 2026-12-24 (his word: "can you make this design the standard?") and the
-  // wide box with its line inside on 2026-12-27 (note 66); lib/discover/__tests__/doorGrid.test.ts holds that. This holds what round 12 brought and stays.
+  // wide box with its line inside on 2026-12-27 (note 66), which the computer keeps; the phone's stand as a wall
+  // (lib/discover/__tests__/doorWall.test.ts). This holds what round 12 brought and stays.
   const discover = read("components/mobile/DiscoverMobile.tsx");
   const library = read("components/discover/DiscoverLibrary.tsx");
   const tiles = read("components/discover/DoorTiles.tsx");
@@ -336,7 +337,7 @@ describe("2. Discover's doors as tiles, and Arrange sections", () => {
   });
 
   it("each tile is its picture, wide, melting into the ground its words stand on", () => {
-    expect(tiles).toContain('className="tile relative block aspect-[11/5] overflow-hidden rounded-[22px] md:aspect-[16/9]"');
+    expect(tiles).toContain('className="tile relative block aspect-[16/9] overflow-hidden rounded-[22px]"');
     // The picture as one masked layer, as a band's is: a shade laid over it showed a hair of the picture round the corners.
     expect(tiles).toContain('<span aria-hidden data-tile-picture="" className="tile-picture absolute inset-0">');
     expect(read("app/globals.css")).toMatch(/\.tile-picture \{\s*-webkit-mask-image: linear-gradient\(to top, rgb\(0 0 0 \/ 0\) 0%/);
