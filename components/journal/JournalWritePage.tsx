@@ -80,6 +80,7 @@ import { pageIsEmpty, parsePage } from "@/lib/journal/page";
 import { takeJournalOpen } from "@/lib/journal/quoteInJournal";
 import { noteVerse } from "@/lib/journal/waiting";
 import { goBack } from "@/lib/nav/goBack";
+import { choiceColumns } from "@/lib/ui/choiceColumns";
 import { movePage } from "@/lib/ui/inPageMove";
 import { setOverlayOpen } from "@/lib/ui/overlay";
 import { softTick } from "@/lib/ui/softTick";
@@ -166,18 +167,24 @@ function Head({ onBack, onDone, doneDisabled = true, written = null }: { onBack?
       data-journal-head=""
       className="journal-write-head topbar-safe sticky top-0 z-30 border-b border-line bg-page"
     >
-      <div data-bar-part="" className="relative mx-auto flex h-12 max-w-[760px] items-center justify-between gap-2 px-2">
+      <div data-bar-part="" className="mx-auto grid h-12 max-w-[760px] grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center gap-2 px-2">
         <button
           type="button"
           aria-label={t("nav.back")}
           data-journal-back=""
           onClick={onBack ?? (() => goBack(router, JOURNAL_HREF))}
-          className={`${TOP_PLATE} tap-press text-ink`}
+          className={`${TOP_PLATE} tap-press justify-self-start text-ink`}
         >
           <ChevronLeft {...TOP_ICON} className="rtl:-scale-x-100" />
         </button>
-        {/* The day, as the small line, in the middle of the bar whatever stands at its ends. */}
-        <p suppressHydrationWarning data-journal-written={written ? "" : undefined} className="ui-caption pointer-events-none absolute inset-x-[88px] text-center font-semibold">
+        {/* The day, as the small line, in the middle of the bar whatever stands at its ends, and never over either: with the
+            phone's larger letters it grows by a third at most, and takes two lines. */}
+        <p
+          suppressHydrationWarning
+          data-journal-written={written ? "" : undefined}
+          className="ui-caption text-balance text-center font-semibold"
+          style={{ fontSize: "min(13px, 17px / var(--letters, 1))", lineHeight: 1.2 }}
+        >
           {day}
         </p>
         <button
@@ -185,7 +192,7 @@ function Head({ onBack, onDone, doneDisabled = true, written = null }: { onBack?
           onClick={onDone}
           disabled={doneDisabled}
           data-journal-done=""
-          className="ui-quiet ui-small ui-on hit-44 me-1.5 shrink-0"
+          className="ui-quiet ui-small ui-on hit-44 me-1.5 justify-self-end"
         >
           {t("common.done")}
         </button>
@@ -309,7 +316,7 @@ function Writing({ first, fromVerse }: { first: JournalDraft; /** Opened from it
             // one form. A tap on one holds the cursor where it is, as the
             // page's control does: the keyboard stays up and the words keep
             // their place.
-            <div role="radiogroup" aria-label={t("journal.kindLabel")} data-journal-kinds="" className="ui-choice mt-5">
+            <div role="radiogroup" aria-label={t("journal.kindLabel")} data-journal-kinds="" className="ui-choice mt-5 grid" style={{ gridTemplateColumns: choiceColumns(JOURNAL_KINDS.length, JOURNAL_KINDS.map((k) => t(KIND_KEY[k]))) }}>
               {JOURNAL_KINDS.map((k) => (
                 <button
                   key={k}

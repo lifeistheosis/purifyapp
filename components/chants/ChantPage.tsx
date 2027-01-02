@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { NewOnPage } from "@/components/library/NewMarks";
@@ -26,6 +26,7 @@ import { useOwnPlayer } from "@/lib/player/pagePlayer";
 import { openNowPlaying } from "@/lib/player/sheet";
 import { usePersistentAudio } from "@/lib/prayers/persistentAudioStore";
 import { movePage } from "@/lib/ui/inPageMove";
+import { useOpenKept } from "@/lib/ui/openKept";
 
 import { ChantAbout } from "./ChantAbout";
 import { openChantDoor, useChantDoor } from "./ChantDoors";
@@ -135,6 +136,17 @@ export function ChantPage({ chant, row, related }: { chant: Chant; row: ChantInd
   const door = useChantDoor();
   const part: ChantDoor = door === "about" ? "about" : "words";
   const [listing, setListing] = useState(false);
+
+  // While it sings, About scrolls in its own box and not the page, so its place is kept by hand for the way back from the
+  // psalm or the chant it led to.
+  const about = useRef<HTMLDivElement>(null);
+  const { begin: aboutAt, keep: keepAbout } = useOpenKept("about", 0);
+  const aboutPlaced = useRef(false);
+  useLayoutEffect(() => {
+    if (!begun || part !== "about" || aboutPlaced.current) return;
+    aboutPlaced.current = true;
+    if (aboutAt) about.current?.scrollTo({ top: aboutAt, behavior: "instant" });
+  }, [begun, part, aboutAt]);
 
   // The timed words, asked for as the page opens, so they light at once.
   useEffect(() => warmTiming(indexVariant), [indexVariant]);
@@ -263,7 +275,7 @@ export function ChantPage({ chant, row, related }: { chant: Chant; row: ChantInd
           </div>
 
           {/* In the page's first markup, hidden, so a search engine reads it. */}
-          <div {...panel("about")} className="chant-panel">
+          <div {...panel("about")} ref={about} onScroll={(e) => keepAbout(e.currentTarget.scrollTop)} className="chant-panel">
             <ChantAbout chant={chant} variant={variant} related={related} />
           </div>
         </div>

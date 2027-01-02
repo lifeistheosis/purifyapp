@@ -10057,8 +10057,10 @@ html.is-native :is(input, textarea, select, [contenteditable]:not([contenteditab
    the first version stopped at the words' own box and the ring ran along the
    first letter of every line. Six pixels stays inside a post card's padding,
    which matters because a card is content-visibility: auto and clips what is
-   drawn outside it. Set and cleared by PressToCopy; nothing else uses it. */
-[data-held] {
+   drawn outside it. Set and cleared by PressToCopy, under a name of its own:
+   as [data-held] it also ringed a prayer carried in Your rule, a day of
+   Today's that waits, and a Wrapped that stands still. */
+[data-press-held] {
  border-radius: 6px;
  background-color: color-mix(in srgb, var(--color-gold) 7%, transparent);
  box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-gold) 7%, transparent);
@@ -10626,6 +10628,11 @@ html.is-native .safe-pb:has(.rope-page) {
  .rope-words > [data-rope-controls] { gap: 0.25rem; padding-inline-end: 0; }
  .rope-number { font-size: 3.25rem; }
 }
+/* The same on a taller one whose words need it: German and Georgian with a chant playing on a phone of 360 by 780. The screen
+   says so itself (useRoomToSpare). */
+:where(.rope-page[data-rope-close]) .rope-words > [data-rope-prayer] { font-size: 1.1875rem; line-height: 1.4; }
+:where(.rope-page[data-rope-close]) .rope-words > [data-rope-controls] { gap: 0.25rem; padding-inline-end: 0; }
+:where(.rope-page[data-rope-close]) .rope-number { font-size: 3.25rem; }
 /* The smallest phones there are (320 by 568). */
 @container rope (max-height: 27rem) {
  .rope-words > [data-rope-prayer] { font-size: 1.0625rem; line-height: 1.35; }
@@ -11643,6 +11650,11 @@ html[data-look="linen"] {
 }
 html[data-keyboard="up"] .journal-add {
  bottom: 0.75rem;
+}
+/* The line being written comes up clear of the control and of the keys, with room under it: the browser brings it to the
+   very edge of what it may scroll into, and that is this. */
+html[data-keyboard="up"]:has(.journal-add) {
+ scroll-padding-bottom: calc(2.75rem + 0.75rem + 0.75rem);
 }
 /* Behind its own sheet it goes with the rest of the foot, and comes back as
    the sheet leaves ("What stands behind a sheet", above). */
