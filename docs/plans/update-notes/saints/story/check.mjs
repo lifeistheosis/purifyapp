@@ -144,7 +144,7 @@ for (const slug of slugs) {
     if (card.cite && !lineOf(card.cite)) fault(where, "its place is not in the app");
     // A mark that is straight, or has no partner, hides its quotation from the lines above.
     if (/["“”]/.test(card.text.replace(/“[^“”]*”/g, ""))) fault(where, "a quotation mark that is straight or stands alone");
-    for (const [, word] of (card.gloss ?? "").matchAll(/(?:^|\. )([^:.]+):/g)) if (!card.text.toLowerCase().includes(word.toLowerCase())) fault(where, `"${word}" is explained, and is not on the card`);
+    for (const [, word] of (card.gloss ?? "").matchAll(/(?:^|\. )([^:.]+):/g)) if (!`${card.title ?? ""} ${card.text}`.toLowerCase().includes(word.toLowerCase())) fault(where, `"${word}" is explained, and is not on the card`);
     if (card.scene) {
       if (!SHELVES.some((s) => existsSync(s) && readdirSync(s).some((f) => f.startsWith(`${card.scene}.v`)))) fault(where, `no scene "${card.scene}" on the shelf`);
       if (cards.findIndex((c) => c.scene === card.scene) !== i) fault(where, `the scene "${card.scene}" stands twice`);

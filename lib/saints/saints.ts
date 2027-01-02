@@ -8469,6 +8469,15 @@ export const SAINTS: Saint[] = [
     life: [],
     works: [
       {
+        slug: "acts-of-polyeuctus",
+        title: "The Acts of St. Polyeuctus",
+        subtitle: "Read on his day, with the record of Nearchus, his friend",
+        year: "3rd and 4th centuries",
+        blurb:
+          "A sermon for his day, and the old record that was read with it: the tears of his friend Nearchus, how Christ came to him, their talk of the thief on the cross, the idols he broke, and his last words. The whole of it, in the public-domain English of F. C. Conybeare (1896), made from the Armenian.",
+        topics: ["Martyrdom", "Love", "Persecution", "Baptism"],
+      },
+      {
         slug: "martyrdom-of-polyeuctus",
         title: "The Martyrdom of St. Polyeuctus",
         subtitle: "As Alban Butler tells it",
