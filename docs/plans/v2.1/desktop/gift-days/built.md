@@ -4,7 +4,7 @@ Built on December 27, 2026. **Part 1 was laid anew on January 2, 2027,** over th
 
 | | | Over | The tree it makes |
 |---|---|---|---|
-| `days-are-safe.patch` | **Part 1.** No word of a store takes a gift's days. For the server alone: nobody reads a new word | The website's next push, `../after-january-1/round.json`, tree `b333039393e4090d0e9fa9786a1a18a9aaa29b24` | `7c7c850cde16051721fe8f10c2acd0aa0d282e23` |
+| `days-are-safe.patch` | **Part 1.** No word of a store takes a gift's days. For the server alone: nobody reads a new word | The website's next push, `../after-january-1/round.json`, tree `b333039393e4090d0e9fa9786a1a18a9aaa29b24` | `181378002a160dac41643cc7538199af898399af` |
 | `the-box-says-so.unfinished.patch` | **Part 2.** The box, the plan's page and the admin say what is so | The part 1 of December 27: `git show 6f58f9e91:docs/plans/v2.1/desktop/gift-days/days-are-safe.patch`, over main `419bd40d1` | `247175abf305b4351e5627ef5ded1732a790fe73`, on that day |
 
 Neither brings SQL, and nothing the apps call has changed its answer but for fields added. `node scripts/overseer/round.mjs docs/plans/v2.1/desktop/gift-days/round.json` lays part 1. The push under it is dated January 2: put up on another day, its dates are made anew, and this tree's id changes with them, though no file of this patch does. On the branch part 1 is in the code itself. **Part 2 has to be laid anew over it,** and keeps "unfinished" in its name until then, and until Edgar has seen it.
@@ -72,7 +72,7 @@ The unit tests hold the real webhook against a made-up RevenueCat and a made-up 
 
 **Part 1, January 2, 2027**
 
-**These numbers are of the tree before number 7,** the one that the first table names. The patch is being cut anew with it, and each of them is being taken again.
+**These numbers are of the tree before number 7,** `7c7c850cde16051721fe8f10c2acd0aa0d282e23`. Each of them is being taken again on the one that the first table names.
 
 | What | How it went |
 |---|---|
