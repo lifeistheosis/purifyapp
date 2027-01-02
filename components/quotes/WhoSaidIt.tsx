@@ -14,6 +14,7 @@ import { SourceLine } from "@/components/citations/SourceLine";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { apiFetch } from "@/lib/api/client";
 import type { ShownCite } from "@/lib/citations/cite";
+import type { ShareOutcome } from "@/lib/share/shareImage";
 
 type Found = { match: "exact" | "close"; share: number; cite: Extract<ShownCite, { kind: "father" }>; excerpt: string };
 type State = { kind: "idle" } | { kind: "busy" } | { kind: "done"; found: Found[] } | { kind: "error"; key: string };
@@ -30,7 +31,7 @@ const MIN_WORDS = 5;
 async function shareAnswer(
   t: (key: string, vars?: Record<string, string | number>) => string,
   found: Found | null,
-): Promise<"ok" | "saved" | "failed"> {
+): Promise<ShareOutcome> {
   const [{ renderVerseCard }, { shareImage }, { cardFileName }] = await Promise.all([
     import("@/lib/share/drawVerseCard"),
     import("@/lib/share/shareImage"),
@@ -39,8 +40,7 @@ async function shareAnswer(
   if (!found) {
     const picture = await renderVerseCard({ text: t("whoSaidIt.card.noneTitle"), reference: t("whoSaidIt.title"), note: t("whoSaidIt.card.noneNote") });
     if (!picture) return "failed";
-    const outcome = await shareImage(picture, "purify-who-said-it.png", t("whoSaidIt.card.noneTitle"));
-    return outcome === "saved" ? "saved" : outcome === "failed" ? "failed" : "ok";
+    return shareImage(picture, "purify-who-said-it.png", t("whoSaidIt.card.noneTitle"));
   }
   const { author, work, place } = found.cite;
   const key = found.match === "exact" ? "whoSaidIt.card.exactNote" : "whoSaidIt.card.closeNote";
@@ -49,8 +49,7 @@ async function shareAnswer(
   for (const note of notes) {
     const picture = await renderVerseCard({ text: found.excerpt, reference: author || work, note });
     if (!picture) continue;
-    const outcome = await shareImage(picture, cardFileName(`${author} ${work}`), `${found.excerpt}\n${[author, work, place].filter(Boolean).join(", ")}`);
-    return outcome === "saved" ? "saved" : outcome === "failed" ? "failed" : "ok";
+    return shareImage(picture, cardFileName(`${author} ${work}`), `${found.excerpt}\n${[author, work, place].filter(Boolean).join(", ")}`);
   }
   return "failed";
 }
@@ -63,6 +62,7 @@ function ShareAnswer({ found }: { found: Found | null }) {
     try {
       const outcome = await shareAnswer(t, found);
       if (outcome === "saved") setSaid(t("today.verse.pictureSaved"));
+      if (outcome === "full") setSaid(t("bible.downloads.failedSpace"));
       if (outcome === "failed") setSaid(t("today.verse.couldNotMakePicture"));
     } catch {
       setSaid(t("today.verse.couldNotMakePicture"));

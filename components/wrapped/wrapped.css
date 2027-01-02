@@ -11,13 +11,16 @@
  --words: calc(176px * var(--letters, 1));
  /* Where something is done under the words they begin so much higher. */
  --lift: 72px;
+ /* The apps name them (app/globals.css); on the website the browser is asked. */
+ --over: var(--inset-top, env(safe-area-inset-top, 0px));
+ --under: var(--inset-bottom, env(safe-area-inset-bottom, 0px));
  position: fixed;
  inset: 0;
  z-index: 58;
  display: grid;
  grid-template-rows: auto minmax(0, 1fr) var(--words);
- padding-top: var(--inset-top);
- padding-bottom: var(--inset-bottom);
+ padding-top: var(--over);
+ padding-bottom: var(--under);
  overflow: hidden;
  background: var(--page);
  color: var(--ink);
@@ -111,7 +114,7 @@ html[dir="rtl"] .wrapped .ui-track b {
 /* Seen only where the keys stand on them, as in a saint's story. */
 .wrapped-steps {
  position: absolute;
- top: calc(var(--inset-top) + 17px);
+ top: calc(var(--over) + 20px);
  inset-inline-start: var(--side);
 }
 .wrapped-steps > button {
@@ -135,13 +138,14 @@ html[dir="rtl"] .wrapped .ui-track b {
  min-height: 0;
  margin: calc(var(--lift) * -1) auto 0;
  padding: var(--lift) var(--side) calc(var(--spacing) * 3);
- overflow-y: auto;
- scrollbar-width: none;
+ overflow: hidden;
 }
 /* They stand whole (./fit.ts), but for the longest on the smallest phones: those a finger moves, and their foot goes out
    softly, so that the eye knows there is more. */
 .wrapped-words[data-long] {
  padding-bottom: calc(var(--spacing) * 8);
+ overflow-y: auto;
+ scrollbar-width: none;
  touch-action: pan-y;
  mask-image: linear-gradient(#000 calc(100% - var(--spacing) * 8), transparent);
 }
@@ -179,6 +183,9 @@ html[dir="rtl"] .wrapped .ui-track b {
 }
 .wrapped-lines > [aria-hidden] {
  opacity: 0;
+}
+.wrapped-lines > [data-wrong] {
+ color: var(--red);
 }
 .wrapped-choice {
  display: flex;
@@ -318,7 +325,7 @@ html[dir="rtl"] .wrapped .ui-track b {
 }
 .wrapped-large > .ui-icon {
  position: absolute;
- top: calc(var(--inset-top, 0px) + 17px);
+ top: calc(var(--over) + 17px);
  inset-inline-end: calc(var(--side) - 11px);
 }
 .wrapped-large[data-goes] {
@@ -427,7 +434,7 @@ html[dir="rtl"] .wrapped .ui-track b {
   transform: translate3d(0, 0, 0);
  }
 }
-.wrapped[data-held] .wrapped-say {
+.wrapped[data-stopped] .wrapped-say {
  animation-play-state: paused;
 }
 .wrapped[data-still] .wrapped-say {

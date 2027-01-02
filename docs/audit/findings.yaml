@@ -3046,6 +3046,27 @@ findings:
     safe_to_automate: false
     review: owner
 
+  - id: F-80
+    title: With no signal, the apps' page of Purify Plus tells a reader who is signed in to sign in
+    area: billing
+    severity: P3
+    confidence: confirmed
+    status: corrected-verified
+    status_notes: >-
+      Found 2027-01-02 while the page was drawn anew (the update notes' N72).
+      Supabase answers "no user" both to a reader who is signed out and when it
+      is not reached, and the page took both for signed out. Nothing was lost
+      and nothing was sold wrongly. The website's page reads the session kept
+      on the device, and never said it. Mended on the branch: the page says
+      there is no signal, offers Try again, and asks again by itself when it is
+      back.
+      Nothing of a purchase, a price, a term or an entitlement changed with
+      that page. The apps in the stores still say it.
+    evidence: components/billing/PlusPaywall.tsx (load, "no-signal"); lib/premium/__tests__/paywallPlus2.test.ts
+    action: none
+    safe_to_automate: true
+    review: none
+
 corrections:
   - id: C-01
     fixes: F-02

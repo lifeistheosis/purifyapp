@@ -231,8 +231,8 @@ PLACES.plus = {
   grows: false,
   // Drawn only where Plus is sold, and the page is the Android shell.
   sells: true,
-  // The page's own entrance holds everything in it 18px low and then lets it rise (app/globals.css, paywall-in).
-  rise: 18,
+  // The page arrives whole: nothing on it rises into its place (until the update notes' N72 its parts came up 18px).
+  rise: 0,
   arrives: true,
 };
 

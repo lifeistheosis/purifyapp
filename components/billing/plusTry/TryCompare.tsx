@@ -27,15 +27,15 @@ export default function TryCompare({ row }: TryProps) {
   return (
     <TryWindow label={t(row.name)} tall>
       <div className="px-5 pb-16 pt-5">
-        <p className="font-sans text-ui font-semibold text-paper">{t("bible.compareFor", { reference })}</p>
-        <ol className="mt-1 divide-y divide-paper/10" data-compare="">
+        <p className="font-sans text-ui font-semibold text-ink">{t("bible.compareFor", { reference })}</p>
+        <ol className="mt-1 divide-y divide-line" data-compare="">
           <CompareEnglishRow label={english?.fullLabel ?? ""} words={TRY_COMPARE_ENGLISH} />
           {TRY_COMPARE_BIBLES.map((r) => {
             const bible = DOWNLOADABLE_BIBLES.find((b) => b.id === r.bible);
             return bible ? <CompareBibleRow key={r.bible} bible={bible} row={{ state: "words", words: r.words, at: r.at }} /> : null;
           })}
         </ol>
-        <p className="mt-4 font-sans text-caption text-paper/45">{t("bible.compareCredit")}</p>
+        <p className="mt-4 font-sans text-caption text-quiet">{t("bible.compareCredit")}</p>
       </div>
     </TryWindow>
   );

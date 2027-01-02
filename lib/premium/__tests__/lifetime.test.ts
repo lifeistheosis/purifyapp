@@ -287,7 +287,15 @@ describe("the pricing page's choice, drawn", () => {
     const yearly = dock(quoteFor({ open: true, foundingLeft: 12, credit: null, owned: false, foundingNumber: null }), false);
     expect(yearly).toContain("For life");
     expect(yearly).toContain("$71.99 a year");
-    expect(yearly).not.toContain("$249 once");
+    // Each of the three says its own price since the update notes' N72; what is bought is the one chosen, and its words alone
+    // stand under the button.
+    for (const own of ["$9.99 a month", "$249 once"]) expect(yearly).toContain(own);
+    expect(yearly).toMatch(/aria-pressed="true" data-plan="yearly"/);
+    expect(yearly).toMatch(/aria-pressed="false" data-plan="life"/);
+    expect(yearly).toContain("Join Plus");
+    expect(yearly).not.toContain("Become a Founding Member");
+    expect(yearly).toContain("Renews automatically");
+    expect(yearly).not.toContain("One payment, never renewed.");
   });
 
   it("thanks a founder by number once it is theirs", () => {

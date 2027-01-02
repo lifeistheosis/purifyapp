@@ -7,9 +7,10 @@
 // he locked on 2026-10-27 (boards/purify-master/variants/10b-paywall.png).
 //
 // Now it is the same screen as the apps' (components/billing/PlusPaywall.tsx,
-// whose pieces it draws): "Purify is kept by those it helps" over the library,
-// Plus and Pro, the features in depth, what readers say in the stores, and
-// the plans held at the bottom. What differs is who bills: RevenueCat Web
+// whose pieces it draws), drawn anew for the update notes' N72: Plus and Pro,
+// what a reader gets, each part a tile that shows it, "Purify is kept by
+// those it helps" under the library, what readers say in the stores, and the
+// plans held at the bottom. What differs is who bills: RevenueCat Web
 // Billing, backed by Stripe (lib/billing/revenuecatWeb.ts), so every figure
 // is the website's own Stripe price as RevenueCat formats it (webOffer), the
 // trial is the one its offering carries, and none is written in code.
@@ -22,9 +23,9 @@
 // holds is never sold to them again, however it was bought (a legacy grant,
 // Google Play, a gift), as /pricing's TierPurchaseOrStatus did.
 //
-// The hero, the switch, the rows and the reviews are drawn on the server, so
+// The name, the switch, the tiles and the reviews are drawn on the server, so
 // the page reads whole before any script runs; only the bottom waits on the
-// reader's account.
+// reader's account, in the room the plans will take.
 
 import { countPricingBought } from "@/lib/analytics/moreCount";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
@@ -41,6 +42,7 @@ import {
   ReadyBottom,
   SignedOutFoot,
   TierScreen,
+  WaitingFoot,
   type Note,
   type Tier,
 } from "@/components/billing/PlusPaywall";
@@ -309,11 +311,7 @@ export function WebPaywall() {
       />
     );
   } else if (phase === "loading" || askingGiven || (phase === "ready" && held === "loading" && heldGrace)) {
-    bottom = (
-      <PaywallFoot>
-        <div aria-hidden className="h-[52px] w-full animate-pulse rounded-[14px] bg-fill motion-reduce:animate-none" />
-      </PaywallFoot>
-    );
+    bottom = <WaitingFoot place="web" />;
   } else if (phase === "signed-out" && firstPlan(tier === "pro" ? proOffers : plusOffers)) {
     // The plans and their prices, and the button asks for the sign-in at the moment of buying.
     bottom = (
@@ -338,7 +336,7 @@ export function WebPaywall() {
   } else if (phase === "unavailable") {
     // The website cannot sell here: Plus and Pro are bought in the app.
     bottom = (
-      <PaywallFoot>
+      <PaywallFoot held>
         <a
           href={PLAY_STORE_URL}
           target="_blank"
@@ -371,8 +369,10 @@ export function WebPaywall() {
     );
   }
 
+  // What the reader has opens as theirs: no lock, no minute, and the way to the real thing under it.
+  const owned = ownsPro ? "pro" : (ownsPlus && !askingGiven) || life?.owned || thanks ? "plus" : null;
   return (
-    <TierScreen tier={tier} onTier={onTier} place="web">
+    <TierScreen tier={tier} onTier={onTier} place="web" owned={owned}>
       {bottom}
     </TierScreen>
   );

@@ -16,17 +16,19 @@ describe("the paywall on a computer", () => {
 
   it("stands in two columns: why and the plans on the left, the features and reviews on the right, scrolling on their own", () => {
     expect(sheet).toContain("lg:grid lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)_auto]");
-    expect(sheet).toMatch(/<KeptHero\s+place="sheet"\s+className=\{cn\("lg:col-start-1 lg:row-start-1/);
+    expect(sheet).toContain('<KeptCard fills className="hidden lg:col-start-1 lg:row-start-1 lg:flex" />');
     expect(sheet).toContain("lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:min-h-0 lg:overflow-y-auto");
     expect(sheet).toContain("lg:static lg:col-start-1 lg:row-start-2");
   });
 
   it("keeps the plans whole at any height: the picture takes what they leave", () => {
-    expect(read("components/billing/KeptPaywall.tsx")).toContain('sheet ? "h-[196px] lg:h-auto lg:min-h-[120px] lg:flex-1"');
+    const card = read("components/billing/KeptPaywall.tsx");
+    expect(card).toContain('fills && "flex min-h-0 flex-col"');
+    expect(card).toContain('fills ? "min-h-0 flex-1 object-[50%_70%]" : "h-auto"');
   });
 
-  it("keeps the phone's sheet as it was: the picture gives way to a feature tried, the plans held at the foot", () => {
-    expect(sheet).toContain('tryer.row && "max-lg:hidden"');
-    expect(sheet).toContain('className="sticky bottom-0 z-10 -mx-5 mt-5 pb-1');
+  it("leaves the phone's sheet to the parts and the plans: the library follows the parts there, and the plans are held at the foot", () => {
+    expect(sheet).toContain('<KeptCard className="mt-8 lg:hidden" />');
+    expect(sheet).toMatch(/<PlansDock\s+className=\{cn\(\s*"sticky bottom-0 z-10 -mx-5 mt-5 \[@media\(max-height:600px\)\]:static lg:static /);
   });
 });

@@ -64,7 +64,7 @@ His words: "some type of incentive ... a unique theme to unlock", "no free premi
 
 | Choice | Why |
 |---|---|
-| A white page, and **at the end of the five tabs' pages (Today, Bible, Discover, Prayers, You) the floor of a year**: one stone for each day of 2026, black where the reader was here, grey where they were not, pale before Purify opened. The last days are still in the air, like a wave | No two readers have the same one, and nobody gets it another way. None of the other 22 looks is like it: they each carry a picture, this one carries a year |
+| A white page everywhere, and **at the end of Today, Bible, Discover, Prayers and You the floor of a year**: one stone for each day of 2026, black where the reader was here, grey where they were not, pale before Purify opened. The last days are still in the air, like a wave | No two readers have the same one, and nobody gets it another way. None of the other 22 looks is like it: they each carry a picture, this one carries a year |
 | It is drawn on the phone, from the reader's own days, and stays there | The days somebody was here are theirs. Another phone without them shows Purify's own first year |
 | Fewer than thirty days stand on Purify's own year | A pale floor with seven black stones would say "only" |
 | It is kept for good, on the phone and with the account, in a shelf of its own in Settings ("Kept"), as 2026 Christmas is | The same way, so nothing new has to be learned |
@@ -160,7 +160,7 @@ Each lands on the branch as soon as it is whole.
 
 | Looked at | What it showed |
 |---|---|
-| All 21 languages, every line for every kind of reader, on twelve sizes of screen from 360 by 640 to a computer, and in the film | Every line stands whole, in no letters under 17. One is too long: all eight great feasts by name, on a phone of 360 by 640, in ten of the languages. Its foot goes out softly there, and a finger moves it |
+| All 21 languages, every line for every kind of reader, on twelve sizes of screen from 360 by 640 to a computer, and in the film | Every line stands whole, in no letters under 17. One is too long: all eight great feasts by name, on a phone of 360 by 640, in nine of the languages. Its foot goes out softly there, and a finger moves it |
 | Georgian, Nepali, Arabic | Each card was looked at. No word had to change |
 | The phone's letters at 1.3 and 1.5 | The head gives way first, and only then the larger letters. No word is cut |
 | A tablet, a computer, a phone on its side | The words are larger on a large screen, and stand beside the picture where the screen lies on its side |
@@ -169,6 +169,9 @@ Each lands on the branch as soon as it is whole.
 | Motion off | Each scene stands still, and is whole |
 | The keys, and what a screen reader is told | Each scene is said once, in words. Every control has its name |
 | No connection | The story begins within three seconds, with Purify's own year |
+| A phone with no room left | It says so, in the line over the two buttons, and leaves no half of a file behind. Nothing is called saved that is not there |
+| A reader who is busy with something else | It waits. Over an open sheet, over the bell's list and in the minute after the tour nothing comes; it comes once their hands have rested |
+| The website, built whole and played as on July 2, 2027 | On a computer it comes by itself once, over Today, and Escape leads back there. In a phone's browser it is found in Settings, from July 1 on. The video is made there too, and comes as a download; then the look is theirs |
 
 **After a line has changed** (his priest's word, a translation), this measures every one of them again, in every language: `APP_OUT=<the app's export> node docs/plans/update-notes/wrapped/measure.mjs`. About a minute and a half.
 
