@@ -16,6 +16,7 @@ import stats from "@/data/reading/stats.json";
 import { ERA_IDS, FORMS, THEMES, THEME_IDS, TRADITION_IDS, themesIn } from "@/lib/reading/catalog";
 import { AUTHOR_META, BEGIN_ORDER, ENTRIES, SUBJECTS, bylineOf, coverSubject, type WorkKey } from "@/lib/reading/entries";
 import { SAINTS } from "@/lib/saints/saints";
+import { WAITING_WORKS } from "@/lib/saints/waitingWorks";
 
 const ROOT = path.resolve(__dirname, "..", "..", "..");
 const STATS = stats as unknown as Record<string, { sections: [number, number][] }>;
@@ -33,7 +34,8 @@ const sectionsOf = (key: string): Section[] => {
 describe("the reading room's entries", () => {
   it("are one for every work in the library, and none for a work that is not", () => {
     expect(works.filter((k) => !(k in ENTRIES))).toEqual([]);
-    expect(entries.map(([k]) => k).filter((k) => !works.includes(k))).toEqual([]);
+    // One that waits for a priest's word is in the library, and on no reader's page yet (lib/saints/waitingWorks.ts).
+    expect(entries.map(([k]) => k).filter((k) => !works.includes(k))).toEqual([...WAITING_WORKS]);
   });
 
   it("show a work registered twice once, as its twin", () => {

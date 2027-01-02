@@ -93,7 +93,11 @@ function sourcesOf(paper) {
       const all = json(join(ROOT, file)).sections;
       list.set(name, (place) => {
         if (!place) return all.flatMap((s) => s.paragraphs).join(" ");
-        const own = all.flatMap((s) => s.paragraphs).filter((p) => p.startsWith(`${place}. `));
+        // A numbered chapter runs on to the next number: what stands between belongs to it.
+        const list = all.flatMap((s) => s.paragraphs);
+        const from = list.findIndex((p) => p.startsWith(`${place}. `));
+        const to = list.findIndex((p, i) => i > from && /^\d+\. /.test(p));
+        const own = from < 0 ? [] : list.slice(from, to < 0 ? undefined : to);
         return (own.length ? own : (all.find((s) => String(s.n) === place)?.paragraphs ?? [])).join(" ");
       });
     } else if (day) list.set(name, () => churchPage(`${day[2]}-${day[3]}`, day[1]));
