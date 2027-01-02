@@ -5,11 +5,14 @@
 // sheets, no generic AI look (the striped box, the sparkle, the red dot,
 // gradient words, all-caps labels, arrows set as characters, coloured bands).
 //
-// What a reader would notice if this broke: a colour wash behind an era, a
-// red dot on the line, a second line at the screen's edge, an arrow or a star
-// drawn as a character, a gold toggle, the timeline under two bars in the
-// apps, a picture the apps try to find in their own bundle, or a word in
-// English on a Greek screen.
+// Since 2.2 (N16: "i want structure, simplicity, and better formatting and
+// flow") the one long list, its filter and its slider are gone: the history is
+// eleven ages, each a page of its events (lib/history/__tests__/ages.test.ts).
+//
+// What a reader would notice if this broke: a colour wash behind an age, an
+// arrow or a star drawn as a character, a gold toggle, History under two bars
+// in the apps, a picture the apps try to find in their own bundle, or a word
+// in English on a Greek screen.
 //
 // This reads the source. How the built app draws it is section 42 of
 // scripts/export-walk.mjs.
@@ -26,7 +29,7 @@ import { STREAMED_ROOTS } from "@/lib/media/streamed";
 
 const root = join(__dirname, "..", "..", "..");
 const read = (path: string) => readFileSync(join(root, path), "utf8").replace(/\r\n/g, "\n");
-/** A file's code without its notes, so a note about the old timeline is not read as the timeline. */
+/** A file's code without its notes, so a note about the old way is not read as the way. */
 const code = (path: string) =>
   read(path)
     .replace(/\/\*[\s\S]*?\*\//g, "")
@@ -37,8 +40,15 @@ const COMPONENTS = readdirSync(join(root, "components", "history"))
   .filter((f) => f.endsWith(".tsx") || f.endsWith(".ts"))
   .map((f) => `components/history/${f}`);
 // No loading.tsx, on purpose: see "arrives whole and still" below.
-const PAGES = ["app/(app)/history/page.tsx", "app/(app)/history/[slug]/page.tsx"];
-const FILES = [...COMPONENTS, ...PAGES, "components/ui/icons/TimelineNode.tsx"];
+const AGE = "app/(app)/history/ages/[age]/page.tsx";
+const PAGES = ["app/(app)/history/page.tsx", AGE, "app/(app)/history/[slug]/page.tsx"];
+const FILES = [...COMPONENTS, ...PAGES];
+/** The front and the page of an age. */
+const FRONT = code("components/history/HistoryFront.tsx");
+const AGE_PAGE = code("components/history/AgePage.tsx");
+/** What the pages share: a picture in its frame, an age's years, an event as a row. */
+const PIECES = code("components/history/AgePieces.tsx");
+const AGES_CSS = read("components/history/ages.css").replace(/\/\*[\s\S]*?\*\//g, "");
 
 describe("Orthodox History's look", () => {
   it("has no colour per era, no red dot and no retired face", () => {
@@ -89,98 +99,104 @@ describe("Orthodox History's look", () => {
   });
 });
 
-describe("the timeline", () => {
-  it("is one quiet line with a drawn mark, its eras' names pinned, and no second line", () => {
-    const core = code("components/history/TimelineCore.tsx");
-    expect(core).toMatch(/<span aria-hidden className="absolute inset-y-0 start-\[6px\] w-px bg-paper\/12" \/>/);
-    const row = code("components/history/EventRow.tsx");
-    expect(row).toContain("<TimelineNode");
-    expect(row).toContain('className="history-node');
-    // A real link to the event, for a search engine and a reader without script.
-    expect(row).toMatch(/<Link\s+href=\{`\/history\/\$\{event\.slug\}`\}/);
-    const head = code("components/history/EraHeader.tsx");
-    expect(head).toContain("history-era-head");
-    expect(head).toContain("<ChevronDown");
-    const css = read("app/globals.css");
-    expect(css).toMatch(/\.history-era-head \{\n position: sticky;\n top: var\(--history-sticky-top\);/);
-    expect(existsSync(join(root, "components", "history", "TimelineFastScroll.tsx")), "the second line").toBe(false);
-    const page = code("components/history/HistoryTimelinePage.tsx");
-    expect(page).not.toMatch(/TimelineFastScroll|history-controls|backdrop-blur/);
-    // The century slider lives in the Eras sheet (and the computer's column), not in the page's flow.
-    const eras = page.slice(page.indexOf("<Sheet open={erasOpen}"));
-    expect(eras).toContain("<CenturyScrubber");
+describe("the ages", () => {
+  it("are one list in the order of time, every one a door to its page, with a picture, its years and its name", () => {
+    expect(FRONT).toContain("{HISTORY_ERAS.map((era, i) => (");
+    expect(FRONT).toMatch(/<ol className="history-ages"/);
+    // A real link, for a search engine and a reader without script.
+    expect(FRONT).toContain('<Link href={ageHref(era)} className="history-age tap-press">');
+    expect(FRONT.indexOf("<Plate")).toBeLessThan(FRONT.indexOf("<AgeYears era={era} />"));
+    expect(FRONT.indexOf("<AgeYears era={era} />")).toBeLessThan(FRONT.indexOf('<T k={eraKey(era, "label")} />'));
+    // The beginning and today stand as wide as the page; the ages between them stand two to a row on a phone.
+    expect(AGES_CSS).toMatch(/\.history-ages > :is\(:first-child, :last-child\) \{\s*grid-column: 1 \/ -1;/);
+    expect(AGES_CSS).toMatch(/\.history-ages \{\s*--in-row: 2;/);
   });
 
-  // The gate's second run (2026-11-11, /history/): "Imperial and conciliar
-  // Church", "Missionary and Byzantine expansion", "Estrangement of East and
-  // West" and "Ottoman and post-Byzantine period" ended by an ellipsis on a
-  // phone; and the century slider in the Eras sheet was 28 tall.
-  it("sets every era's name whole, wrapping if it must, and gives the century slider 44 to a finger", () => {
-    const head = code("components/history/EraHeader.tsx");
-    expect(head).toContain('<span className="min-w-0 text-balance">{label}</span>');
-    expect(head).not.toMatch(/\btruncate\b/);
-    expect(code("components/history/EraJumpList.tsx")).not.toMatch(/\btruncate\b/);
-    const css = read("app/globals.css");
-    const scrubber = css.slice(css.indexOf("\n.history-scrubber {"), css.indexOf("}", css.indexOf("\n.history-scrubber {")));
-    expect(scrubber).toContain(" height: 44px;");
+  it("ask nothing before they show it: no filter, no slider, no field, no sheet and no pill", () => {
+    for (const file of [...COMPONENTS, ...PAGES]) {
+      if (/EventPartsNav|EventThread|EventJourney|Succession/.test(file)) continue;
+      expect(code(file), file).not.toMatch(/<Sheet\b|<SearchField\b|<input\b|ui-chip|ui-choice|rounded-full/);
+    }
+    for (const gone of ["HistoryTimelinePage", "TimelineCore", "TimelineFilters", "CenturyScrubber", "EraJumpList", "HistorySearch", "EventPeekSheet"]) {
+      expect(existsSync(join(root, "components", "history", `${gone}.tsx`)), gone).toBe(false);
+    }
+    expect(read("app/globals.css")).not.toMatch(/\.history-(?:cv|node|scrubber|era)\b(?!-head)/);
   });
 
-  it("opens a row in a movable sheet on a phone, and every pop-up is the shared sheet", () => {
-    const page = code("components/history/HistoryTimelinePage.tsx");
-    expect(page).toContain("<EventPeekSheet");
-    const peek = code("components/history/EventPeekSheet.tsx");
-    expect(peek).toMatch(/<Sheet\b/);
-    // The search is the app's one search, turned to History (1.8, the owner's
-    // pick of r3-12), on a phone as on a computer: no layer of its own.
-    expect(page).toContain("<HistorySearchInline");
-    expect(page).not.toContain("HistorySearchSheet");
-    const search = code("components/history/HistorySearch.tsx");
-    expect(search).toContain('place="history"');
-    expect(search).not.toMatch(/fixed inset-0/);
+  it("read on from the first to today: an age's page ends with the next one", () => {
+    expect(AGE_PAGE).toContain("<Later era={era} />");
+    expect(AGE_PAGE).toContain("<Link href={next ? ageHref(next) : LITURGY_TODAY.href}");
+    // The age opens with its first event, large; the others are rows, each with its picture, its title and its date.
+    expect(AGE_PAGE).toContain("const [first, ...rest] = ageEvents(era);");
+    expect(AGE_PAGE).toMatch(/<Opening event=\{first\} \/>\s*\{rest\.map\(/);
+    expect(AGE_PAGE).toContain("<EventRow event={event} first={i < 3} />");
+    expect(PIECES).toContain('className="ui-row history-event"');
   });
 
-  it("wears its own bar, in the apps too, and not the back bar as well", () => {
-    const timeline = code("app/(app)/history/page.tsx");
-    expect(timeline).toMatch(/<MobileTopBar titleKey="nav\.discoverMenu\.history" back backFallback="\/discover" revealTitleOn="history-title" trailing=\{<SectionInfo section="history" \/>\} \/>/);
-    expect(timeline).toContain('id="history-title"');
+  it("read on from the foot of every event too, in the same rows: what led here, what flowed from it, earlier, later", () => {
+    const foot = code("components/history/EventRelations.tsx");
+    expect(foot.match(/<EventRow event=\{event\} \/>/g)).toHaveLength(2);
+    for (const key of ["study.history.whatLedHere", "study.history.whatFlowed", "study.history.earlier", "study.history.later"]) expect(foot, key).toContain(`"${key}"`);
+    expect(foot).not.toMatch(/border-t|truncate/);
+  });
+
+  it("set every name whole, wrapping if it must, and stand one to a row where the letters are too large for two", () => {
+    for (const source of [FRONT, AGE_PAGE, AGES_CSS]) expect(source).not.toMatch(/truncate|line-clamp|text-overflow|ellipsis/);
+    expect(AGES_CSS).toMatch(/\.history-age-name \{[^}]*overflow-wrap: anywhere;/);
+    expect(AGES_CSS).toContain("120px * var(--letters, 1)");
+  });
+
+  it("keep the years beside an age: its name and its words stay at the side on a computer while its events pass", () => {
+    expect(AGES_CSS).toMatch(/\.history-age-head \{\s*position: sticky;\s*top: calc\(var\(--history-sticky-top\)/);
+    expect(code(AGE)).toContain('className="history-page history-line"');
+  });
+
+  it("wear their own bar, in the apps too, and not the back bar as well", () => {
+    expect(code("app/(app)/history/page.tsx")).toMatch(
+      /<MobileTopBar titleKey="nav\.discoverMenu\.history" back backFallback="\/discover" revealTitleOn="history-title" trailing=\{<SectionInfo section="history" \/>\} \/>/,
+    );
+    expect(code("app/(app)/history/page.tsx")).toContain('id="history-title"');
+    expect(code(AGE)).toMatch(
+      /<MobileTopBar titleKey=\{eraKey\(age, "short"\)\} back backFallback="\/history" revealTitleOn="age-title" trailing=\{<SectionInfo section="history" \/>\} \/>/,
+    );
+    expect(AGE_PAGE).toContain('id="age-title"');
     const event = code("app/(app)/history/[slug]/page.tsx");
     expect(event).toMatch(
       /<MobileTopBar\s+title=\{meta\.shortTitle \?\? meta\.title\}\s+back\s+backFallback="\/history"\s+revealTitleOn="event-title"\s+trailing=\{<EventBarActions meta=\{meta\} \/>\}\s+\/>/,
     );
     const backBar = read("lib/nav/backBar.ts");
-    expect(backBar).toContain("/^\\/history$/,");
-    expect(backBar).toContain("/^\\/history\\/[^/]+$/,");
+    for (const pattern of ["/^\\/history$/,", "/^\\/history\\/[^/]+$/,", "/^\\/history\\/ages\\/[^/]+$/,"]) expect(backBar, pattern).toContain(pattern);
   });
 
-  it("arrives whole and still: no loading screen, what the device kept read in the first render, the place put back on Back alone", () => {
+  it("arrive whole and still: written before they are asked for, no loading screen, the first pictures with the page", () => {
     // The owner's note 66 of build 80: "when you're on Discover section and
     // then you click the historical timeline ... there's like a frame where
-    // it bugs in". Filmed on the export, the processor slowed four times: a
-    // black frame and a skeleton with no bar, its bars still arriving one by
-    // one, cut to the page after at least the 300ms React holds a fallback;
-    // on a later visit the page drawn at its top, a "Continue at" row pushed
-    // in a moment later, then a jump to the last visit's place (64px with the
-    // reader at the top, 2,600px further down).
-    expect(existsSync(join(root, "app", "(app)", "history", "loading.tsx")), "the timeline's loading screen").toBe(false);
-    const page = code("components/history/HistoryTimelinePage.tsx");
-    expect(page).toContain("const client = useMounted();");
-    expect(page).toContain("useState<TimelineState>(() => (client ? readState() : EMPTY_STATE))");
-    expect(page).toContain("useState<scroll.TimelinePosition | null>(() => (client ? scroll.loadKeptPlace() : null))");
-    // A visit that stays at the top keeps Back's place but not Continue's.
-    expect(page).toContain("scroll.savePosition(slug, offset, { mirror: !(top === rows[0] && offset > 0) });");
-    // Put back in a layout effect, so before the paint, and on Back alone.
-    const back = page.slice(page.indexOf("useIsoLayoutEffect(() => {"));
-    expect(back).toMatch(/^useIsoLayoutEffect\(\(\) => \{\s+if \(!hydrated \|\| !cameBack\(\) \|\| isReturning\(\)\) return;/);
-    expect(back).toContain("return scroll.restorePosition(saved);");
-    expect(page).not.toContain("window.scrollBy");
-    // Measured with every row at its real height, not on guesses that
-    // painted Back's row 145px low for a frame: since 2026-11-12 every row is
-    // drawn whole at all times (lib/history/__tests__/rowRoom.test.ts).
-    const css = read("app/globals.css");
-    expect(css).toMatch(/\n\.history-cv \{\n \/\* A jump to a row lands it under the pinned era name \(about 3\.1rem\)\. \*\/\n scroll-margin-top: calc\(var\(--history-sticky-top\) \+ 3\.25rem\);\n\}/);
-    // Continue at is handed its row with the page; it reads nothing after it.
-    expect(page).toContain("<ContinueExploring slug={continueAt} onGo={jumpToEvent} />");
-    expect(code("components/history/ContinueExploring.tsx")).not.toMatch(/useEffect|useState|loadPosition/);
+    // it bugs in". What moved there read the device after the page was drawn.
+    // Nothing on these pages asks the device anything.
+    expect(existsSync(join(root, "app", "(app)", "history", "loading.tsx")), "a loading screen").toBe(false);
+    for (const file of ["components/history/HistoryFront.tsx", "components/history/AgePage.tsx", "components/history/AgePieces.tsx"]) {
+      expect(read(file), file).not.toMatch(/^"use client"/m);
+      expect(code(file), file).not.toMatch(/useEffect|useState|window\./);
+    }
+    // A page waits for a picture that is not lazy and says nothing of its arrival (React's own rule).
+    expect(PIECES).toContain('<img src={src} alt="" decoding="async" fetchPriority={lead ? "high" : undefined} />');
+    expect(PIECES).toContain('<ArrivingImage src={src} loading="lazy" decoding="async" />');
+    expect(FRONT).toContain("first={at < ON_THE_FIRST_SCREEN}");
+    expect(AGE_PAGE).toMatch(/lands\s+first\s+lead/);
+  });
+
+  it("carry the picture that was tapped: front, age, event, and back", () => {
+    expect(FRONT).toContain("carry={eventCarry(event.slug)}");
+    expect(AGE_PAGE).toContain("carry={eventCarry(event.slug)}");
+    expect(PIECES).toContain("carry={eventCarry(event.slug)}");
+    expect(PIECES).toContain("data-carry={carry} data-carry-into={lands ? carry : undefined}");
+    expect(code("app/(app)/history/[slug]/page.tsx")).toContain("carry={eventCarry(meta.slug)}");
+    const plate = code("components/history/EventPlate.tsx");
+    // Whatever shape the event's picture has, its frame is where the small one lands.
+    expect(plate.match(/data-carry-into=\{carry\}/g)).toHaveLength(3);
+    // And the page waits for it, so it lands sharp: React is told of no arrival of the page's first picture.
+    expect(plate).toMatch(/onLoad=\{\s*priority\s*\? undefined/);
+    expect(plate).toContain("const [arrived, setArrived] = useState(priority && inside);");
   });
 });
 
@@ -197,7 +213,7 @@ describe("an event's page", () => {
     expect(article).toMatch(/<p data-mk-text=\{at \? "" : undefined\} className=\{?[`"]font-sans text-body/);
     // One h1, the event's title.
     expect((article.match(/<h1\b/g) ?? []).length).toBe(1);
-    for (const file of FILES.filter((f) => f !== "components/history/EventArticle.tsx" && f !== "app/(app)/history/page.tsx")) {
+    for (const file of FILES.filter((f) => !["components/history/EventArticle.tsx", "components/history/AgePage.tsx", "app/(app)/history/page.tsx"].includes(f))) {
       expect(code(file), file).not.toMatch(/<h1\b/);
     }
   });
@@ -275,7 +291,7 @@ describe("an event's page", () => {
     const page = code("app/(app)/history/[slug]/page.tsx");
     expect(page).toContain("<EventPictures");
     const pictures = code("components/history/EventPictures.tsx");
-    expect(pictures).toContain("<EventPlate picture={picture} pan priority />");
+    expect(pictures).toContain("<EventPlate picture={picture} carry={carry} pan priority />");
     expect(pictures).not.toMatch(/PlusMark|upgrade\.open|usePlusFeatures/);
     expect(code("components/councils/CouncilHero.tsx")).not.toContain("usePlusFeatures");
     expect(code("components/history/EventThread.tsx")).toContain('upgrade.open("history")');

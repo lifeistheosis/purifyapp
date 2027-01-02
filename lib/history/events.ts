@@ -887,7 +887,7 @@ export const HISTORY_EVENTS: HistoryEventMeta[] = [
       alt: "Mosaic of the Theotokos enthroned with Christ, St Constantine on her left offering a model of the walled city and St Justinian on her right offering a model of Hagia Sophia, their names in Greek beside them.",
       work: "The southwestern entrance mosaic, Hagia Sophia, Constantinople",
       artist: "Byzantine mosaicists; photograph by Myrabella",
-      workDate: "about 1000 (photographed 2013)",
+      workDate: "10th century (photographed 2013)",
       source: "File:Hagia Sophia Southwestern entrance mosaics 2.jpg",
       license: "Public domain",
       evidenceUrl: "https://commons.wikimedia.org/wiki/File:Hagia_Sophia_Southwestern_entrance_mosaics_2.jpg",
@@ -2320,38 +2320,6 @@ export function eraForYear(year: number) {
     HISTORY_ERAS.find((e) => year >= e.from && year < e.to) ??
     HISTORY_ERAS[HISTORY_ERAS.length - 1]
   );
-}
-
-/** Century number for a year: 325 → 4. Mirrors lib/saints centuryFor. */
-export function centuryOf(year: number): number {
-  return Math.ceil(year / 100);
-}
-
-/** "4th c.", same formatting as lib/saints centuryLabel. */
-export function centuryLabelOf(c: number): string {
-  const mod100 = c % 100;
-  const mod10 = c % 10;
-  const ord =
-    mod100 >= 11 && mod100 <= 13 ? "th" : mod10 === 1 ? "st" : mod10 === 2 ? "nd" : mod10 === 3 ? "rd" : "th";
-  return `${c}${ord} c.`;
-}
-
-/** Centuries spanned by the published dataset, ascending. */
-export function centuriesInDataset(): number[] {
-  const set = new Set<number>();
-  for (const e of publishedEvents()) {
-    set.add(centuryOf(e.yearStart));
-    if (e.yearEnd) set.add(centuryOf(e.yearEnd));
-  }
-  return [...set].sort((a, b) => a - b);
-}
-
-export function categoryById(id: EventCategory) {
-  return EVENT_CATEGORIES.find((c) => c.id === id)!;
-}
-
-export function certaintyById(id: Certainty) {
-  return CERTAINTY_LEVELS.find((c) => c.id === id)!;
 }
 
 /** Static params for /history/[slug], published events only. */

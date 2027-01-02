@@ -1,68 +1,54 @@
 import type { Metadata } from "next";
 
-import { ArtHead } from "@/components/art/ArtHead";
 import { CouncilMap } from "@/components/councils/CouncilMap";
-import { HistoryTimelinePage } from "@/components/history/HistoryTimelinePage";
+import { SectionInfo } from "@/components/faq/SectionInfo";
+import { HistoryFront } from "@/components/history/HistoryFront";
 import { SuccessionDoor } from "@/components/history/SuccessionLine";
 import { T } from "@/components/i18n/T";
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
-import { HISTORY_ERAS, publishedEvents } from "@/lib/history/events";
+import { SearchDoor } from "@/components/search/SearchField";
 import { historyMap } from "@/lib/history/map";
-import { SectionInfo } from "@/components/faq/SectionInfo";
 
 export const metadata: Metadata = {
-  title: "Orthodox History, an interactive timeline of the Church",
+  title: "Orthodox History, a timeline of the Church",
   description:
-    "Move through two thousand years of Orthodox Christian history: the apostles, the martyrs, the councils, the schisms, and the missions, every event sourced and cited, free.",
+    "Two thousand years of Orthodox Christian history in eleven ages: the apostles, the martyrs, the councils, the schisms, and the missions, every event sourced and cited, free.",
   alternates: { canonical: "/history" },
   openGraph: {
-    title: "Orthodox History, an interactive timeline of the Church",
-    description:
-      "Two thousand years of the Orthodox Church, from Pentecost to the present, an interactive, sourced, free timeline.",
+    title: "Orthodox History, a timeline of the Church",
+    description: "Two thousand years of the Orthodox Church, from Pentecost to the present, every event sourced and cited, free.",
     type: "website",
     url: "/history",
   },
 };
 
 /**
- * Orthodox History (1.7, the owner's note 20 of 2026-10-16), phone first:
- * the page's own bar (back to Discover, its name arriving once the lead has
- * scrolled away), a lead set to the left, and the timeline: one quiet line
- * with each era's name pinned under the bar. The words are the reader's
- * language, looked up on the device (<T>), so the apps' export, written once,
- * follows the phone.
+ * Orthodox History (2.2, N16: "i want structure, simplicity, and better formatting and flow"): its name and one line, the
+ * door to the line of bishops, the ages in order (components/history/HistoryFront.tsx), and the map. The words are the
+ * reader's language, looked up on the device (<T>), so the apps' export, written once, follows the phone.
  */
 export default function HistoryPage() {
-  const count = publishedEvents().length;
-  const lead = (
-    <header className="pt-6 md:pt-14">
-      {/* The page's name is its title, and one quiet line under it (2.1, round 12 items 14 and 15, his yes). */}
-      <h1
-        id="history-title"
-        className="max-w-[720px] text-heading leading-[1.1] text-paper text-balance md:text-display-sm"
-      >
-        <T k="nav.discoverMenu.history" />
-      </h1>
-      <p className="mt-3 font-sans text-ui text-paper/70">
-        <T k="study.history.countLine" count={count} replacements={{ eras: HISTORY_ERAS.length }} />
-      </p>
-      {/* The line of Constantinople's bishops back to Christ (2026-12-02); in the apps too from 2.0, at his
-          word of 2026-12-05 (scripts/native-build.mjs keeps its old slot empty). */}
-      <SuccessionDoor className="mt-5" />
-    </header>
-  );
-
   return (
     <>
       <MobileTopBar titleKey="nav.discoverMenu.history" back backFallback="/discover" revealTitleOn="history-title" trailing={<SectionInfo section="history" />} />
-      <div className="bg-night pb-16 safe-pb">
-        {/* Silver Night: this place's picture as its head, carried from its Discover door (2.0, components/art/ArtHead.tsx). */}
-        <div className="mx-auto w-full max-w-[1440px] px-5 pt-4 md:px-8">
-          <ArtHead place="history" />
-        </div>
-        <HistoryTimelinePage lead={lead} />
+      <div className="history-page">
+        <header className="history-head">
+          <div>
+            <h1 id="history-title" className="text-title text-ink">
+              <T k="nav.discoverMenu.history" />
+            </h1>
+            <p className="history-lead">
+              <T k="study.history.lead" />
+            </p>
+          </div>
+          {/* On the website's wide page, whose bar has no magnifier (ages.css). */}
+          <SearchDoor place="history" placeholderKey="study.history.searchChurchHistory" className="history-find" />
+        </header>
+        {/* The line of Constantinople's bishops back to Christ (2026-12-02). */}
+        <SuccessionDoor className="mt-4" />
+        <HistoryFront />
         {/* The same events on the map, with the councils (1.8). */}
-        <div className="mx-auto w-full max-w-[1440px] px-5 md:px-8">
+        <div className="history-map">
           <CouncilMap {...historyMap()} titleKey="history.map.title" introKey="history.map.intro" />
         </div>
       </div>

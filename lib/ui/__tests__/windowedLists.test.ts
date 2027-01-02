@@ -147,7 +147,7 @@ describe("a list that draws only the rows near the screen", () => {
 
   it("leaves what draws a row for a moment working either way", () => {
     // History draws every row at all times since 2026-11-12, so Back puts a reader back on the page as painted.
-    expect(read("app/globals.css")).not.toMatch(/\.history-cv[^{}]*\{[^}]*content-visibility/);
+    expect(read("components/history/ages.css")).not.toMatch(/content-visibility/);
     // A card that takes a picture back is drawn for the change only if the list had left it undrawn.
     expect(read("lib/ui/routeMotion.ts")).toContain('if (getComputedStyle(node).contentVisibility !== "auto") continue;');
   });

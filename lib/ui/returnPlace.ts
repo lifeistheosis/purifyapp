@@ -336,9 +336,8 @@ export function endReturn(): void {
 
 /**
  * Whether a page reached by going back is being moved to the link the reader
- * had tapped. A page that keeps a place of its own (Orthodox History's row,
- * lib/history/scroll.ts) leaves the page to this then, so the two never pull
- * it two ways.
+ * had tapped. A long list draws all its rows at once then (lib/ui/useRowsNow.ts),
+ * so the link is there to be found.
  */
 export function isReturning(): boolean {
   return stopWatching !== null;

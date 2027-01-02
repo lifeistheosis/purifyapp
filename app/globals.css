@@ -8630,24 +8630,21 @@ html[data-reading-mode="parchment"]:has(.tf) [data-appnav][data-bar-covers] {
 }
 
 /* ============================== History ==============================
-   The Orthodox History timeline and its event pages (1.7, the owner's note
-   20 of 2026-10-16: the coloured era backgrounds "need redoing", the red dot
-   reads as vibe coded). One quiet line in the page's own ink, a drawn mark
-   on each event (components/ui/icons/TimelineNode.tsx), and each era's name
-   pinned under the bar while its events pass. No colour per era, no glow
-   behind an era, no ornament. Motion is colour, transform and opacity only,
-   and only behind the app's motion switch. */
+   An event's page and the line of bishops (1.7, the owner's note 20 of
+   2026-10-16: no colour per era, no glow behind an era, no ornament). Motion
+   is colour, transform and opacity only, and only behind the app's motion
+   switch. The front and the ages' pages have a stylesheet of their own
+   (2.2, N16; components/history/ages.css). */
 
-/* How far down an era's name pins: under the phone's bar (3rem; on the web
+/* How far down a name or a row pins: under the phone's bar (3rem; on the web
    the bar also pads for the notch, .topbar-safe), under the website's header
-   from md. lib/history/scroll.ts reads this same number for the scroll spy
-   and the jumps, so one place says it. */
+   from md. One place says it, for what pins and for the jumps to a part. */
 .history-line {
  --history-sticky-top: 3rem;
 }
 /* In the apps the bar is 3rem and the status bar's inset, at every width
    (.topbar-safe), and what pins under it pins at its foot (.below-topbar).
-   At 3rem alone the era's name and the row of parts slid under the bar by
+   At 3rem alone a pinned name and the row of parts slid under the bar by
    the inset: 24px on an iPad, most of the row on an iPhone (1.7.1). */
 html.is-native .history-line {
  --history-sticky-top: calc(3rem + var(--inset-top));
@@ -8663,7 +8660,7 @@ html.is-native .history-line {
  }
 }
 /* The Thread's map on an event's page (1.9, components/history/EventThread.tsx)
-   pins where an era's name pins on the timeline, by the same numbers. */
+   pins where a name pins on the line of bishops, by the same numbers. */
 .event-thread {
  --history-sticky-top: 3rem;
 }
@@ -8698,7 +8695,7 @@ html.is-native .event-thread {
  animation: none;
 }
 
-/* An era's name, pinned. Solid night with a hairline, never a blur: a
+/* An era's name on the line of bishops, and an event's row of parts, pinned. Solid night with a hairline, never a blur: a
    blurred layer over moving text is repainted every frame on Android
    (Homebase reference "web perf traps"). */
 .history-era-head {
@@ -8727,25 +8724,6 @@ html.is-native .event-thread {
  }
 }
 
-/* Every row of the timeline is drawn at its own height (1.9, the gate's
-   final run of 2026-11-12). The rows were windowed (content-visibility:
-   auto), each undrawn row standing in at one height for its width; but a
-   row's height is one of four (at 390, a row of words 123 or 149px, a row
-   under its era's large picture 335 or 361px), so when a reader was taken to
-   a row the rows round it drew at their own heights and moved it: the tap
-   walk brought "The Estrangement of the Non-Chalcedonian Churches" to the
-   middle and watched it come to rest 333px lower, under the tab bar. Forty
-   rows drawn whole measured no slower to open, and the iPhone, where the
-   window was never on (it waited on scroll anchoring, which Safari lacks),
-   always drew them so. lib/history/__tests__/rowRoom.test.ts holds it. */
-.history-cv {
- /* A jump to a row lands it under the pinned era name (about 3.1rem). */
- scroll-margin-top: calc(var(--history-sticky-top) + 3.25rem);
-}
-/* A jump to an era lands its name where it pins. */
-.history-era {
- scroll-margin-top: var(--history-sticky-top);
-}
 /* A jump to a part of an event's page lands it under the row of parts. The
    row's own taps work their place out instead (lib/history/scroll.ts,
    partJumpTop): the page's scroll-padding-top adds to this margin. */
@@ -8805,82 +8783,6 @@ html.is-native .event-thread {
  .cv-row {
   content-visibility: auto;
  }
-}
-
-/* The mark on the line. A ring in the page's ink; the events that define
-   their age carry a point at the centre and a firmer ink; the row the
-   reader is at (data-current, set by the scroll spy or the computer's
-   choice) fills its ring. */
-.history-node {
- color: color-mix(in srgb, var(--color-paper) 42%, transparent);
-}
-.history-node[data-major] {
- color: color-mix(in srgb, var(--color-paper) 78%, transparent);
-}
-[data-current] > .history-node,
-[aria-current="true"] > .history-node,
-.history-node[data-current] {
- color: color-mix(in srgb, var(--color-paper) 92%, transparent);
-}
-[data-current] > .history-node [data-node-ring],
-[aria-current="true"] > .history-node [data-node-ring],
-.history-node[data-current] [data-node-ring] {
- fill: currentColor;
-}
-:where([data-motion="full"]) .history-node,
-:where([data-motion="full"]) .history-node [data-node-ring] {
- transition-property: color, fill;
- transition-duration: 200ms;
- transition-timing-function: var(--ease-house);
-}
-/* The century slider in the Eras sheet and the computer's side column: a
-   styled native range input, draggable, steppable by arrow keys and
-   tappable on the track. The thumb firms in the page's ink while held. Its
-   box is 44 tall to a finger (it was 28); the track and the thumb are drawn
-   in its middle, as they were. */
-.history-scrubber {
- -webkit-appearance: none;
- appearance: none;
- width: 100%;
- height: 44px;
- background: transparent;
- cursor: pointer;
-}
-.history-scrubber::-webkit-slider-runnable-track {
- height: 3px;
- border-radius: 999px;
- background: color-mix(in srgb, var(--color-paper) 15%, transparent);
-}
-.history-scrubber::-webkit-slider-thumb {
- -webkit-appearance: none;
- appearance: none;
- margin-top: -8.5px;
- height: 20px;
- width: 20px;
- border-radius: 999px;
- border: 1px solid color-mix(in srgb, var(--color-paper) 35%, transparent);
- background: var(--color-night-soft);
- box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-night) 80%, transparent);
-}
-.history-scrubber:active::-webkit-slider-thumb {
- border-color: color-mix(in srgb, var(--color-paper) 75%, transparent);
-}
-.history-scrubber:focus-visible {
- outline: 2px solid var(--color-link);
- outline-offset: 4px;
- border-radius: 999px;
-}
-.history-scrubber::-moz-range-track {
- height: 3px;
- border-radius: 999px;
- background: color-mix(in srgb, var(--color-paper) 15%, transparent);
-}
-.history-scrubber::-moz-range-thumb {
- height: 20px;
- width: 20px;
- border-radius: 999px;
- border: 1px solid color-mix(in srgb, var(--color-paper) 35%, transparent);
- background: var(--color-night-soft);
 }
 
 /* Immersive History (Purify Plus): the event's picture moves, slowly. A
