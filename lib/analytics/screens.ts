@@ -101,6 +101,10 @@ export const SCREENS = [
   "reading-traditions",
   "start",
   "first-liturgy",
+  // "Come with me on Sunday" (N28): the page a friend opens, and the page it is made on. By name alone: what the invitation
+  // says stands after the # of its address, and no visit carries that (lib/parishes/__tests__/come.test.ts).
+  "invitation",
+  "invite",
   // The reader's own.
   "account-settings",
   "saved",
@@ -227,6 +231,8 @@ const RULES: readonly (readonly [string, ScreenKey])[] = [
   ["/reading/councils/*", "reading-council"],
   ["/start", "start"],
   ["/start/first-liturgy", "first-liturgy"],
+  ["/come", "invitation"],
+  ["/parishes/invite", "invite"],
 
   ["/account", "you"],
   ["/account/**", "account-settings"],

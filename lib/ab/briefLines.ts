@@ -28,7 +28,7 @@ export type TestLine = {
 
 const n = (x: number) => x.toLocaleString("en-US");
 const longDate = (iso: string) =>
-  new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 
 /** The one word: a settled test names its version, an ended one says stop, and every other state waits. */
 export function wordOf(v: Pick<Verdict, "state" | "leader">): string {

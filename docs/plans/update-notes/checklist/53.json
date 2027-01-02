@@ -1,0 +1,24 @@
+{
+  "shots": [
+    {
+      "say": "Your morning brief on a computer: what needs you, and yesterday beside it, on the first screen. Every figure here is made up",
+      "picture": "admin/emails/day-computer-after.webp",
+      "old": { "picture": "admin/emails/day-computer-before.webp" }
+    },
+    {
+      "say": "The same brief on your phone: each thing that needs you is a row, and the whole row opens the place where you do it",
+      "picture": "admin/emails/day-phone-after.webp",
+      "old": { "picture": "admin/emails/day-phone-before.webp" }
+    },
+    {
+      "say": "Monday's: your week, what worked and what did not, and a chart for each part with the best day in white",
+      "picture": "admin/emails/week-computer-after.webp",
+      "old": { "picture": "admin/emails/week-computer-before.webp" }
+    },
+    {
+      "say": "The three short ones: a goal you reached, a new message, a store that asks to open",
+      "picture": "admin/emails/short-after.webp",
+      "old": { "picture": "admin/emails/short-before.webp" }
+    }
+  ]
+}

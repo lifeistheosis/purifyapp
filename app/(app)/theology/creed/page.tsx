@@ -69,7 +69,7 @@ export default async function CreedPage() {
       <LeafPage
         kind="creed"
         up={{ href: "/theology", label: "nav.discoverMenu.theology" }}
-        mark={<LeafGlyph icon={Codex} carry="creed:lines" />}
+        mark={<LeafGlyph icon={Codex} />}
         name={<T k="creed.title" />}
       >
         <div data-creed-page="">

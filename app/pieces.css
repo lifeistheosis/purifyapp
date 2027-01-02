@@ -935,6 +935,7 @@ html[data-reading-mode="parchment"] .tf-pic .print {
  position: relative;
  display: grid;
  grid-template-rows: auto 1fr auto;
+ container-type: inline-size;
  min-height: var(--look-h, 208px);
  overflow: hidden;
  border-radius: 14px;
@@ -1006,6 +1007,18 @@ html[data-reading-mode="parchment"] .tf-pic .print {
  z-index: 1;
  background: var(--accent);
  color: var(--on);
+}
+/* The name grows with the phone's letters as far as its longest word stands whole in the tile (--longest, LookTile), beside
+   the check where there is one, and is never smaller than at ordinary letters. The phone makes the letters larger after this
+   is worked out, so it is divided by them (--letters), as the week's card does. */
+@supports (width: 1cqw) {
+ .look-name {
+  --beside: 22px;
+  font-size: clamp(13px / var(--letters, 1), (100cqw - var(--beside)) / (var(--longest, 1) + 0.2) / var(--letters, 1), 13px);
+ }
+ .look-name:has(.look-check) {
+  --beside: 43px;
+ }
 }
 .look-check {
  flex: none;

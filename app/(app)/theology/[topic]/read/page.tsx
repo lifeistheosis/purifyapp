@@ -89,7 +89,6 @@ export default async function StudyReadPage({ params }: { params: Promise<{ topi
             title={meta.title}
             headings={placed.parts.map((p) => p.heading)}
             panels={panels}
-            light={subject?.picture.src ?? "/discover/tiles/theology.v2.webp"}
             end={end}
           />
         </div>

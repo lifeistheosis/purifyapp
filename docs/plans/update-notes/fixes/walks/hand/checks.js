@@ -1,0 +1,1 @@
+document.querySelectorAll(".look-name").forEach((e) => { if (e.querySelector(".look-check")) return; const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("class", "look-check"); s.setAttribute("width", "15"); s.setAttribute("height", "15"); e.append(s); });

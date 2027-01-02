@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 
-import { DOCTRINE_FIRST_WORDS, TopicReader } from "@/components/theology/TopicReader";
+import { TheologyBack } from "@/components/theology/TheologyHead";
+import { TopicReader } from "@/components/theology/TopicReader";
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { eventsForTheologyTopic } from "@/lib/history/events";
@@ -29,14 +30,10 @@ export async function generateMetadata({
 }
 
 /**
- * A doctrine's own page (1.8, round 3 r3-13, the owner's hybrid of B and C):
- * on a phone the bar starts clear over the cover, a Father's words over his
- * portrait, the way back and Share on round plates, and turns solid with the
- * study's name once its title has gone up under it, as a saint's page does
- * (lib/nav/backBar.ts lists the address, so the apps show this bar alone).
- * Its search opens turned to Theology (lib/search/open.ts). The cover, the
- * study's parts and Begin are components/theology/TopicReader.tsx; the study
- * is read part by part at /theology/<slug>/read.
+ * A doctrine's own page: the icon of its subject whole at its head, its name and Begin under it, a Father's words, its parts
+ * and what it leans on (components/theology/TopicReader.tsx). The bar is solid, as on every page, and takes the study's name
+ * once that has gone up under it; its search opens turned to Theology (lib/search/open.ts). The study is read part by part at
+ * /theology/<slug>/read.
  */
 export default async function TheologyTopicPage({
   params,
@@ -63,12 +60,11 @@ export default async function TheologyTopicPage({
         back
         backFallback="/theology"
         revealTitleOn="doctrine-title"
-        solidFrom={DOCTRINE_FIRST_WORDS}
-        overlay
         searchPlace="theology"
         trailing={<ShareButton title={meta.title} round className="border-0 bg-transparent text-ink hover:text-ink" />}
       />
-      <section className="bg-page px-5 pb-10 md:px-8 md:py-14">
+      <section className="prayer-page prayer-page-long">
+        <TheologyBack />
         <TopicReader body={body} groups={groups} events={eventsForTheologyTopic(topic)} />
       </section>
     </>

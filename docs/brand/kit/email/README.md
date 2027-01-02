@@ -19,7 +19,8 @@ Open `index.html` to see it. One version of each, no variants.
 |---|---|
 | `reader.html` | The reader email, with the Sunday email as its sample. The monthly note and a release letter are built from the same pieces. |
 | `reader-nativity-fast.html` | The same email in the Nativity Fast (15 November to 24 December). |
-| `brief.html` | The owner's brief, with three small charts drawn in the email itself. |
+| `brief.html` | The owner's brief of November 2026, with three small charts drawn in the email itself. Since January 2, 2027 his own emails are drawn in `lib/email/ownerKit.ts`, and this one is the record of the look before. |
+| `owner-art.mjs` | Writes the small signs his own emails show, from the panel's icons, to `public/email/row-*.png`. |
 | `milestone.html` | The owner's email when one of his milestones is reached (2026-11-24, for his yes): the number, the milestones as bars, what is next, one button. Made-up numbers. |
 | `img/` | The pictures the emails show: the mark, the night, the night cards' pictures (`hero-*.jpg`), the calendar's fast marks (`fast-*.png`), a feast's cross (`feast-cross.png`) and the button's arrow. All written by `build.mjs` from the app's own files. A file ending `-ink.png` or `-light.png` is the same mark in a light page's ink: only the check's own drawing shows it, and no email names it. |
 | `shots/` | Each email as a mail client draws it, for the page. |

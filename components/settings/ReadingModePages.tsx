@@ -31,7 +31,7 @@
 // alone moves, never the screen. On a computer all of them fit on the row.
 // Back finds the row where the reader left it (lib/ui/sweepKept.ts).
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { usePathname } from "next/navigation";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -42,6 +42,7 @@ import { useEarnedPalettes } from "@/components/reader/useEarnedPalettes";
 import { usePalettePick } from "@/components/reader/usePalettePick";
 import { Check } from "@/components/ui/icons/Check";
 import { cn } from "@/lib/cn";
+import { longestWord } from "@/lib/onboarding/longestWord";
 import type { EarnedPalettes } from "@/lib/reader/earned";
 import { READING_THEMES, isCollectionTheme, themeWorn, type ReadingTheme } from "@/lib/reader/readingModes";
 import { inSightBy } from "@/lib/settings/modeRow";
@@ -315,11 +316,12 @@ function Swatch({ id }: { id: ReadingTheme }) {
 /**
  * A look, as the system shows it. Every color is the look's own block (app/looks.css answers for [data-tile] and for <html>
  * alike), so the tile cannot drift from the look. The words are John 1:1's first, whole. Its width, its height and the size
- * of its words are the row's (--look-w, --look-h, --look-type; app/pieces.css).
+ * of its words are the row's (--look-w, --look-h, --look-type; app/pieces.css). Its name is told how wide its longest word
+ * is (--longest), so it grows with the phone's letters no further than that word stands whole.
  */
 export function LookTile({ id, name, font, on = false, marks = null }: { id: ReadingTheme; name: string; font: ReaderFont; on?: boolean; marks?: ReactNode }) {
   return (
-    <span className="look-tile" data-tile={id} data-mock-allow="palette" data-mock-why="a piece of one look's own page, in that look's own colors whatever look is worn">
+    <span className="look-tile" data-tile={id} style={{ "--longest": longestWord(name) } as CSSProperties} data-mock-allow="palette" data-mock-why="a piece of one look's own page, in that look's own colors whatever look is worn">
       <span aria-hidden lang="en" dir="ltr" className={cn("look-words", FONT_CLASSES[font])}>
         {JOHN_1_OPENING[0].text.split(",")[0]}
       </span>
