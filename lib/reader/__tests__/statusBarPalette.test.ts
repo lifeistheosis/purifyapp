@@ -99,9 +99,9 @@ describe("every palette a reader can wear", () => {
   const light = palettes.filter((p) => p.mode === "parchment");
   const dark = palettes.filter((p) => p.mode !== "parchment");
 
-  it("is all 22 of them, each with a page colour written as six plain digits", () => {
-    // Twenty-one until the season's look, 2026 Christmas (2.0, lib/reader/christmas.ts).
-    expect(palettes).toHaveLength(22);
+  it("is all 23 of them, each with a page colour written as six plain digits", () => {
+    // Twenty-one until the season's look, 2026 Christmas (2.0, lib/reader/christmas.ts); 2026 Marble is the newest (N85).
+    expect(palettes).toHaveLength(23);
     for (const p of palettes) expect(p.declared, p.label).toMatch(/^#[0-9a-f]{6}$/i);
   });
 
@@ -116,12 +116,12 @@ describe("every palette a reader can wear", () => {
     for (const id of ["black", "candlelight", "mosaic", "damask", "parchment", "linen"] as const) expect(strip(id), id).toBe(roles[id].page);
     expect(strip("parchment")).not.toBe(BAR_NIGHT);
     // No two palettes share a page, so no two share a strip.
-    expect(new Set(palettes.map((p) => statusBarColor(p.declared))).size).toBe(22);
+    expect(new Set(palettes.map((p) => statusBarColor(p.declared))).size).toBe(23);
   });
 
-  it("draws dark marks on Light and the eight light looks, and light marks on the thirteen dark palettes, as before", () => {
+  it("draws dark marks on Light and the nine light looks, and light marks on the thirteen dark palettes, as before", () => {
     // The seven light looks, and the season's look over Light with them.
-    expect(light.map((p) => p.id)).toEqual(["parchment", "christmas2026", "jordan", "blush", "rose", "lavender", "olive", "stone", "linen"]);
+    expect(light.map((p) => p.id)).toEqual(["parchment", "christmas2026", "marble2026", "jordan", "blush", "rose", "lavender", "olive", "stone", "linen"]);
     expect(dark).toHaveLength(13);
     for (const p of light) expect(statusBarMarks(statusBarColor(p.declared)), p.label).toBe("dark");
     for (const p of dark) expect(statusBarMarks(statusBarColor(p.declared)), p.label).toBe("light");
@@ -278,9 +278,10 @@ describe("the bridge and the follower", () => {
   });
 
   it("the follower asks the page only where it lies under the bar, and only on a light palette", () => {
-    expect(follower).toContain('const lightWorn = () => root.getAttribute("data-reading-mode") === "parchment";');
+    // Or while a surface stands there that is light on every palette: the white wall at the end of Purify 2026 Wrapped.
+    expect(follower).toContain('const lightWorn = () => root.getAttribute("data-reading-mode") === "parchment" || document.querySelector("[data-light-island]") !== null;');
     expect(follower).toContain('const marks = (): BarMarks => statusBarMarks(behindTheBar(place, asked, place !== "page" ? null : lightWorn() ? under() : BAR_NIGHT));');
-    expect(follower).toContain('if (stopped || settle !== null || place !== "page" || !lightWorn()) return;');
+    expect(follower).toContain('if (stopped || settle !== null || place !== "page" || (!lightWorn() && drawn === "light")) return;');
     // The phone is told only when the answer changes.
     expect(follower).toContain("if (next === drawn) return;");
     // A surface that is dark on every palette is known by the house's own mark for it.

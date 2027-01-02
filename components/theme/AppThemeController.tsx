@@ -30,7 +30,8 @@ import {
   themeAttributes,
   themeWorn,
 } from "@/lib/reader/readingModes";
-import { CHRISTMAS, KEEPSAKES_ATTR, SEASON, SEASON_ATTR, christmasSeason, grantKeepsake, readKeepsake } from "@/lib/reader/christmas";
+import { KEEPSAKES_ATTR, SEASON, SEASON_ATTR, christmasSeason, grantKeepsake } from "@/lib/reader/christmas";
+import { keptLooks } from "@/lib/reader/keepsakes";
 import { wearsDefaultPalette } from "@/lib/reader/frontPage";
 import { HALF_IN_MS, SWITCH_ATTR } from "@/lib/reader/themeSwitch";
 import { clearPass, keepWindow, nightHolds, nightNow, passHolds, readWindow, vespersOn, vespersTheme } from "@/lib/reader/vespers";
@@ -142,7 +143,8 @@ export function AppThemeController() {
       el.setAttribute(SEASON_ATTR, SEASON);
       grantKeepsake(at);
     } else el.removeAttribute(SEASON_ATTR);
-    if (readKeepsake()) el.setAttribute(KEEPSAKES_ATTR, CHRISTMAS);
+    const kept = keptLooks();
+    if (kept) el.setAttribute(KEEPSAKES_ATTR, kept);
     else el.removeAttribute(KEEPSAKES_ATTR);
     // The reader's own where the gate lets them wear it, else Dark: the rule the pickers draw their check by.
     const theme = allows(wanted) ? wanted : themeWorn(stored, allows);

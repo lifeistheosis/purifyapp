@@ -18,27 +18,6 @@
    "old": null
   },
   {
-   "say": "New: the badge of the first year, as it is laid",
-   "open": "/wrapped/",
-   "do": [
-    [
-     "tap",
-     "^A full year"
-    ],
-    [
-     "scene",
-     "badge"
-    ]
-   ],
-   "film": [
-    500,
-    1100,
-    1900,
-    3600
-   ],
-   "old": null
-  },
-  {
    "say": "New: every number is the reader's own. Here the longest run, a knot for each day",
    "open": "/wrapped/",
    "do": [
@@ -56,6 +35,27 @@
     1500,
     2300,
     4400
+   ],
+   "old": null
+  },
+  {
+   "say": "New: at the end the stones turn the wall to white marble, and the year lies on it, a black stone for each day. The look \"2026 Marble\" is theirs, for the whole app",
+   "open": "/wrapped/",
+   "do": [
+    [
+     "tap",
+     "^A full year"
+    ],
+    [
+     "scene",
+     "gift"
+    ]
+   ],
+   "film": [
+    800,
+    1700,
+    3900,
+    7600
    ],
    "old": null
   }

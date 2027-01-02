@@ -1,7 +1,7 @@
 // The verse picture's Size tab: the chosen shape's ratio is legible in every look (1.9, Updates 58's checkMock with pixels,
 // mended by Updates 60). "9:16" beside Story, the shape every picture opens on, was drawn in the chip's ink at 55 percent and
 // read 3.73:1 at its least. The chips are the one chip now (app/pieces.css, .ui-chip), and the ratio wears the chip's own
-// ink whole: this holds it so, and holds both of the chip's pairs at 4.5:1 or more in all 22 looks.
+// ink whole: this holds it so, and holds both of the chip's pairs at 4.5:1 or more in all 23 looks.
 //
 // What a reader would notice if this broke: the chosen size's ratio too faint to read in most dark looks.
 
@@ -87,10 +87,10 @@ describe("the picture sheet's Size tab", () => {
     expect(ratioMark).not.toMatch(/text-(?:night|paper|quiet|on)|opacity-/);
   });
 
-  it("holds the chosen shape's ratio at 4.5:1 or more in every one of the 22 palettes", () => {
+  it("holds the chosen shape's ratio at 4.5:1 or more in every one of the 23 palettes", () => {
     const all = Object.entries(roles);
-    // Twenty-one until the season's look, 2026 Christmas (2.0).
-    expect(all.length).toBe(22);
+    // Twenty-one, and the two looks that are given once: 2026 Christmas and 2026 Marble.
+    expect(all.length).toBe(23);
     const under = all
       .flatMap(([name, look]) => [
         { name: `${name}, chosen`, r: ratio(hex(look.on), hex(look.accent)) },
