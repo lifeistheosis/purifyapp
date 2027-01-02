@@ -43,7 +43,7 @@ function DoorFace({ carry }: { carry?: string }) {
         {/* eslint-disable-next-line @next/next/no-img-element -- a static export serves files as they are. */}
         <img src="/art/window/parish.v1.webp" alt="" width={264} height={352} decoding="async" className="printed" />
       </span>
-      <span className="min-w-0">{t("invite.title")}</span>
+      <span>{t("invite.title")}</span>
     </>
   );
 }

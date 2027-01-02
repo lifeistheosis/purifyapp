@@ -18,16 +18,19 @@
  text-wrap: pretty;
 }
 
-/* The two ways on inside Purify, side by side; one under the other where the phone's letters are large. */
+/* The two ways on inside Purify, side by side. One under the other where the longest word of one has no room in its half, and
+   from letters a third larger. */
 .parish-doors {
- display: grid;
- grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(8.8rem * var(--letters, 1))), 1fr));
+ display: flex;
+ flex-wrap: wrap;
  gap: 0.75rem;
  max-width: 40rem;
  margin-top: 1.25rem;
 }
 .parish-door {
  display: flex;
+ flex: 1 1 max(50% - 0.375rem, (var(--letters, 1) - 1.29) * 99999px);
+ min-width: min-content;
  min-height: 4.5rem;
  align-items: center;
  gap: 0.75rem;
@@ -41,12 +44,24 @@
  line-height: 1.25;
  text-align: start;
 }
+.parish-door > :last-child {
+ padding-block: 0.5rem;
+ text-wrap: balance;
+}
 .parish-door > .tile {
  position: relative;
  flex: none;
  align-self: stretch;
  overflow: hidden;
  width: 3.5rem;
+}
+@media (max-width: 399px) {
+ .parish-door {
+  gap: 0.625rem;
+ }
+ .parish-door > .tile {
+  width: 3rem;
+ }
 }
 .parish-door :is(.print, img) {
  position: absolute;
@@ -57,18 +72,21 @@
 }
 
 /*
- * The lands: the great one as wide as the screen, the three others under it, and the open one's directories under them all.
- * From letters a third larger the three stand one under the other, each name beside its land (`--letters`,
- * lib/ui/lettersPrepaint.ts).
+ * The lands: the great one as wide as the screen, the three others under it, and the open one's directories under all.
+ * Three across; one under the other, each name beside its land, where the longest word of a name has no room in a third
+ * (`--word`, ParishLands.tsx), and from letters a third larger (`--letters`, lib/ui/lettersPrepaint.ts). A single word may
+ * reach a little over its third on either side.
  */
 .lands {
  --gap: 0.75rem;
+ --reach: 0.6rem;
+ --third: calc((100% - 2 * var(--gap)) / 3 - 0.5px);
  --land: var(--fill);
  --land: color-mix(in srgb, var(--ink) 19%, var(--page));
  --coast: var(--line);
  --coast: color-mix(in srgb, var(--ink) 34%, var(--page));
  display: grid;
- grid-template-columns: repeat(auto-fit, minmax(min(100%, max((100% - 2 * var(--gap)) / 3 - 0.5px, (var(--letters, 1) - 1.29) * 99999px)), 1fr));
+ grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--third), (var(--word, 1) * var(--letters, 1) * 13px - var(--third) - 2 * var(--reach)) * 9999, (var(--letters, 1) - 1.29) * 99999px)), 1fr));
  gap: 0.5rem var(--gap);
  margin-top: 1rem;
 }
@@ -94,20 +112,21 @@ html[data-reading-mode="parchment"] .lands {
 .land[data-place="3"] {
  order: 3;
 }
-.land-list,
-.land-foot {
+.land-list {
  grid-column: 1 / -1;
  order: 4;
  min-width: 0;
-}
-.land-list {
  margin-top: 1rem;
 }
 .land-foot {
+ margin-top: 0.5rem;
  padding-inline: 1rem;
+ text-wrap: pretty;
 }
 .land > button {
- display: block;
+ display: grid;
+ grid-template-columns: minmax(0, 1fr);
+ justify-items: center;
  width: 100%;
  color: var(--ink);
  text-align: center;
@@ -120,7 +139,6 @@ html[data-reading-mode="parchment"] .lands {
 .land-map {
  display: block;
  width: min(100%, 13rem);
- margin-inline: auto;
  aspect-ratio: 1240 / 826;
  /* It comes out of the page on every side, so no edge of a picture is seen. */
  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 76%, transparent 98%), linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
@@ -142,7 +160,9 @@ html[data-reading-mode="parchment"] .lands {
  mix-blend-mode: hard-light;
 }
 .land-name {
- display: block;
+ min-width: min-content;
+ -webkit-hyphens: manual;
+ hyphens: manual;
  font-size: 13px;
  font-weight: 600;
  line-height: 1.25;
@@ -170,8 +190,7 @@ html[data-reading-mode="parchment"] .lands {
  }
  .land:not([data-place="0"]) .land-map {
   flex: none;
-  width: 8rem;
-  margin: 0;
+  width: calc(8rem / var(--letters, 1));
  }
 }
 
@@ -183,7 +202,7 @@ html[data-reading-mode="parchment"] .lands {
  }
  .lands {
   grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 3fr);
-  grid-template-rows: auto auto 1fr auto;
+  grid-template-rows: auto auto 1fr;
   margin-top: 2rem;
  }
  .land[data-place="0"] {
@@ -200,10 +219,6 @@ html[data-reading-mode="parchment"] .lands {
  .land-list {
   grid-area: 1 / 4 / 4 / 5;
   margin-top: 0;
-  margin-inline-start: 2rem;
- }
- .land-foot {
-  grid-area: 4 / 4 / 5 / 5;
   margin-inline-start: 2rem;
  }
 }

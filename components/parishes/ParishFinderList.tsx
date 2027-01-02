@@ -69,7 +69,7 @@ export function ParishFinderList() {
             {/* eslint-disable-next-line @next/next/no-img-element -- a static export serves files as they are. */}
             <img src="/art/window/start.v1.webp" alt="" width={264} height={352} decoding="async" className="printed" />
           </span>
-          <span className="min-w-0">
+          <span>
             <T k="onboard.day1.firstLiturgy.title" />
           </span>
         </Link>

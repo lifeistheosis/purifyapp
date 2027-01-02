@@ -13,7 +13,7 @@
 // from outside (a search engine, a link, the app waking on this page) was drawn by the server in the page's own order before
 // any script ran, and it keeps that order for the visit.
 
-import { Fragment, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Fragment, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -21,6 +21,7 @@ import type { ParishRegionId } from "@/lib/parishes/finders";
 import { traded } from "@/lib/parishes/landPlaces";
 import { LAND_BOX, LAND_SHAPES } from "@/lib/parishes/landShapes.generated";
 import { loadedOn, regionOfTimeZone, regionOrder } from "@/lib/parishes/regionFirst";
+import { emWidth } from "@/lib/reading/coverText";
 import { boxOf, bring, come, saidOf, setBack, setWordsBack, type Box, type Said } from "@/lib/ui/fly";
 import { GLIDE_MS, canGlide } from "@/lib/ui/glide";
 import { endKeepLength } from "@/lib/ui/keepLength";
@@ -57,6 +58,14 @@ const BEHIND: Keyframe[] = [{ opacity: 1 }, { opacity: 0.2, offset: 0.3 }, { opa
 /** How the reader left the lands, for as long as Purify is open: back from the guide, the page stands as it was. */
 let left: readonly number[] | null = null;
 
+/** How wide the longest word of the lands' names is, in its own size: lands.css gives each land the room for it. */
+function longestWord(names: readonly string[]): CSSProperties {
+  const words = names.flatMap((name) => name.split(/[\s-]+/));
+  return { "--word": Math.max(...words.map((word) => emWidth(word, "sans") * (GEORGIAN.test(word) ? 1.06 : 1))).toFixed(2) } as CSSProperties;
+}
+/** Its letters are wider than those of the other scripts emWidth takes for one. */
+const GEORGIAN = /\p{Script=Georgian}/u;
+
 export type Land = { id: ParishRegionId; labelKey: string };
 
 /**
@@ -69,7 +78,7 @@ function keepInSight({ map, name }: { map: Box | null; name: Said | null }) {
   PAGE_SCROLL.go(window.scrollY + map.top - roof, canGlide() ? "smooth" : "instant");
 }
 
-/** `children` are the lands' directories, in the lands' own order; `foot` is the line said of them all. */
+/** `children` are the lands' directories, in the lands' own order; `foot` is the line said of each list. */
 export function ParishLands({ lands, foot, children }: { lands: readonly Land[]; foot: ReactNode; children: readonly ReactNode[] }) {
   const { t } = useTranslate();
   const root = useRef<HTMLDivElement>(null);
@@ -111,13 +120,13 @@ export function ParishLands({ lands, foot, children }: { lands: readonly Land[];
     const list = card();
     if (list && was.card && now.card) bring(list, `translateY(${was.card.top - now.card.top}px)`, GLIDE_MS);
     // The card stays, and what stands on it changes: its rows come, those too that the page brings up as it follows.
-    for (const row of root.current?.querySelectorAll(".land-list:not([hidden]) li, .land-foot") ?? []) {
+    for (const row of root.current?.querySelectorAll(".land-list:not([hidden]) :is(li, .land-foot)") ?? []) {
       if (row.getBoundingClientRect().top < window.innerHeight * 1.5) come(row, 220);
     }
   }
 
   return (
-    <div ref={root} className="lands">
+    <div ref={root} className="lands" style={longestWord(lands.map((l) => t(l.labelKey)))}>
       {own.map((i) => {
         const { id, labelKey } = lands[i];
         const place = places.indexOf(i);
@@ -135,11 +144,11 @@ export function ParishLands({ lands, foot, children }: { lands: readonly Land[];
             {/* Named from its land, so each list is a landmark a screen reader can jump to, in the reader's language. */}
             <section id={`land-${id}`} aria-labelledby={`parishes-${id}`} hidden={!open} className="land-list">
               {children[i]}
+              <p className="ui-caption land-foot">{foot}</p>
             </section>
           </Fragment>
         );
       })}
-      <p className="ui-caption land-foot">{foot}</p>
     </div>
   );
 }

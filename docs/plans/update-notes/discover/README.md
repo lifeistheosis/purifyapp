@@ -144,3 +144,26 @@ On a phone six times slower than a desk, from the finger's lift, the middle of t
 | "actualized in a way that can benefit purify more" | Done: the friend meets Purify, and each invitation is one tap for the next |
 | His Yes of January 1: a first name at most, nothing kept by us, closed the day after | Kept |
 | Its words wait for his priest | Written out in one list, `come-words.md`. A test build alone shows them |
+
+## Find a parish (N29)
+
+![Android 123, then the page as it opens, a tap on Western Europe, and the page in Light](parish.webp)
+
+**What it is.** The page opens on lands, not on a list. The reader's own stands large, with its name; the three others stand small beneath it; and under them is the card with the directories of the land that is large. A tap on a small land brings it near. Over the lands stand two slim doors: Your first Liturgy, and Come with me on Sunday. **Every row is the row of before:** the same bodies, the same words, the same order in each region (`lib/parishes/finders.ts` is not touched).
+
+| Choice | Why |
+|---|---|
+| A land, drawn from above with its mountains | It is known in one look, by anyone, and it says what the list is for before a word is read |
+| The reader's own land is large, and first | Most readers need one of the four lists. It is told from the phone's clock, and no location is asked |
+| All four stand on the first screen | Nothing is hidden: the other three are one tap away, where before they were up to three screens down |
+| A tap trades the two lands in one movement. The great one goes back behind it, and only the rows on the card change | The page answers as a map would: what you touch comes near. The card never blinks |
+| The sea is the page's own ground, and the land its ink | So there is no box and no picture's edge, and it is at home in every look |
+| No border, no name of a place, no mark | A map that says whose land is whose takes a side between the Churches. This one says only: here |
+| The rows are equal, in one card | None of them stands higher than another |
+| The two doors are slim, with a picture each, at the top | The guide was under two lines of text, and the invitation under that |
+| From letters a third larger the small lands stand one under the other, each name beside its land | A name is never broken or cut |
+| On a computer the lands stand on one side and the card on the other | Both are seen at once |
+
+**The maps are ours.** `scripts/maps/build_parish_lands.py` draws them from Natural Earth, which is in the public domain: the coast as a line (43 KB in all four), the mountains as one grey picture a land (124 KB in all four) which the look gives its color.
+
+**In the code.** `components/parishes/lands/` (`ParishLands.tsx`, `lands.css`), `components/parishes/ParishFinderList.tsx`, `lib/parishes/landPlaces.ts`, `lib/parishes/landShapes.generated.ts`, `public/art/lands/`.

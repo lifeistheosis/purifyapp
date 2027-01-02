@@ -141,7 +141,7 @@ console.log("\n  3. The guide's door");
   const g = await page.evaluate(() => {
     const c = document.querySelector("[data-parish-guide]").getBoundingClientRect();
     const first = document.querySelector('[id^="parishes-"]').getBoundingClientRect();
-    const leaving = [...document.querySelectorAll("p")].find((p) => /leave Purify/.test(p.textContent))?.getBoundingClientRect();
+    const leaving = [...document.querySelectorAll("p")].find((p) => /leave Purify/.test(p.textContent) && p.getClientRects().length)?.getBoundingClientRect();
     const floor = Math.min(innerHeight, ...[...document.querySelectorAll('[data-screen-edge="bottom"]')].map((x) => x.getBoundingClientRect().top));
     const last = [...document.querySelectorAll('section[aria-labelledby^="parishes-"]:not([hidden]) a')].at(-1).getBoundingClientRect();
     return { top: Math.round(c.top), bottom: Math.round(c.bottom), height: Math.round(c.height), firstRegion: Math.round(first.top), last: Math.round(last.bottom), leaving: leaving ? Math.round(leaving.top) : null, floor: Math.round(floor), words: document.querySelector("[data-parish-guide]").innerText.replace(/\s+/g, " ").trim(), x: c.left + c.width / 2, y: c.top + c.height / 2 };
