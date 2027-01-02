@@ -50,6 +50,16 @@ export type LayOptions = {
   fit?: boolean;
 };
 
+/** Work that pauses between its steps, for whoever has a screen to keep moving. What comes out is the same either way. */
+export type Steps<T> = Generator<void, T, void>;
+/** All of its steps in one go. */
+export function atOnce<T>(steps: Steps<T>): T {
+  for (;;) {
+    const { done, value } = steps.next();
+    if (done) return value;
+  }
+}
+
 /** The same numbers in the same order for the same seed (mulberry32). */
 export function dice(seed: number): () => number {
   let s = seed >>> 0;
@@ -138,7 +148,7 @@ export function together(...all: readonly Laid[]): Laid {
 }
 
 /** The distance from each cell to the nearest cell where `open` is false (Felzenszwalb and Huttenlocher), in cells. */
-export function distances(open: Uint8Array, cols: number, rows: number): Float32Array {
+function* distances(open: Uint8Array, cols: number, rows: number): Steps<Float32Array> {
   const FAR = 1e12;
   const out = new Float32Array(cols * rows);
   const most = Math.max(cols, rows);
@@ -171,6 +181,7 @@ export function distances(open: Uint8Array, cols: number, rows: number): Float32
   const square = new Float64Array(cols * rows);
   for (let i = 0; i < square.length; i++) square[i] = open[i] ? FAR : 0;
   for (let c = 0; c < cols; c++) pass(rows, (r) => square[r * cols + c], (r, d) => (square[r * cols + c] = d));
+  yield;
   for (let r = 0; r < rows; r++) pass(cols, (c) => square[r * cols + c], (c, d) => (square[r * cols + c] = d));
   for (let i = 0; i < square.length; i++) out[i] = Math.sqrt(Math.min(square[i], FAR));
   return out;
@@ -340,7 +351,9 @@ function halfStroke(field: Float32Array, cols: number, rows: number, least: numb
 }
 
 /** Lay a shape. */
-export function lay(mask: Mask, { pitch: wished, joint: given, seed = 1, part = 0, tones = [0.74, 1], edgeRows = Infinity, fit = true }: LayOptions): Laid {
+export const lay = (mask: Mask, options: LayOptions): Laid => atOnce(laySteps(mask, options));
+
+export function* laySteps(mask: Mask, { pitch: wished, joint: given, seed = 1, part = 0, tones = [0.74, 1], edgeRows = Infinity, fit = true }: LayOptions): Steps<Laid> {
   const { cols, rows, q, x0, y0, data } = mask;
   const roll = dice(seed);
   const open = new Uint8Array(cols * rows);
@@ -348,7 +361,8 @@ export function lay(mask: Mask, { pitch: wished, joint: given, seed = 1, part = 
   // A frame of empty cells, so a shape that touches its mask's side is still closed there.
   for (let c = 0; c < cols; c++) open[c] = open[(rows - 1) * cols + c] = 0;
   for (let r = 0; r < rows; r++) open[r * cols] = open[r * cols + cols - 1] = 0;
-  const field = distances(open, cols, rows);
+  const field = yield* distances(open, cols, rows);
+  yield;
   // The edge stands between two cells, not in the middle of the first full one.
   for (let i = 0; i < field.length; i++) if (field[i] > 0) field[i] -= 0.5;
   let deepest = 0;
@@ -382,6 +396,7 @@ export function lay(mask: Mask, { pitch: wished, joint: given, seed = 1, part = 
 
   const following = Math.min(edgeRows, Math.ceil(deepest / p + 0.5));
   for (let k = 0; k < following; k++) {
+    yield;
     const level = (k + 0.5) * p;
     if (level > deepest) break;
     for (const raw of contours(field, cols, rows, level)) {
@@ -447,6 +462,7 @@ export function lay(mask: Mask, { pitch: wished, joint: given, seed = 1, part = 
     }
   }
 
+  yield;
   // What is still open is closed with smaller stones, the widest gap first.
   const bare = Uint8Array.from(open);
   for (let i = 0; i < pile.n; i++) {
@@ -465,7 +481,9 @@ export function lay(mask: Mask, { pitch: wished, joint: given, seed = 1, part = 
       }
     }
   }
-  const gap = distances(bare, cols, rows);
+  yield;
+  const gap = yield* distances(bare, cols, rows);
+  yield;
   const least = p * 0.2;
   const places: number[] = [];
   for (let i = 0; i < gap.length; i++) if (gap[i] >= least) places.push(i);

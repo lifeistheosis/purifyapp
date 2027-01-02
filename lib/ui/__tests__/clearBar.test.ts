@@ -64,7 +64,6 @@ const NAME_FIRST: Record<string, string> = {
   "app/(app)/prayers/today/loading.tsx": "Today's outline has no words: its bar looks to one unseen line, and stays clear",
   "app/(app)/saints/[slug]/page.tsx": "the saint's name opens the head (components/saints/SaintHero.tsx)",
   "app/(app)/campaigns/detail/page.tsx": "the campaign's title opens the head (components/campaigns/CampaignPage.tsx)",
-  "app/(app)/plans/[id]/page.tsx": "the plan's name is the only words on its picture (components/plans/PlanHead.tsx; the fifteen screens' round 3)",
 };
 
 /** Where each named first words are drawn, and how the test finds the id there. */

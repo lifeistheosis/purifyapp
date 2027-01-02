@@ -14,8 +14,8 @@
 // its word. "Every day of the plan" opens the rest, grouped by book. No line
 // between the marks and nothing drawn: the rows are the path.
 //
-// The count of days read and its bar stand under the plan's name, from the
-// first day read (components/plans/PlanClient.tsx, PlanState).
+// The count of days read and its line stand under the plan's name, from the
+// first day read (components/plans/PlanHead.tsx).
 //
 // Motion, with the motion switch on: the window's rows rise as they scroll
 // into view, the scroll driving them (.path-rise, globals.css), and the day
