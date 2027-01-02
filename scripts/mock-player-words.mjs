@@ -90,7 +90,7 @@ async function openWords(page) {
  *  (1.00:1, the first English pixels pass of 2026-12-03, which a measure of the same words standing
  *  still passed). The line being sung stays lit where it stopped. */
 async function pause(page) {
-  const button = page.locator("[data-now-playing] [data-transport] button.bg-paper").first();
+  const button = page.locator("[data-now-playing] [data-transport] button.bg-accent").first();
   const before = await page.locator("[data-now-playing]").innerText();
   const clock = async () => (await page.locator("[data-now-playing]").innerText()).match(/\d+:\d\d/g)?.join(" ") ?? "";
   // A line being sung first, so the lines stand lit and stepped back: the recording past its first
@@ -119,7 +119,7 @@ async function pause(page) {
 
 /** Play in the chant's dock, once the live list has lit it. */
 async function playFromDock(page) {
-  const playButton = page.locator('[data-chant-control="dock"] button.bg-paper').first();
+  const playButton = page.locator('[data-chant-control="dock"] button.bg-accent').first();
   await playButton.waitFor({ timeout: 20000 });
   for (let i = 0; i < 40 && (await playButton.isDisabled()); i++) await sleep(250);
   await playButton.tap();
@@ -192,7 +192,7 @@ const light = (page, root) =>
     await page.locator('[data-chant-control="words-view"] [role="radio"]').nth(2).tap();
     await sleep(3500);
     // Paused as a reader pauses it, in the dock: the line being sung stays lit where it stopped.
-    await page.locator('[data-chant-control="dock"] button.bg-paper').first().tap();
+    await page.locator('[data-chant-control="dock"] button.bg-accent').first().tap();
     await sleep(1200);
     const now = await light(page, '[data-sung-look="page"]');
     check(now.lit && now.back && now.pairs > 0, `a line lit, the rest quiet, each word over its sound (${now.pairs} sounds)`, `the page's lines stand ${JSON.stringify(now)}`);
