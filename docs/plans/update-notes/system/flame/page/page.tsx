@@ -118,6 +118,7 @@ function Page() {
         id="app"
         className="app h-full antialiased is-native"
         data-input="pointer"
+        data-motion={reduced ? "reduce" : "full"}
         data-kept=""
         data-app-mode={"mode" in look ? look.mode : undefined}
         data-app-look={"look" in look ? look.look : undefined}
