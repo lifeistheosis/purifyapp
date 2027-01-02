@@ -170,6 +170,24 @@ describe("what a screen shows", () => {
     expect(mergeVerseTable(bundled, null)).toBe(bundled);
   });
 
+  it("keeps the verse's own recording when a website older than the app sends the day without one (N50)", () => {
+    const sound = { s: 3, at: [30, 60, 90, 120, 150, 180, 240], wave: "01234567" };
+    const bundled = { "2027-01-02": entry({ sound }), "2027-01-03": entry({ label: "Luke 1:1", book: "luke", bookName: "Luke" }) };
+    const sent = (over: Partial<VerseOfDayEntry> = {}) => mergeVerseTable(bundled, { schema: 1, days: { "2027-01-02": entry(over) } })["2027-01-02"];
+    // The same words, and the website knows of no sound: the card keeps the voice it opened with.
+    expect(sent({ label: "John 3:16, as sent" })).toEqual(entry({ label: "John 3:16, as sent", sound }));
+    // Corrected words, or another verse: no recording of the build's says them.
+    expect(sent({ text: "For God so loved the whole world." }).sound).toBeUndefined();
+    expect(sent({ verse: 17 }).sound).toBeUndefined();
+    // A sound that came with the day is that day's.
+    const newer = { ...sound, s: 4 };
+    expect(sent({ sound: newer }).sound).toBe(newer);
+    // The recording goes with its words, whichever day they are sent for.
+    const moved = mergeVerseTable(bundled, { schema: 1, days: { "2027-01-09": entry(), "2027-01-10": entry({ text: null }) } });
+    expect(moved["2027-01-09"].sound).toBe(sound);
+    expect(moved["2027-01-10"]).not.toHaveProperty("sound");
+  });
+
   it("shows the newer board message, so an older table never hides the build's", () => {
     const built = answer().packs.board!.message!;
     const older = { ...built, date: "2026-09-08", headline: "September" };
