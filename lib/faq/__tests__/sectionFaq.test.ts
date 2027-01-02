@@ -94,7 +94,7 @@ describe("where the \"i\" stands", () => {
   it("stands beside the title on Prayers and the Bible, at the end of the back bar, and after search on the shared bar", () => {
     expect(code("app/(app)/prayers/page.tsx")).toContain('<MobileHeader titleKey="nav.prayers" info="prayers" quietPlus />');
     expect(code("app/(app)/bible/page.tsx")).toContain('<MobileHeader titleKey="nav.bible" info="bible" quietPlus />');
-    expect(code("components/mobile/MobileHeader.tsx")).toContain('<SectionInfo section={info} className="-ms-1.5 text-paper/80" />');
+    expect(code("components/mobile/MobileHeader.tsx")).toContain('<SectionInfo section={info} className="-ms-1.5 text-ink" />');
     expect(code("components/nav/NativeBackBar.tsx")).toContain("<SectionInfo section={info} />");
     expect(BACK_BAR_SECTIONS).toEqual(["saints", "catechism", "community", "shop"]);
     // Chants wears its own bar since 2.2, its "i" at the end of it as Orthodox History's is.

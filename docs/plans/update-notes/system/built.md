@@ -346,3 +346,25 @@ The bar over every page, the sheets, the language, the bell, the picture to shar
 **Found by looking, and mended:** at the largest letters the names in a saint's web lay over the next saint's face (they keep their drawn size now, and his card and page have them large); on a wide screen a study's share button had a plate beside a search button that had none.
 
 **Not looked at:** a phone; the ring round a reader on You and the prayer rope's waiting knot in each look; the gift on its real page, which needs a code (its markup was laid into the app's own build); a chant while it sings, Wrapped's scenes.
+
+### 6d. The tablet and the wide screen, and the last doubles
+
+- **On a tablet, in a light look, a reader's name on You was dark on the picture's brown.** The picture starts under the bar there, so the name stands higher on it than on a phone. It gives way sooner now; the dark looks and the phone are as they were.
+- **The Bible's Begin has every main button's corner.** It was the one pill left.
+- **The moderators' switch gives each word its own width**, so "Waiting (2)" stays on one line, at twice the letters too.
+- **A number in a small circle keeps its drawn size**: the bell's count, the cart's two, the shop's filters, the Library's new books, a study's and a council's parts, the steps of the sign of the cross. At the largest letters it was larger than its circle. Its label says it aloud.
+- **Every kept line, the end of a reading, the quiet list, a book's row and the update's line** take the eleven names (15 files).
+- **Gone, for no page showed it:** the old `Button` (the question at leaving Plus, its last user, has the one main button), the reader's four old setting buttons, the old index rows and settings list, a drawing, and three colors.
+
+| Proof | |
+|---|---|
+| By eye, the widths nobody had walked: 600, 768, 1024, 1920 | Today, the Bible, Discover, Prayers, Community, You, Chants, the Library, Settings, the journal, the saints, Theology, the shop: Dark and Roses. They hold |
+| By eye, pages that wait for data of their own | A filled cart and the moderators' queue, in 8 looks at 434, with made-up names. They hold. In Dark and Roses also in Arabic, at twice the letters and at 964 by 434 |
+| Community, made anew by its section | In all 23 looks at 434; a post's own page, its replies and its "could not open" card in 8. They hold |
+| You's picture at 768 and 1280 | Light, Christmas, Roses, Stone, Dark, Councils |
+| What a reader kept, a name's sheet, the end of a chapter | In 8 looks at 434, in the app's export |
+| The whole unit suite | 21,265 pass; one asked for a package another section had just added, which this machine then got, and passes |
+| Types, lint | 0 errors |
+| The app's export, the website's build, `scripts/apps-compat.mjs` | Pass |
+
+**Not looked at:** a phone; the shop's own pictures, which come from the website; the EIKON box with a box in it, which the app keeps as "Opening soon"; a chant while it sings; Wrapped's scenes.

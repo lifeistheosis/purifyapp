@@ -6119,6 +6119,8 @@
   "community.compose.campaignsHint": "Une campagne que vous avez lancée accompagne votre publication sous forme de carte.",
   "community.compose.noCampaigns": "Vous n’avez pas encore lancé de campagne que tout le monde puisse voir.",
   "community.err.campaign": "Cette campagne ne peut pas accompagner votre publication.",
+  "communityNew.noReplies": "Pas encore de réponses",
+  "communityNew.editingReply": "Modification de votre réponse",
   "plus.life.once": "{price} une seule fois",
   "plus.life.left": "Il en reste {left} sur {places}",
   "plus.life.foundingLine": "Les vingt premiers sont Membres fondateurs, numérotés pour toujours. Ensuite, {price}.",

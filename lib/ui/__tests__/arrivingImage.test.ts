@@ -104,6 +104,8 @@ const DRAWN = [
   "components/prayers/ArtPlate.tsx",
   // Prayers' four ways and the prayer book's icons. Its three icons are in the page's first paint (READY_PICTURES), plain.
   "components/prayers/home/PrayersHome.tsx",
+  // The Hours and the lessons, each with its icon.
+  "components/prayers/ways/WayRow.tsx",
   "components/desktop/DiscordModes.tsx",
   "components/player/PrayWithChant.tsx",
   "components/onboarding/LookingFor.tsx",

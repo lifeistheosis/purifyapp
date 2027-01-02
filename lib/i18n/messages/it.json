@@ -6095,6 +6095,8 @@
   "community.compose.campaignsHint": "Una campagna che hai avviato accompagna il tuo post come scheda.",
   "community.compose.noCampaigns": "Non hai ancora avviato una campagna che tutti possano vedere.",
   "community.err.campaign": "Quella campagna non può accompagnare il tuo post.",
+  "communityNew.noReplies": "Ancora nessuna risposta",
+  "communityNew.editingReply": "Stai modificando la tua risposta",
   "plus.life.once": "{price} una tantum",
   "plus.life.left": "Ne restano {left} su {places}",
   "plus.life.foundingLine": "I primi venti sono Membri fondatori, numerati per sempre. Poi {price}.",

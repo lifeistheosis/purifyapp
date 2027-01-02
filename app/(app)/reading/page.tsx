@@ -1,10 +1,10 @@
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
-import type { LibraryPlace } from "@/components/reading/Places";
+import type { LibraryBook, LibraryPlace } from "@/components/reading/Places";
 import { ReadingRoom } from "@/components/reading/ReadingRoom";
 import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
 import { buildRoom } from "@/lib/reading/cards";
 import { libraryFront } from "@/lib/reading/library";
-import { collections } from "@/lib/reading/surfaces";
+import { cardHref } from "@/lib/reading/select";
 
 export const metadata = {
   title: "Library",
@@ -23,8 +23,11 @@ export const revalidate = 3600;
  */
 export default function ReadingPage() {
   const room = buildRoom(IS_STATIC_EXPORT);
-  const cover = (key: string) => room.cards.find((c) => c.key === key)?.cover;
-  const places: LibraryPlace[] = [
+  const book = (key: string) => room.cards.find((c) => c.key === key);
+  const cover = (key: string) => book(key)?.cover;
+  // The one book the Fathers' words on a theme are gathered in, by its own name: a room of such books would be a row above.
+  const gathered = book("gregory-palamas/essence-and-energies");
+  const places: (LibraryPlace | LibraryBook)[] = [
     { href: "/reading/books", labelKey: "reading.books.title", lineKeys: ["reading.books.hint"], cover: cover("augustine-of-hippo/confessions") },
     { href: "/reading/themes", labelKey: "reading.work.themes", lineKeys: ["reading.row.passions", "reading.row.virtues", "reading.row.life"], cover: cover("john-cassian/institutes") },
     { href: "/reading/traditions", labelKey: "libraryNew.traditions", lineKeys: ["reading.tradition.greek", "reading.tradition.latin", "reading.tradition.syriac", "reading.tradition.desert"], cover: cover("athanasius-the-great/life-of-antony") },
@@ -34,15 +37,8 @@ export default function ReadingPage() {
     { href: "/reading/paths", labelKey: "paths.title", lineKeys: ["paths.blurb"], cover: cover("theophan-the-recluse/way-of-a-pilgrim") },
     // 1.8: the Fathers' own words on the struggles every Christian meets (lib/fathers/struggles.ts).
     { href: "/fathers-on", labelKey: "struggles.title", lineKeys: ["struggles.blurb"], cover: cover("john-chrysostom/homilies-on-matthew") },
+    ...(gathered ? [{ href: cardHref(gathered), title: gathered.title, author: gathered.author, cover: gathered.cover }] : []),
   ];
-  if (collections().length > 0) {
-    places.push({
-      href: "/saints/gregory-palamas/essence-and-energies",
-      labelKey: "reading.surface.collections",
-      lineKeys: ["reading.surface.collectionsBlurb"],
-      cover: cover("gregory-palamas/essence-and-energies"),
-    });
-  }
   // One bar, Back and the page's name, as every page under Discover has
   // (fresh eyes M3: a tab's bar stood under the apps' back bar, two bars).
   return (

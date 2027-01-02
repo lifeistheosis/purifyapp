@@ -51,6 +51,21 @@ export function heroTitle(epithet: string): string {
   return (epithet.split("·")[0] ?? "").trim();
 }
 
+const plainly = (s: string): string => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+/**
+ * The line under a name in a list: the epithet, without what the name says already. Over "St. Nicholas the Wonderworker"
+ * it is "Archbishop of Myra in Lycia", and not "The Wonderworker" a second time.
+ */
+export function epithetBeside(name: string, epithet: string): string {
+  const said = ` ${plainly(name)} `;
+  return epithet
+    .split("·")
+    .map((part) => part.trim())
+    .filter((part) => part && !said.includes(` ${plainly(part).replace(/^the /, "")} `))
+    .join(" · ");
+}
+
 /**
  * The line under the request: the readers who asked, in words, and never a
  * bare 0. With nobody yet, an invitation instead of a count.

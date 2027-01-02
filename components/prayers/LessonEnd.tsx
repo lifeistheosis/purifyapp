@@ -5,7 +5,6 @@ import { useEffect, useRef } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { DayEnd, useDayHere } from "@/components/onboarding/DayFrame";
-import { Check } from "@/components/ui/icons/Check";
 import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { markLessonRead, nextLessonId, useLessonsRead } from "@/lib/prayers/lessonProgress";
@@ -20,9 +19,10 @@ const READ_AFTER_MS = 2000;
  *
  * A lesson is read once its end has been on the screen for two seconds,
  * counted only while the page is visible: scrolling past it on the way
- * somewhere else does not read it. Then the end says so, quietly, and offers
- * the next lesson as the one action, the previous as a quiet link. After the
- * last lesson the way on is a rule of the reader's own (/prayers/personal).
+ * somewhere else does not read it. Then its ring closes and it says so, in a
+ * place kept for it, so the way on never moves from under a finger (2.1, N25).
+ * The next lesson is the one action, the previous a quiet link. After the last
+ * lesson the way on is a rule of the reader's own (/prayers/personal).
  *
  * On a day of a reader's first week (2.0, off for readers; the owner's "keep
  * going" of 2026-11-23): when this lesson is today's step, its end gives way.
@@ -70,53 +70,36 @@ export function LessonEnd({
   const allRead = isRead && nextLessonId(read, lessonIds) === null;
   // This lesson is today's step of the reader's first week, waiting or kept today.
   const day = useDayHere();
-  const quiet = "tap-press inline-flex min-h-11 max-w-full items-center gap-1 font-sans text-detail text-paper/60 hover:text-paper";
-
   return (
-    <div ref={end} data-lesson-end className="mt-14 border-t border-paper/10 pt-8">
-      {isRead && !day ? (
-        <p role="status" className="inline-flex items-center gap-1.5 font-sans text-detail font-semibold text-paper/80">
-          <Check size={15} className="shrink-0" />
-          {t("prayers.learning.lessonRead")}
-        </p>
+    <div ref={end} data-lesson-end="" data-read={isRead || undefined} className="lesson-end">
+      {day ? (
+        <>
+          <DayEnd plain className="mb-2 w-full text-start" />
+          <Link href={next ? `/prayers/learning/${next.id}` : "/prayers/personal"} data-lesson-on="" className="ui-quiet tap-press">
+            {next ? t("prayers.learning.nextLessonNamed", { title: next.title }) : t("prayers.learning.makeYourRule")}
+            <ChevronRight size={16} className="shrink-0 rtl:-scale-x-100" />
+          </Link>
+        </>
+      ) : (
+        <>
+          <svg aria-hidden viewBox="0 0 56 56" className="lesson-ring">
+            <circle cx="28" cy="28" r="26" pathLength={1} transform="rotate(-90 28 28)" />
+            <path d="M18.5 29 25 35.5 38 21.5" pathLength={1} />
+          </svg>
+          <p role="status" className="lesson-said">
+            {isRead ? t(allRead ? "prayers.learning.allRead" : "prayers.learning.lessonRead") : null}
+          </p>
+          <Link href={next ? `/prayers/learning/${next.id}` : "/prayers/personal"} className="ui-full tap-press">
+            {next ? t("prayers.learning.nextLessonNamed", { title: next.title }) : t("prayers.learning.makeYourRule")}
+          </Link>
+        </>
+      )}
+      {prev ? (
+        <Link href={`/prayers/learning/${prev.id}`} className="ui-quiet tap-press">
+          <ChevronLeft size={16} className="shrink-0 rtl:-scale-x-100" />
+          {t("prayers.learning.previousLessonNamed", { title: prev.title })}
+        </Link>
       ) : null}
-
-      <div className={day ? "flex flex-col items-start gap-3" : "mt-5 flex flex-col items-start gap-3"}>
-        {day ? (
-          <>
-            <DayEnd plain className="mb-2 w-full" />
-            <Link href={next ? `/prayers/learning/${next.id}` : "/prayers/personal"} data-lesson-on="" className={quiet}>
-              <span className="truncate">{next ? t("prayers.learning.nextLessonNamed", { title: next.title }) : t("prayers.learning.makeYourRule")}</span>
-              <ChevronRight size={14} className="shrink-0 rtl:-scale-x-100" />
-            </Link>
-          </>
-        ) : next ? (
-          <Link
-            href={`/prayers/learning/${next.id}`}
-            className="ui-full max-w-full"
-          >
-            <span className="truncate">{t("prayers.learning.nextLessonNamed", { title: next.title })}</span>
-            <ChevronRight size={15} className="shrink-0 rtl:-scale-x-100" />
-          </Link>
-        ) : (
-          <>
-            {allRead ? <p className="font-serif text-body text-paper">{t("prayers.learning.allRead")}</p> : null}
-            <Link
-              href="/prayers/personal"
-              className="ui-full"
-            >
-              {t("prayers.learning.makeYourRule")}
-              <ChevronRight size={15} className="shrink-0 rtl:-scale-x-100" />
-            </Link>
-          </>
-        )}
-        {prev ? (
-          <Link href={`/prayers/learning/${prev.id}`} className={quiet}>
-            <ChevronLeft size={14} className="shrink-0 rtl:-scale-x-100" />
-            <span className="truncate">{t("prayers.learning.previousLessonNamed", { title: prev.title })}</span>
-          </Link>
-        ) : null}
-      </div>
     </div>
   );
 }

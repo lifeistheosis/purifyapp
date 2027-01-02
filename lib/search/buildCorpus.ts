@@ -40,6 +40,7 @@ import { shopEnabled } from "@/lib/shop/flags";
 import en from "@/lib/i18n/messages/en.json";
 import { WAYS } from "@/lib/prayers/ways";
 import { askedAs } from "@/lib/saints/nameForms";
+import { epithetBeside } from "@/lib/saints/page";
 import { bookStanding, kindStanding, saintStandings } from "./standing";
 import type { SearchItem } from "./types";
 
@@ -237,7 +238,7 @@ export async function buildSearchCorpus(): Promise<SearchItem[]> {
     items.push({
       id: `saint-${s.slug}`,
       label: s.name,
-      sublabel: s.epithet,
+      sublabel: epithetBeside(s.name, s.epithet) || undefined,
       href: `/saints/${s.slug}`,
       group: "Saints",
       keywords: s.byname || undefined,

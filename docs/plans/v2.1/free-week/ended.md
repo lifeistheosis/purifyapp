@@ -10,10 +10,11 @@ His words, typed in the Overseer's chat on January 2, 2027, about 02:20 UTC: "tu
 
 The owner's own numbers, and RevenueCat's own count of active subscriptions, read at 04:46 UTC and again at 05:12, before and after:
 
-- **Who pays:** the same number before and after, and the same that RevenueCat counts. So nobody who pays was without Plus.
+- **Who pays:** the same number before and after, and RevenueCat's own count fits it, the developer's own subscription beside it. So, by the count, nobody who pays was without Plus. It is not read from a list of names.
 - **Gifts, trials, renewal turned off:** the same.
 - **Plus that was given:** back where it was before the week, but for a few: members of December 25 whose own plan has ended since stand on their own seven days (below). That fits by the count; it is not read from a list of names.
-- **Letters:** none went in between.
+- **Letters:** the week's own two stood where they were. The three about an end ("Your Plus has ended", "ends in three days", "come back") are not in these numbers: the live site does not count them before `b4333b72e` is on it. They are written by the daily job of 11:00 UTC, and are still to be read.
+- **Not seen from here:** whether the timer has put the rows back. The numbers go by the date, and would look the same without it.
 
 ## What was proved before it, on the live code (`74e1dd3ae`)
 

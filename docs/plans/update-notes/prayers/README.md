@@ -6,7 +6,7 @@ Theology's record, for the Overseer and the next chat. Begun January 1, 2027. Hi
 
 | Note | Paper | In one line | Stands at |
 |---|---|---|---|
-| N25, Prayers | `prayers.md` | The day's three icons, four ways to pray, and the prayer book, all open | **Built, January 2,** with Your rule, Those you pray for and a prayer's own page. The Hours and Learn to pray: next |
+| N25, Prayers | `prayers.md` | The day's three icons, four ways to pray, and the prayer book, all open | **Built whole, January 2** |
 | N31, New here? Start here | `newcomer.md`, every word in `newcomer-words.md` | Seven questions answered, where it gave seven tasks | Words done. To be built |
 | N27, Your first Liturgy | The same two | Ten short answers first; the kind of church and the day last | Words done. To be built |
 | N39, a beginner's level, the councils first | `councils.md`, every hard word in `councils-notes.md` | One page, two depths | Words done. To be built |
@@ -29,7 +29,7 @@ Theology's record, for the Overseer and the next chat. Begun January 1, 2027. Hi
 | Evening prayers shows up twice | **Once.** Each prayer has one place. The walk counts every link of the page |
 | Four card styles | **One card.** A picture, a name, a quiet line under it. Behind it every list is one kind of row |
 | The description under Pray now is cut off | **Nothing is cut,** at 360 wide, with letters twice as large, in English and in Arabic |
-| The entire Prayers section | **Nearly.** Done: Prayers, a prayer's own page (the Hours' own and the akathist are the same page), Your rule, Those you pray for. Next: the list of the Hours, and Learn to pray |
+| The entire Prayers section | **Done:** Prayers, a prayer's own page (an Hour's and the akathist's are the same page), Your rule, Those you pray for, the Hours, Learn to pray and its lessons. Two pages are as they were: the prayer rope, drawn anew for 2.1 before this, and the rules about bows, a page of sources behind one line under a prayer's name |
 
 **What stands there now**
 
@@ -44,6 +44,8 @@ Theology's record, for the Overseer and the next chat. Begun January 1, 2027. Hi
 - **A prayer's own page** is one still screen: its icon whole, its name, one line, Begin, and what else can be done. Each prayer has the icon its row wears, cut whole for it, where eleven of them opened under one face. At the end of the prayer the icon comes back in the very place it had. Prayed today, the button says Pray again. With the largest letters, or in a long language, the page is longer than the screen and moves.
 - **Your rule:** Morning or Evening first, then the half's icon whole, the name, one line and one button. Its prayers are rows, each with a number, and a handle to move it by: the finger carries it, the rows step aside, and near the foot of the screen the page comes along. What is taken out can be put back for five seconds.
 - **Those you pray for** is a page of its own, where it stood under the rule. Its icon is St John the Forerunner as he prays for the world. An old link to the names opens it.
+- **The Hours and Learn to pray** open on the drawing of their card, which flies there from Prayers. Under it the name, one line and one button: it begins the Hour the clock is in, or opens the next lesson to read. Then the rows, each with its icon whole, what it is called and what it is about; the Hours say in words what each remembers, for somebody who has never heard of them.
+- **A lesson** opens under an icon of its own subject, with its first lines on the first screen. At its end a ring closes and a check is drawn, in a place kept for it, so the way on never moves from under a finger.
 
 **What left, and why:** the picture with the words on his face; Pray now, which said the hour's prayer a second time; the ring that counted prayers; the four folded chapters, where a reader had to guess; "Today's prayer", which only opened Today; the picture of the akathists, which led to one hymn. All of it is in the history of this repository, and the pictures of the old page are with his checklist.
 

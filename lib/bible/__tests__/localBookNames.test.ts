@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import el from "@/lib/i18n/messages/el.json";
@@ -72,6 +74,21 @@ describe("a reference typed the way the reader's own Bible prints it", () => {
     expect(first("Ιωαν 3", GREEK)).toBe("john 3");
     expect(first("Corint 13", ROMANIAN)).toBe("1-corinthians 13");
     expect(all("Corint 13", ROMANIAN)).toEqual(["1-corinthians", "2-corinthians"]);
+  });
+
+  // January 2, 2027: "3 Царств 17" found nothing, and "1 Царств 17" our 1 Kings beside 1 Samuel.
+  it("counts the books of Kings as the reader's own Bible does", () => {
+    const names = (lang: string) => localBookNames(catalog(JSON.parse(readFileSync(join(__dirname, "..", "..", "i18n", "messages", `${lang}.json`), "utf8")) as Record<string, string>));
+    for (const [lang, name] of [["ru", "Царств"], ["uk", "Царств"], ["bg", "Царства"], ["ro", "Regi"], ["el", "Βασιλειών"], ["ka", "მეფეთა"]] as const) {
+      const books = names(lang);
+      expect([1, 2, 3, 4].map((n) => all(`${n} ${name} 17`, books)), lang).toEqual([["1-samuel"], ["2-samuel"], ["1-kings"], ["2-kings"]]);
+      // By its English name it is the book the English Bible calls so.
+      expect(all("1 kings 17", books), lang).toEqual(["1-kings"]);
+    }
+    expect(all("1 Ездры 3", names("ru"))).toEqual(["ezra"]);
+    expect(all("2 Ездры 3", names("ru"))).toEqual(["1-esdras"]);
+    expect(all("1 Könige 17", names("de"))).toEqual(["1-kings"]);
+    expect(all("१ राजा 17", names("ne"))).toEqual(["1-kings"]);
   });
 
   it("reads the book's number off the book, whatever the language writes it as", () => {
