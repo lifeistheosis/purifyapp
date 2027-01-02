@@ -15,7 +15,7 @@ import { readerTypeOf } from "@/lib/onboarding/readerType";
 import { useSpace } from "@/lib/onboarding/useSpace";
 import { isNativeClient } from "@/lib/platform/native";
 import { saintPicture } from "@/lib/today/saintFaces";
-import { doorOf, hookOf, storyOf, useStoryRead } from "@/lib/today/stories";
+import { storyOf, useStoryRead, warmStory } from "@/lib/today/stories";
 
 const SaintStory = openedByTap(() => import("@/components/today/SaintStory").then((m) => exported(m, "SaintStory")));
 /** It comes with the screen and does not grow out of a place, as it does on Today: his icon stands on this page already. */
@@ -36,7 +36,10 @@ export function SaintStoryRow({ slug, iconUrl }: { slug: string; iconUrl?: strin
       <button
         type="button"
         aria-haspopup="dialog"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          warmStory(slug);
+          setOpen(true);
+        }}
         className="ui-card ui-row saint-head-in tap-press mx-auto mb-5 max-w-[420px] md:mx-0"
       >
         <span className="ui-words">
@@ -44,17 +47,18 @@ export function SaintStoryRow({ slug, iconUrl }: { slug: string; iconUrl?: strin
             {t("todayNew.story")} · {t("today.minRead", { count: story.minutes })}
           </small>
           <span lang="en" dir="ltr" className="rtl:text-right">
-            {hookOf(story)}
+            {story.hook}
           </span>
         </span>
         <ChevronRight size={16} aria-hidden className="rtl:-scale-x-100" />
       </button>
       {open ? (
         <SaintStory
-          story={story}
+          slug={slug}
           picture={picture}
+          iconUrl={iconUrl}
           from={HERE}
-          door={doorOf(slug, readerTypeOf(level, background))}
+          reader={readerTypeOf(level, background)}
           next={null}
           onRead={markRead}
           onClose={() => setOpen(false)}

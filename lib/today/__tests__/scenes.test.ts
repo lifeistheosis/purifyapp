@@ -7,11 +7,12 @@ import { describe, expect, it } from "vitest";
 
 import { HERITAGE_PICTURES } from "@/lib/marketing/heritagePictures";
 import { isStreamedMedia } from "@/lib/media/streamed";
-import { storyOf } from "@/lib/today/stories";
 import { SCENES, type Scene } from "@/lib/today/stories/scenes";
+import type { SaintStory } from "@/lib/today/stories/words";
 
 const scenes = Object.entries(SCENES) as [string, Scene][];
-const stories = fs.readdirSync("lib/today/stories").filter((f) => f.endsWith(".json"));
+const TOLD = "lib/today/stories/told";
+const stories = fs.readdirSync(TOLD);
 
 describe("the scenes behind a saint's story", () => {
   it("are on the website with their lighter copy, streamed, and nothing else stands in their folder", () => {
@@ -46,10 +47,9 @@ describe("the scenes behind a saint's story", () => {
 
   it("are asked for by words that the shelf has", () => {
     for (const f of stories) {
-      const story = storyOf(f.replace(/\.json$/, ""));
-      expect(story, f).not.toBeNull();
-      const last = story!.cards.length - 1;
-      story!.cards.forEach((c, i) => {
+      const story = JSON.parse(fs.readFileSync(`${TOLD}/${f}`, "utf8")) as SaintStory;
+      const last = story.cards.length - 1;
+      story.cards.forEach((c, i) => {
         if (c.scene) expect(Object.keys(SCENES), `${f}, card ${i + 1}`).toContain(c.scene);
         // His icon stands whole on the first card and the last, and a quotation alone stands alone.
         if (i === 0 || i === last || /^“[^”]*”$/.test(c.text)) expect(c.scene, `${f}, card ${i + 1}`).toBeUndefined();
