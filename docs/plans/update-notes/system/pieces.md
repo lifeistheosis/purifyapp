@@ -31,5 +31,6 @@ For every chat that builds a page. What each one is and why: `system.md`, part 5
 - **A word is never cut** with dots: it takes a second line. Only a reader's own words may be cut, after two lines.
 - **Words never lie over a face,** and a picture that is not our own drawing is never tinted (`Print` is for `public/art/` and `public/today/`).
 - **Every height is a least height.** Look at it also with letters half as large again, in Arabic, at 600, 768, 834, 964 by 434, 1280 and 1920.
+- **A number in a small circle keeps its drawn size**, `text-[calc(11px/var(--letters,1))]`, and its label says it aloud: at the largest letters it was larger than its circle.
 - **Look at it in Dark, Light, True black, Roses and 2026 Christmas** before you say it is done: `node docs/plans/update-notes/system/checks/wide.mjs <tag> /your/page/ default,parchment,black,rose,christmas2026 434x964,834x1194 5`. What opens over a page: `sheets.mjs`, where you add yours in one line.
 - **A piece that does not fit your page:** say so to the chat of the one design, and do not change `app/pieces.css` or `components/ui/` yourself: every page stands on them.

@@ -95,7 +95,7 @@ export function SavedRow({
   return (
     <SwipeRow onRemove={() => onRemove(item)} removeLabel={t("common.remove")}>
       <Link ref={ref} href={href} data-saved-row="" className="block py-4 pe-1 motion-safe:transition-opacity active:opacity-80">
-        <p className="flex min-w-0 items-center gap-2 font-sans text-caption text-paper/55">
+        <p className="flex min-w-0 items-center gap-2 font-sans text-caption text-quiet">
           {color ? (
             // Named by its colour for a reader who does not see the dot.
             <span
@@ -113,18 +113,18 @@ export function SavedRow({
         {w ? (
           // Marked words of a text (1.9): the words, the reader's note on them, and whose they are.
           <>
-            <p lang="en" dir="ltr" className="mt-1 line-clamp-3 font-serif text-ui leading-snug text-paper">{w.quote}</p>
-            {w.note ? <p className="mt-1 line-clamp-2 font-sans text-detail leading-snug text-paper/75">{w.note}</p> : null}
-            {w.cite ? <p lang="en" dir="ltr" className="mt-1 truncate font-sans text-caption text-paper/55">{w.cite}</p> : null}
+            <p lang="en" dir="ltr" className="mt-1 line-clamp-3 font-serif text-ui leading-snug text-ink">{w.quote}</p>
+            {w.note ? <p className="mt-1 line-clamp-2 font-sans text-detail leading-snug text-quiet">{w.note}</p> : null}
+            {w.cite ? <p lang="en" dir="ltr" className="mt-1 truncate font-sans text-caption text-quiet">{w.cite}</p> : null}
           </>
         ) : p ? (
           <PassageWords passage={p} near={near} />
         ) : verse ? (
           <VerseWords book={verse.book} chapter={verse.chapter} verse={verse.verse} near={near} words={h && !h.whole ? h.words : null} />
         ) : (
-          <p className="mt-1 line-clamp-2 font-sans text-ui font-semibold leading-snug text-paper">{b ? savedTitle(b) : ""}</p>
+          <p className="mt-1 line-clamp-2 font-sans text-ui font-semibold leading-snug text-ink">{b ? savedTitle(b) : ""}</p>
         )}
-        {source ? <p className="mt-1 truncate font-sans text-caption text-paper/55">{source}</p> : null}
+        {source ? <p className="mt-1 truncate font-sans text-caption text-quiet">{source}</p> : null}
       </Link>
     </SwipeRow>
   );
@@ -145,15 +145,15 @@ function PassageWords({ passage, near }: { passage: SavedPassage; near: boolean 
   return (
     <>
       {words.text ? (
-        <p className="mt-1.5 line-clamp-3 font-serif text-body leading-[1.55] text-paper/90" dir="auto">
+        <p className="mt-1.5 line-clamp-3 font-serif text-body leading-[1.55] text-ink" dir="auto">
           {words.text}
         </p>
       ) : (
-        <p className="mt-1.5 font-sans text-detail text-paper/45">
+        <p className="mt-1.5 font-sans text-detail text-quiet">
           {words.status === "missing" ? t("saved.openToRead") : t("common.loading")}
         </p>
       )}
-      <p className="mt-1 truncate font-sans text-caption text-paper/55">{whose}</p>
+      <p className="mt-1 truncate font-sans text-caption text-quiet">{whose}</p>
     </>
   );
 }
@@ -176,7 +176,7 @@ function VerseWords({
   const state = useVerseWords(book, chapter, verse, near);
   if (!state.text) {
     return (
-      <p className="mt-1.5 font-sans text-detail text-paper/45">
+      <p className="mt-1.5 font-sans text-detail text-quiet">
         {state.status === "missing" ? t("saved.openToRead") : t("common.loading")}
       </p>
     );
@@ -185,9 +185,9 @@ function VerseWords({
     const lit = new Set(words);
     const parts = state.text.trim().split(/\s+/);
     return (
-      <p className="mt-1.5 line-clamp-3 font-serif text-body leading-[1.55] text-paper/70">
+      <p className="mt-1.5 line-clamp-3 font-serif text-body leading-[1.55] text-quiet">
         {parts.map((w, i) => (
-          <span key={i} className={cn(lit.has(i) && "text-paper")}>
+          <span key={i} className={cn(lit.has(i) && "text-ink")}>
             {i > 0 ? " " : ""}
             {w}
           </span>
@@ -195,5 +195,5 @@ function VerseWords({
       </p>
     );
   }
-  return <p className="mt-1.5 line-clamp-3 font-serif text-body leading-[1.55] text-paper/90">{state.text}</p>;
+  return <p className="mt-1.5 line-clamp-3 font-serif text-body leading-[1.55] text-ink">{state.text}</p>;
 }

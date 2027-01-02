@@ -3,7 +3,6 @@
 import { useState } from "react";
 
 import { ChoiceRow } from "@/components/community/profile/ProfileChoosers";
-import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 
 /**
@@ -60,9 +59,9 @@ export function LeavingQuestion({
       {answered ? (
         <div className="space-y-5 pb-2" data-leaving="thanks">
           <p className="font-sans text-ui text-ink">{w.endsOn(endsOn)}</p>
-          <Button variant="inverse" className="min-h-11 w-full" onClick={onClose}>
+          <button type="button" className="ui-full w-full" onClick={onClose}>
             {w.done}
-          </Button>
+          </button>
         </div>
       ) : (
         <div className="space-y-4 pb-2" data-leaving="question">

@@ -5,23 +5,21 @@ import { serviceArt } from "@/lib/prayers/serviceArt";
 /**
  * A prayer page's icon on its dark plate (1.7): the cover system of the
  * owner's pattern 6 ("a real icon on a dark plate"), in the shape an icon
- * is painted, three wide by four tall.
+ * is painted, three wide by four tall. In a row: a prayer's page shows its
+ * icon whole (./StageIcon.tsx; 2.1, N25).
  *
- * The icons are the app's own (about 550 by 800 pixels), so the largest
- * plate here, 120 by 160, is never drawn past their pixels on a phone. The
- * head of every icon is at its top, which is where the crop keeps.
+ * The head of every icon is at its top, which is where the crop keeps.
  *
  * The plate is decoration beside the page's own words, so it is hidden from
  * assistive technology: the title is read where it is written.
  */
-export type ArtSize = "sm" | "md";
+export type ArtSize = "sm";
 
 const BOX: Record<ArtSize, string> = {
   sm: "w-12 rounded-[8px]",
-  md: "w-[120px] rounded-[14px]",
 };
 
-export function ArtPlate({ id, size, head = false, className }: { id: string; size: ArtSize; /** At the head of a prayer's page: whatever picture led here lands in it. */ head?: boolean; className?: string }) {
+export function ArtPlate({ id, size, className }: { id: string; size: ArtSize; className?: string }) {
   const art = serviceArt(id);
   return (
     <span
@@ -30,13 +28,13 @@ export function ArtPlate({ id, size, head = false, className }: { id: string; si
       // page, and into the place the same icon has there, found by the
       // icon's own address (lib/ui/routeMotion.ts, 1.9).
       data-carry={art.src}
-      data-carry-into={head ? "" : art.src}
+      data-carry-into={art.src}
       className={cn("relative block aspect-[3/4] shrink-0 overflow-hidden bg-night-soft", BOX[size], className)}
     >
       {/* Whole on its plate, or not yet at all (build 85, note 52). */}
       <ArrivingImage
         src={art.src}
-        loading={size === "sm" ? "lazy" : "eager"}
+        loading="lazy"
         decoding="async"
         className="absolute inset-0 h-full w-full object-cover object-top"
       />

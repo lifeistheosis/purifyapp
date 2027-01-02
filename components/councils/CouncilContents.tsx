@@ -55,7 +55,7 @@ export function CouncilContents({ parts }: { parts: CouncilPart[] }) {
           <li key={part.id} className="relative">
             {i < parts.length - 1 ? <span aria-hidden className="path-line top-1/2 -bottom-1/2" /> : null}
             <a href={`#${part.id}`} onClick={(e) => goToPart(e, part.id)} className="ui-row relative">
-              <span aria-hidden data-state="ahead" className="path-node font-sans text-[11px] font-bold text-quiet">
+              <span aria-hidden data-state="ahead" className="path-node font-sans text-[calc(11px/var(--letters,1))] font-bold text-quiet">
                 {i + 1}
               </span>
               <span className="min-w-0 flex-1 font-heading text-ui font-semibold leading-[1.28] text-ink rtl:text-right">

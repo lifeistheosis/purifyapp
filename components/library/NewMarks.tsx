@@ -36,7 +36,7 @@ function NewNumber({ section, n }: { section: LibrarySection; n: number }) {
       role="img"
       aria-label={tn("library.newCount", n)}
       data-new-count={section}
-      className="ms-2 inline-flex h-5 min-w-5 -translate-y-px items-center justify-center rounded-full bg-crimson px-1.5 align-middle font-sans text-[11px] font-bold leading-none tabular-nums text-white"
+      className="ms-2 inline-flex h-5 min-w-5 -translate-y-px items-center justify-center rounded-full bg-crimson px-1.5 align-middle font-sans text-[calc(11px/var(--letters,1))] font-bold leading-none tabular-nums text-white"
     >
       {n}
     </span>

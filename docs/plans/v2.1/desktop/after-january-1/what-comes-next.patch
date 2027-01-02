@@ -1,0 +1,253 @@
+a1f39ab795d1f39a3b5862744686058ae17883c1
+diff --git a/app/api/billing/revenuecat/route.ts b/app/api/billing/revenuecat/route.ts
+index e16354f5e699c647e6aec96f36f264c30205ff39..cc9c516d8071dffdca5821a55edb4f07e628e468 100644
+--- a/app/api/billing/revenuecat/route.ts
++++ b/app/api/billing/revenuecat/route.ts
+@@ -134,7 +134,8 @@ export async function POST(req: NextRequest) {
+   // for EXPIRATION that timestamp is already in the past, so derive() makes
+   // the account free automatically. A failed charge runs to the end of the
+   // store's days of grace, and what is said of that plan afterwards does not
+-  // take them back (lastDayOf, dayOn). One timestamp, every case.
++  // take them back: some words give no day at all, and then none is written
++  // (lastDayOf, dayOn). One timestamp, every case.
+   let lastDay = lastDayOf(event);
+   let plusUntil = new Date(lastDay ?? event.expiration_at_ms).toISOString();
+   const source = sourceForStore(event.store, event.environment);
+@@ -153,15 +154,15 @@ export async function POST(req: NextRequest) {
+   // first, so when it crosses a purchase of Pro it cannot take that back off the
+   // row, and the supporter's mark is never touched (audit F-60). A word about
+   // Pro looks for a longer Plus of theirs, and leaves it where it stands (F-61).
+-  // A word that it is over, or about its renewal, looks for a charge that failed
+-  // (F-75), and writes the columns of its own plan alone all the same.
++  // A word that it is over looks for a charge that failed (F-75), and writes the
++  // columns of its own plan alone all the same. One that gives no day writes none.
+   const says = (row: HeldPlans): Partial<GrantColumns> => {
+     lastDay = dayOn(row, event, isPro, now);
+     if (lastDay === null) return {};
+     plusUntil = new Date(lastDay).toISOString();
+     return isPro ? proColumns({ until: plusUntil, source }, row, now) : grantColumns({ isPro, until: plusUntil, source });
+   };
+-  const looksFirst = isPro || type === "EXPIRATION" || type === "CANCELLATION" || type === "UNCANCELLATION";
++  const looksFirst = isPro || type === "EXPIRATION" || lastDay === null;
+   const written = await writeGrant(admin, appUserId, looksFirst ? says : grantColumns({ isPro, until: plusUntil, source }));
+   if (written.error !== null) {
+     console.error("[revenuecat] entitlements not written", written.error);
+@@ -227,8 +228,9 @@ export async function POST(req: NextRequest) {
+   }
+   // The Pro plan's length, from the purchase's own start and end (the EIKON Box's twelve a year:
+   // docs/plans/shop/eikon-box-packing.md, part 3). Its own write, after the entitlement's: a database without the
+-  // columns (20261218061053_eikon_box_packing.sql) answers an error that is let go, and nothing else changes.
+-  if (isPro && (type === "INITIAL_PURCHASE" || type === "RENEWAL" || type === "PRODUCT_CHANGE") && !trial) {
++  // columns (20261218061053_eikon_box_packing.sql) answers an error that is let go, and nothing else changes. A change
++  // of plan that gives no day speaks of a period that is over, and says nothing of the one they are in.
++  if (isPro && lastDay !== null && (type === "INITIAL_PURCHASE" || type === "RENEWAL" || type === "PRODUCT_CHANGE") && !trial) {
+     const start = Number(event.purchased_at_ms ?? event.event_timestamp_ms);
+     const end = Number(event.expiration_at_ms);
+     if (Number.isFinite(start) && Number.isFinite(end) && end > start) {
+diff --git a/lib/billing/__tests__/givenPro.test.ts b/lib/billing/__tests__/givenPro.test.ts
+index 7fcdcf3ee85d0742a5967d9c81c3b5a4a107627f..c553ba4ad5a0b9fb10a0696b73fb5db05cfba249 100644
+--- a/lib/billing/__tests__/givenPro.test.ts
++++ b/lib/billing/__tests__/givenPro.test.ts
+@@ -1026,6 +1026,83 @@ describe("a card that fails and is never mended", () => {
+     }
+   });
+ 
++  // A change of plan says what comes next, and names the month that was paid, over by then. RevenueCat: "This doesn't mean
++  // the new subscription is in effect immediately", and where it waits for the next charge "the customer will retain their entitlement".
++  const change = (of: Row, plan: string, said = Date.now()) => word(of, "PRODUCT_CHANGE", { new_product_id: `purify_${plan}:yearly`, event_timestamp_ms: said });
++  const days = (plan: string, day: number) => ({ plus_until: iso(day), ...(plan === "pro" ? { pro_until: iso(day) } : {}) });
++
++  it.each(STORIES)("$plan from $where, and $waits: another plan chosen in those days, for the next charge, takes none of them", async ({ plan, shop, week }) => {
++    for (const late of [0, 3 * 3_600_000]) {
++      const { bought, grace } = await fails(plan, shop, 16, week);
++      vi.setSystemTime(Date.now() + 5 * DAY + late);
++      await change(bought, plan, Date.now() - late);
++      expect(row()).toMatchObject({ ...days(plan, grace), plus_source: shop.word, auto_renew: true });
++      for (let n = 0; n < 9; n += 1) expect(morning(Date.now(), n), "while the store still gives them days").toEqual([]);
++      vi.setSystemTime(grace + 60_000);
++      await over(bought, plan, bought.expiration_at_ms, "BILLING_ERROR");
++      // It was set to renew, so the letter waits its one day more (F-76).
++      lettersFrom(week ? Date.now() + 7 * DAY : grace, "another plan chosen", week ? 0 : 1);
++    }
++  });
++
++  /** They mend it by paying for a year at once. Google calls that a first purchase, the others a renewal. The word of the change lands before the payment, or so long after it. */
++  const YEAR = 365 * DAY;
++  const paysForAYear = async (plan: "plus" | "pro", shop: Shop, after: number | null, week: typeof world.week = null) => {
++    const { bought } = await fails(plan, shop, 16, week);
++    vi.setSystemTime(Date.now() + 5 * DAY);
++    if (after === null) await change(bought, plan);
++    const { expiration_at_ms: year } = await store(shop === GOOGLE ? "INITIAL_PURCHASE" : "RENEWAL", plan, shop, { expiration_at_ms: Date.now() + YEAR });
++    vi.setSystemTime(Date.now() + (after ?? 0));
++    if (after !== null) await change(bought, plan);
++    return year;
++  };
++
++  it.each(STORIES)("$plan from $where, and $waits: a year they pay for in those days stands, whenever the word of the change comes", async ({ plan, shop, week }) => {
++    for (const after of [null, 1_000, 41 * 60_000]) {
++      const year = await paysForAYear(plan, shop, after, week);
++      expect(row(), String(after)).toMatchObject({ ...days(plan, year), plus_source: shop.word, auto_renew: true, billing_issue_at: null, ...(plan === "pro" ? { pro_period: "yearly" } : {}) });
++      for (const n of [0, 1, 2, 3, 30, 180, 363]) expect(morning(Date.now(), n), `${after}: morning ${n}`).toEqual([]);
++      // And nothing of theirs has ended, so a week that waits is waiting still.
++      expect(world.week).toBe(week);
++    }
++  });
++
++  it.each(SHOPS.flatMap((plus) => SHOPS.filter((pro) => plus !== APPLE || pro !== APPLE).map((pro) => ({ plus, pro, plusAt: plus.name, proAt: pro.name }))))("that year of Plus from $plusAt with a Pro from $proAt beside it, whose own card fails and is mended: the year is there all along, and when Pro is over", async ({ plus, pro }) => {
++    const year = await paysForAYear("plus", plus, 41 * 60_000);
++    vi.setSystemTime(Date.now() + 7 * DAY);
++    const first = await store("INITIAL_PURCHASE", "pro", pro);
++    expect(row()).toMatchObject({ plus_until: iso(year), pro_until: iso(first.expiration_at_ms) });
++    vi.setSystemTime(first.expiration_at_ms + 60_000);
++    const grace = first.expiration_at_ms + 16 * DAY;
++    await word(first, "BILLING_ISSUE", { grace_period_expiration_at_ms: grace });
++    await word(first, "CANCELLATION", { cancel_reason: "BILLING_ERROR" });
++    expect(row()).toMatchObject({ plus_until: iso(year), pro_until: iso(grace) });
++    vi.setSystemTime(Date.now() + 3 * DAY);
++    const again = await store("RENEWAL", "pro", pro);
++    expect(row()).toMatchObject({ plus_until: iso(year), pro_until: iso(again.expiration_at_ms) });
++    vi.setSystemTime(again.expiration_at_ms + 60_000);
++    Object.assign(revenuecat.subs.find((s) => s.plan === "pro")!, { ends: Date.now() - 1, renews: false });
++    await word(again, "EXPIRATION", { expiration_reason: "UNSUBSCRIBE" });
++    expect(row()).toMatchObject({ plus_until: iso(year), plus_source: plus.word });
++  });
++
++  it.each(STORIES.filter((s) => !s.week))("$plan from $where: a change of plan, or the renewal turned off, while the month still runs gives the day it names, as ever", async ({ plan, shop }) => {
++    Object.assign(world, { tables: {}, week: null });
++    const bought = await store("INITIAL_PURCHASE", plan, shop);
++    vi.setSystemTime(Date.now() + 10 * DAY);
++    const named = bought.expiration_at_ms + DAY;
++    await change({ ...bought, expiration_at_ms: named }, plan);
++    expect(row()).toMatchObject({ ...days(plan, named), auto_renew: true });
++    await word(bought, "CANCELLATION", { cancel_reason: "UNSUBSCRIBE" });
++    expect(row()).toMatchObject({ ...days(plan, bought.expiration_at_ms), auto_renew: false });
++    // Said in time, and told three hours after the end: it is the day they had it to.
++    await change({ ...bought, expiration_at_ms: named }, plan);
++    const said = named - 3_600_000;
++    vi.setSystemTime(named + 2 * 3_600_000);
++    await word({ ...bought, expiration_at_ms: named - 60_000 }, "CANCELLATION", { cancel_reason: "UNSUBSCRIBE", event_timestamp_ms: said });
++    expect(row()).toMatchObject({ ...days(plan, named - 60_000), auto_renew: false });
++  });
++
+   it.each(STORIES.filter((s) => !s.week))("$plan from $where: a charge that goes through after all, and money given back in those days, are as ever", async ({ plan, shop }) => {
+     const { bought } = await fails(plan, shop, 16, null);
+     vi.setSystemTime(Date.now() + 5 * DAY);
+diff --git a/lib/billing/__tests__/revenuecatRoute.test.ts b/lib/billing/__tests__/revenuecatRoute.test.ts
+index cbad0a5af3b301d359be71d9e9726d84b95ec13f..3bc15e1ffe35dcc6df22f2d019d94a6233f02f45 100644
+--- a/lib/billing/__tests__/revenuecatRoute.test.ts
++++ b/lib/billing/__tests__/revenuecatRoute.test.ts
+@@ -191,7 +191,8 @@ describe("the RevenueCat webhook", () => {
+     for (const word of [
+       { type: "BILLING_ISSUE", grace_period_expiration_at_ms: null },
+       { type: "BILLING_ISSUE" },
+-      { type: "CANCELLATION", cancel_reason: "UNSUBSCRIBE" },
++      // They turn it off while the month still runs. Said once it is over, it ends nothing (lastDayOf).
++      { type: "CANCELLATION", cancel_reason: "UNSUBSCRIBE", event_timestamp_ms: EXPIRES - 5 * 86_400_000 },
+       { type: "CANCELLATION", cancel_reason: "CUSTOMER_SUPPORT" },
+       { type: "EXPIRATION", expiration_reason: "BILLING_ERROR" },
+       // The field belongs to a failed charge alone: no other word is made longer by it.
+diff --git a/lib/billing/__tests__/webhookGrant.test.ts b/lib/billing/__tests__/webhookGrant.test.ts
+index c19c3f74fc263aba7fbf1a4fdcf19d0a0b19a03e..a1870f47db51d770099bb198a6de33218858673f 100644
+--- a/lib/billing/__tests__/webhookGrant.test.ts
++++ b/lib/billing/__tests__/webhookGrant.test.ts
+@@ -12,7 +12,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
+ 
+ import { beforeEach, describe, expect, it, vi } from "vitest";
+ 
+-import { dayOn, grantColumns, ownPlus, proColumns, type HeldPlans } from "@/lib/billing/webhookGrant";
++import { dayOn, grantColumns, lastDayOf, ownPlus, proColumns, type HeldPlans } from "@/lib/billing/webhookGrant";
+ 
+ type Row = Record<string, unknown>;
+ type Answer = { data: Row[] | null; error: { code?: string; message: string } | null };
+@@ -33,6 +33,26 @@ describe("the columns an event speaks for", () => {
+   });
+ });
+ 
++describe("the day a word gives", () => {
++  const day = (type: string, named: number, more: object = {}) => lastDayOf({ type, expiration_at_ms: named, event_timestamp_ms: NOW, ...more });
++
++  it.each([
++    ["PRODUCT_CHANGE"], ["UNCANCELLATION"], ["CANCELLATION"], ["CANCELLATION", "UNSUBSCRIBE"], ["CANCELLATION", "DEVELOPER_INITIATED"], ["CANCELLATION", "PRICE_INCREASE"], ["CANCELLATION", "UNKNOWN"],
++  ])("%s %s is about what comes next: none where the day it names was over as it was said, and that day where it was ahead, however late it is told", (type, cancel_reason?: string) => {
++    for (const over of [NOW - 30 * DAY, NOW - 1, NOW]) expect(day(type, over, { cancel_reason })).toBeNull();
++    for (const ahead of [NOW + 1, NOW + 300 * DAY]) expect(day(type, ahead, { cancel_reason })).toBe(ahead);
++    // Said two hours before the day, and told three days after it: its own moment counts. Nobody asks what time it is here.
++    expect(day(type, NOW - 3 * DAY, { cancel_reason, event_timestamp_ms: NOW - 3 * DAY - 7_200_000 })).toBe(NOW - 3 * DAY);
++  });
++
++  it("what is over, money given back and a payment give their own day, past or not", () => {
++    for (const named of [NOW - 5 * DAY, NOW, NOW + 5 * DAY]) {
++      for (const type of ["EXPIRATION", "RENEWAL", "INITIAL_PURCHASE", "BILLING_ISSUE", "SUBSCRIPTION_EXTENDED"]) expect(day(type, named), type).toBe(named);
++      expect(day("CANCELLATION", named, { cancel_reason: "CUSTOMER_SUPPORT" })).toBe(named);
++    }
++  });
++});
++
+ // The stories of it, with the letters that follow, are in givenPro.test.ts ("never mended").
+ describe("the day of an end, once a charge has failed", () => {
+   const PAID = NOW - 10 * DAY;
+diff --git a/lib/billing/webhookGrant.ts b/lib/billing/webhookGrant.ts
+index ea715ac531052144a8d6776ef9e526ccfe9759d2..e4851a9d40cd7a74b4201e8c008b695b183b6659 100644
+--- a/lib/billing/webhookGrant.ts
++++ b/lib/billing/webhookGrant.ts
+@@ -58,10 +58,23 @@ export function grantColumns({ isPro, until, source }: { isPro: boolean; until:
+  *
+  * The cancellation that comes beside it (BILLING_ERROR) names the past day and knows nothing of the others. The two can
+  * land in either order, so it gives no day: the one it names is on the row since their last renewal.
++ *
++ * Nor does a word about what comes next end anything: renewal turned off or on again, a change of plan. Where the day it
++ * names was over already when it was said, they stand in those days of grace, or have just paid for another plan, and
++ * the day on the row is the true one. What is over is told by its own word (EXPIRATION), and money given back is not
++ * about what comes next: a refund (CUSTOMER_SUPPORT) gives its day.
+  */
+-export function lastDayOf(event: { type?: string; expiration_at_ms?: number | null; grace_period_expiration_at_ms?: number | null; cancel_reason?: unknown }): number | null {
++export function lastDayOf(event: {
++  type?: string;
++  expiration_at_ms?: number | null;
++  grace_period_expiration_at_ms?: number | null;
++  event_timestamp_ms?: number | null;
++  cancel_reason?: unknown;
++}): number | null {
+   const paid = event.expiration_at_ms ?? null;
+   if (event.type === "CANCELLATION" && event.cancel_reason === "BILLING_ERROR") return null;
++  const ofWhatComesNext = event.type === "PRODUCT_CHANGE" || event.type === "UNCANCELLATION" || (event.type === "CANCELLATION" && event.cancel_reason !== "CUSTOMER_SUPPORT");
++  if (ofWhatComesNext && paid !== null && paid <= (event.event_timestamp_ms ?? 0)) return null;
+   if (event.type !== "BILLING_ISSUE" || paid === null) return paid;
+   return Math.max(paid, event.grace_period_expiration_at_ms ?? 0);
+ }
+@@ -72,28 +85,18 @@ export type HeldPlans = { plus_until: string | null; plus_source: string | null;
+ /**
+  * The day an event gives on the row that is there, in ms, or null when it has none to give.
+  *
+- * Until a failed charge goes through, every word of that plan names the month that was paid, though the store has given
+- * them what they pay for since. Written down as it stands, that day says that they have had nothing for days. The
++ * The word that a plan is over after a failed charge (EXPIRATION) names the month that was paid, though the store has
++ * given them what they pay for since. Written down as it stands, that day says that they have had nothing for days. The
+  * letter about an end goes to who lost it in the last two days, so it never went, and "a month on" came early.
+  *
+- *   it is over                   the day on the row, once it has passed: that is when they lost it. Still ahead, the
+- *                                store ended it sooner, and it is the moment of the word. Never later than that.
+- *   renewal is off, or on again  no end, so no day. When it is over RevenueCat says so (EXPIRATION).
+- *
+- * A refund gives its own day, and so does every word about a plan whose charges went through.
++ * So the day on the row stands once it has passed: that is when they lost it. Still ahead, the store ended it sooner,
++ * and the end is the moment of the word. It is never later than that. Any other word gives the day it names (lastDayOf).
+  */
+-export function dayOn(
+-  row: HeldPlans,
+-  event: Parameters<typeof lastDayOf>[0] & { expiration_reason?: unknown; event_timestamp_ms?: number | null },
+-  isPro: boolean,
+-  now: Date,
+-): number | null {
++export function dayOn(row: HeldPlans, event: Parameters<typeof lastDayOf>[0] & { expiration_reason?: unknown }, isPro: boolean, now: Date): number | null {
+   const named = lastDayOf(event);
+-  if (named === null || !(row.billing_issue_at || event.expiration_reason === "BILLING_ERROR")) return named;
++  if (named === null || event.type !== "EXPIRATION" || !(row.billing_issue_at || event.expiration_reason === "BILLING_ERROR")) return named;
+   const said = Math.min(event.event_timestamp_ms ?? Infinity, now.getTime());
+-  if (event.type === "EXPIRATION") return Math.min(said, Math.max(named, Date.parse((isPro ? row.pro_until : row.plus_until) ?? "") || 0));
+-  const ofRenewal = event.type === "UNCANCELLATION" || (event.type === "CANCELLATION" && event.cancel_reason !== "CUSTOMER_SUPPORT");
+-  return ofRenewal && named < said ? null : named;
++  return Math.min(said, Math.max(named, Date.parse((isPro ? row.pro_until : row.plus_until) ?? "") || 0));
+ }
+ 
+ /** A last day from here on has no end to speak of: Plus given for good to readers from before the paywall (scripts/grandfather-plus.mjs), and Plus for life. */

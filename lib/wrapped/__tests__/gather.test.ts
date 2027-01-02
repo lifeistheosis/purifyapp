@@ -1,10 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // A made-up account behind made-up answers: what is asked of it, and what is made of what it says.
 const asked: string[][] = [];
 const state = vi.hoisted(() => ({
   user: null as null | { id: string; created_at: string; user_metadata: { display_name: string } },
-  rows: { days: ["2026-10-04", "2026-10-04", "2026-10-05"], prayed: 7, plans: [] as [string, string][], fails: false },
+  rows: { days: ["2026-10-04", "2026-10-04", "2026-10-05"], prayed: 7, plans: [] as [string, string][], fails: false, late: 0 },
   profile: {} as Record<string, unknown>,
   api: {} as Record<string, unknown>,
 }));
@@ -24,16 +24,16 @@ vi.mock("@/lib/supabase/client", () => ({
       const said = [table];
       asked.push(said);
       const q: Record<string, unknown> = {};
-      for (const name of ["select", "eq", "gte", "lte", "not", "neq", "like", "order", "range", "returns"])
+      for (const name of ["select", "retry", "eq", "gte", "lte", "not", "neq", "like", "order", "range", "returns"])
         q[name] = (...args: unknown[]) => {
           if (name !== "returns") said.push(`${name} ${args.map((a) => (typeof a === "object" ? "counted" : String(a))).join(" ")}`);
           return q;
         };
       q.then = (done: (v: unknown) => unknown) => {
-        const { days, prayed, plans, fails } = state.rows;
+        const { days, prayed, plans, fails, late } = state.rows;
         if (fails) return Promise.resolve({ data: null, count: null, error: { message: "no connection" } }).then(done);
         const data = said.some((s) => s.includes("counted")) ? null : said.some((s) => s.startsWith("like")) ? plans.map(([rule_id, prayed_on]) => ({ rule_id, prayed_on })) : days.map((prayed_on) => ({ prayed_on }));
-        return Promise.resolve({ data, count: prayed, error: null }).then(done);
+        return new Promise((go) => (late ? setTimeout(go, late) : go(null))).then(() => ({ data, count: prayed, error: null })).then(done);
       };
       return q;
     },
@@ -52,12 +52,23 @@ describe("finding a reader's 2026", () => {
     vi.stubGlobal("window", { localStorage: local, dispatchEvent: () => true, addEventListener: () => {}, setTimeout, clearTimeout });
     vi.stubGlobal("localStorage", local);
     state.user = { id: "u1", created_at: "2026-06-09T15:00:00Z", user_metadata: { display_name: "Catherine Of Somewhere" } };
-    state.rows = { days: ["2026-10-04", "2026-10-04", "2026-10-05"], prayed: 7, plans: [["plan:psalter", "2026-11-02"], ["plan:psalter", "2026-12-02"], ["plan:gone", "2026-11-03"]], fails: false };
+    state.rows = { days: ["2026-10-04", "2026-10-04", "2026-10-05"], prayed: 7, plans: [["plan:psalter", "2026-11-02"], ["plan:psalter", "2026-12-02"], ["plan:gone", "2026-11-03"]], fails: false, late: 0 };
     state.profile = { patronSaint: { slug: "catherine-of-alexandria" }, hiddenBadges: ["lent"], allBadges: [{ id: "plus", since: null }, { id: "psalter", since: "2026-11-02T12:00:00Z" }, { id: "lent", since: "2026-06-10T12:00:00Z" }, { id: "gospels", since: "2027-02-01T12:00:00Z" }, { id: "not-yet-made", since: "2026-11-02T12:00:00Z" }] };
     state.api = { "/api/wrapped": { given: { amens: 4, words: 1, greetings: -2 } } };
+    vi.stubGlobal("navigator", { onLine: true });
     vi.resetModules();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
   });
-  const gather = async () => (await import("../gather")).gather(t);
+  afterEach(() => void vi.useRealTimers());
+  /** What was found, and after how long. */
+  const timed = async () => {
+    const { gather } = await import("../gather");
+    const from = Date.now();
+    const found = gather(t).then((what) => ({ what, ms: Date.now() - from }));
+    await vi.runAllTimersAsync();
+    return found;
+  };
+  const gather = async () => (await timed()).what;
 
   it("is nobody's without an account, and asks for nothing", async () => {
     state.user = null;
@@ -111,5 +122,35 @@ describe("finding a reader's 2026", () => {
     // Another account on this phone is not shown it.
     state.user = { ...state.user!, id: "u2" };
     expect(await gather()).toBe("away");
+  });
+
+  it("asks a network that fails twice, and waits no longer than that", async () => {
+    state.rows.fails = true;
+    const { what, ms } = await timed();
+    expect(what).toBe("away");
+    expect(ms).toBeLessThan(1000);
+    expect(asked).toHaveLength(6);
+    // And the client does not try by itself, behind it.
+    for (const said of asked) expect(said).toContain("retry false");
+  });
+
+  it("asks nothing of a phone that knows it has no connection", async () => {
+    vi.stubGlobal("navigator", { onLine: false });
+    expect(await timed()).toEqual({ what: "away", ms: 0 });
+    expect(asked).toEqual([]);
+  });
+
+  it("plays what it found before when the newer one is slow, and keeps that for the next time", async () => {
+    state.rows.late = 8000;
+    // The first time there is nothing else to show: it is waited for.
+    const first = await timed();
+    expect(first.what).toMatchObject({ prayed: 7 });
+    expect(first.ms).toBe(8000);
+    state.rows.prayed = 9;
+    const second = await timed();
+    expect(second.what).toMatchObject({ prayed: 7 });
+    expect(second.ms).toBe(3000);
+    state.rows.fails = true;
+    expect(await gather()).toMatchObject({ prayed: 9 });
   });
 });

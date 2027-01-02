@@ -258,7 +258,7 @@ export function YouMobile() {
       href: "/florilegium",
       hint: t("study.florilegium.lead"),
       mark: plusLocked ? (
-        <span data-you-row-plus="" className="inline-flex shrink-0 items-center text-paper/55">
+        <span data-you-row-plus="" className="inline-flex shrink-0 items-center text-quiet">
           <PlusLock size={13} />
           <span className="sr-only">{t("plus.badge")}</span>
         </span>
@@ -329,8 +329,8 @@ export function YouMobile() {
       {/* One quiet line, and only once there is something to say. No streak,
           no "today", no count of what was not done. */}
       {catechisms > 0 && (
-        <p data-you-catechisms="" className="mt-5 flex items-center gap-[9px] px-1 font-serif text-detail leading-snug text-paper/60">
-          <Seal size={17} className="shrink-0 text-paper/70" />
+        <p data-you-catechisms="" className="mt-5 flex items-center gap-[9px] px-1 font-serif text-detail leading-snug text-quiet">
+          <Seal size={17} className="shrink-0 text-quiet" />
           {tn("catechism.accountCount", catechisms)}
         </p>
       )}
@@ -339,8 +339,8 @@ export function YouMobile() {
       {completed.length > 0 && (
         <ul className={catechisms > 0 ? "mt-1 flex flex-col gap-0.5 px-1" : "mt-5 flex flex-col gap-0.5 px-1"}>
           {completed.map((c) => (
-            <li key={c.slug} className="font-serif text-detail text-paper/60">
-              <Link href="/catechism/collections" className="inline-flex min-h-11 items-center hover:text-paper transition-colors [transition-duration:var(--duration-fast)] motion-reduce:transition-none pointer-fine:min-h-0">
+            <li key={c.slug} className="font-serif text-detail text-quiet">
+              <Link href="/catechism/collections" className="inline-flex min-h-11 items-center hover:text-ink transition-colors [transition-duration:var(--duration-fast)] motion-reduce:transition-none pointer-fine:min-h-0">
                 {t("catechism.collections.completedLine", { name: c.name })}
               </Link>
             </li>

@@ -57,6 +57,8 @@ Notes N26, N30, N18, N28, N29, in that order. Built straight on the branch (`../
 | Whole pages were not in it: the prayer rope, prostrations, the Creed, anxiety, grief, forgiveness, the councils, the heresies, apostolic succession, the terms, Plus, deleting an account | Every page of the app is found. A test reads the app's own list of pages and names any that is missing (`lib/search/__tests__/corpus.test.ts`) |
 | In another language the small line under an answer was often English | It is the reader's language, but for a few kinds of line that are English in the lists themselves (councils, heresies, history, walkthroughs, akathists) |
 
+**After the Overseer's look at the built app (January 2).** A thumb types no colon, and "rom 8 28" answered "Nothing found", while the picker of the books took it. What the picker knew now stands in the one parser of references (`asPrinted`, `lib/bible/books.ts`), so Search, the picker, the journal, the learner's field and the page of several verses read the same. A test asks both fields for every book in the 21 languages (`lib/search/__tests__/references.test.ts`), and found three more: "3 Царств 17" opened nothing, since Russian, Ukrainian, Bulgarian, Romanian, Greek and Georgian count four books of Kings; "псалом 50" opened no psalm, since the book is the "Псалтирь"; in Nepali, Micah was taken for the Maccabees. One psalm is "Psalm 23" and not "Psalms 23", and a saint's second line leaves out what the name says already.
+
 ### Why it looks as it does
 
 | Choice | Why |

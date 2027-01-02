@@ -108,14 +108,22 @@ describe("where the page stands", () => {
     expect(CSS).toContain("container: ph / inline-size;");
     for (const width of [560, 660, 960]) expect(CSS).toContain(`@container ph (min-width: ${width}px)`);
     // An iPhone on iOS 15 cannot measure a part of a page: its three are measured by the screen, before the better way is asked.
-    expect(CSS.indexOf("--u: max(0.56px, min((100vw")).toBeLessThan(CSS.indexOf("@supports (width: 1cqi)"));
-    expect(CSS).toMatch(/--u: max\(0\.56px, min\(\(100vw - 42\.5px\) \/ 391, \(100vh - 420px - var\(--more\)\) \/ 336, 1\.15px\)\);/);
+    expect(CSS.indexOf("--u: max(var(--floor), min((100vw")).toBeLessThan(CSS.indexOf("@supports (width: 1cqi)"));
+    expect(CSS).toMatch(/--u: max\(var\(--floor\), min\(\(100vw - 42\.5px\) \/ 391, \(100vh - var\(--bars\) - var\(--round\) - var\(--more\)\) \/ 336, 1\.15px\)\);/);
   });
 
-  it("keeps Begin on the first screen in a phone's larger letters, and with the phone on its side", () => {
-    // The larger the letters, the more of the height is the words' and the less the icons'.
-    expect(CSS).toContain("--more: ((var(--letters, 1) - 1) * 250px);");
-    expect(CSS.match(/- var\(--more\)/g)).toHaveLength(2);
+  it("keeps Begin on the first screen: between the bars as they are, in a phone's larger letters, and with the phone on its side", () => {
+    // The icons have what the bars and the words leave. Until January 2 one number stood for all of that (420px), and on a
+    // phone of 360 by 640 the tab bar lay over Begin (the check of Android 127).
+    expect(CSS).toContain("--bars: (3.85rem + var(--inset-top) + var(--tab-bar-h) + var(--inset-bottom));");
+    // The larger the letters, the more of the height is the words' and the less the icons'; and a title grows half as fast.
+    expect(CSS).toContain("--more: ((var(--letters, 1) - 1) * 180px);");
+    expect(CSS.match(/- var\(--bars\) - var\(--round\) - var\(--more\)/g)).toHaveLength(2);
+    expect(CSS).toMatch(/\.ph \.ph-name \{\s*font-size: calc\(28px \* \(0\.5 \+ 0\.5 \/ var\(--letters, 1\)\)\);/);
+    // A small old phone: the icons lead, and the verse stands under the three.
+    const small = CSS.slice(CSS.indexOf("@media (min-height: 480.02px) and (max-height: 660px)"));
+    expect(small).toMatch(/^@media[^{]*\{\s*html\.is-native \.ph-open \{\s*--round: 181px;/);
+    expect(small).toMatch(/html\.is-native \.ph-head \{\s*order: 1;/);
     const low = CSS.slice(CSS.indexOf("@media (max-height: 480px)"));
     expect(low).toContain("grid-template-rows: auto auto 1fr;");
     expect(low).toMatch(/\.ph-says,\s*\.ph-begin,\s*\.ph-rule \{/);

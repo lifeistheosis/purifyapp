@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type MouseEvent, type ReactNode, type Ref } from "react";
 
 import { BookPicture } from "@/components/covers/BookPicture";
 import { NewGlow, NewUntilOpened } from "@/components/library/NewMarks";
@@ -9,7 +9,6 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { ScrollRail } from "@/components/ui/ScrollRail";
 import { cn } from "@/lib/cn";
-import { arrive, awaitArrival, movePageUntil } from "@/lib/ui/inPageMove";
 import type { Progress } from "@/lib/reading/progress";
 import { cardHref, type Card, type TileCard } from "@/lib/reading/select";
 
@@ -53,26 +52,33 @@ export function continueLine(
   return cardMeta(card, t);
 }
 
-/** What a row says as the room's list takes its place (lib/ui/inPageMove.ts, arrive). */
-export const SEE_ALL_ARRIVED = "reading-see-all";
+/** Opens one of the Library's own lists ("?length=under20") in place of its front page (ReadingRoom). Null anywhere else, where a link is a link. */
+export const OpenList = createContext<((href: string) => void) | null>(null);
 
 /**
- * A See all that is the room's own list ("?length=under20") opens in place,
- * moved as a page switch is (1.9, the owner's ruling of 2026-11-13: an
- * in-page change that moves content moves as a page switch does). It was the
- * router's: a soft visit to the same page, and a fifth of a second later the
- * room turned into its list in one frame (Gate 4: 51% of the change in one
- * frame at 195ms, online and offline). Now the address changes inside the
- * move, and the screen as it stood is
- * held until the list is in the page: the rows leave as it comes (their
- * layout effect's clean-up says so), and the two cross-fade. With motion
- * reduced the list is there at once and still (movePageUntil).
+ * The tap on a door to one of the Library's own lists. It opens in place, moved as a page switch is (1.9, the owner's ruling
+ * of 2026-11-13: an in-page change that moves content moves as a page switch does). The room turns into its list itself and
+ * tells the router after: left to the router, it came when the router had heard, and on a slow phone in one frame.
  */
-export function openListInPlace(e: MouseEvent<HTMLAnchorElement>, href: string): void {
-  if (!href.startsWith("?") || e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-  e.preventDefault();
-  // A state of null, not the router's own: with it the router hears the address and the room reads it (its own writes pass the router's state so it is not told).
-  movePageUntil(() => window.history.pushState(null, "", href), awaitArrival(SEE_ALL_ARRIVED));
+export function useOpenList(href: string | undefined): (e: MouseEvent<HTMLAnchorElement>) => void {
+  const open = useContext(OpenList);
+  return (e) => {
+    if (!open || !href?.startsWith("?") || e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    open(href);
+  };
+}
+
+/** "See all", beside a shelf's name. */
+export function SeeAll({ href }: { href: string }) {
+  const { t } = useTranslate();
+  const onClick = useOpenList(href);
+  return (
+    <Link href={href} prefetch={false} onClick={onClick} className="tap-press hit-44 inline-flex shrink-0 items-center gap-0.5 font-sans text-ui font-semibold text-quiet hover:text-ink">
+      {t("common.seeAll")}
+      <ChevronRight size={15} className="rtl:-scale-x-100" />
+    </Link>
+  );
 }
 
 /** Whether a row is about to be seen, so its covers load before they are swiped to. */
@@ -105,7 +111,9 @@ export function CoverRow({
   className,
   bleed = "page",
   over,
-  turn,
+  at,
+  going,
+  drawn,
 }: {
   id: string;
   title: ReactNode;
@@ -124,10 +132,13 @@ export function CoverRow({
   className?: string;
   /** Between the shelf's name and its books: the choice that decides which stand on it. */
   over?: ReactNode;
-  /** What stands on it now, where a choice changes it: the books come in together when this changes. Left out until it has. */
-  turn?: string;
+  /** The choice whose books stand on it, by its name. */
+  at?: string;
+  /** Those of the choice before, while they are drawn along it and away. */
+  going?: Books | null;
+  /** The shelf itself, for whoever draws it along (components/reading/TimeShelf.tsx). */
+  drawn?: Ref<HTMLDivElement>;
 }) {
-  const { t } = useTranslate();
   const section = useRef<HTMLElement>(null);
   const [near, setNear] = useState(eager);
   useEffect(() => {
@@ -145,8 +156,6 @@ export function CoverRow({
     watch.observe(el);
     return () => watch.disconnect();
   }, [near]);
-  // The rows go in the change that draws the room's list: a See all's move is held until then.
-  useLayoutEffect(() => () => arrive(SEE_ALL_ARRIVED), []);
   return (
     <RowNear.Provider value={near}>
       <section ref={section} aria-labelledby={`row-${id}`} data-reading-row={id} data-near={near ? "" : undefined} className={cn("mt-8 md:mt-10", className)}>
@@ -154,20 +163,10 @@ export function CoverRow({
           <h2 id={`row-${id}`} className="ui-heading min-w-0">
             {title}
           </h2>
-          {seeAll ? (
-            <Link
-              href={seeAll}
-              prefetch={false}
-              onClick={(e) => openListInPlace(e, seeAll)}
-              className="tap-press hit-44 inline-flex shrink-0 items-center gap-0.5 font-sans text-ui font-semibold text-quiet hover:text-ink"
-            >
-              {t("common.seeAll")}
-              <ChevronRight size={15} className="rtl:-scale-x-100" />
-            </Link>
-          ) : null}
+          {seeAll ? <SeeAll href={seeAll} /> : null}
         </div>
         {over}
-        <Shelf key={turn} label={typeof title === "string" ? title : undefined} bleed={bleed} className={turn === undefined ? undefined : css.change}>
+        <Shelf ref={drawn} label={at ?? (typeof title === "string" ? title : undefined)} bleed={bleed} going={going ?? null}>
           {children}
         </Shelf>
       </section>
@@ -175,13 +174,20 @@ export function CoverRow({
   );
 }
 
+type Books = { at: string; books: ReactNode };
+
 /** The line the books stand on, and the books. */
-function Shelf({ label, bleed = "page", className, children }: { label?: string; bleed?: "page" | "sheet"; className?: string; children: ReactNode }) {
+function Shelf({ label, bleed, going, children, ref }: { label?: string; bleed: "page" | "sheet"; going: Books | null; children: ReactNode; ref?: Ref<HTMLDivElement> }) {
+  const standing: Books = { at: label ?? "", books: children };
   return (
-    <div className={cn(css.shelf, "-mx-5 mt-4", bleed === "page" && "md:-mx-8", className)}>
-      <ScrollRail as="ul" label={label} snap trackClassName={cn("items-start gap-4 px-5 scroll-px-5 pb-1", bleed === "page" && "md:gap-5 md:px-8 md:scroll-px-8")}>
-        {children}
-      </ScrollRail>
+    <div ref={ref} data-shelf="" data-drawn-along={going ? "" : undefined} className={cn(css.shelf, "-mx-5 mt-4", bleed === "page" && "md:-mx-8")}>
+      {(going ? [going, standing] : [standing]).map((row) => (
+        <div key={row.at} data-going={row === going ? "" : undefined} inert={row === going}>
+          <ScrollRail as="ul" label={row.at || undefined} snap trackClassName={cn("items-start gap-4 px-5 scroll-px-5 pb-1", bleed === "page" && "md:gap-5 md:px-8 md:scroll-px-8")}>
+            {row.books}
+          </ScrollRail>
+        </div>
+      ))}
     </div>
   );
 }

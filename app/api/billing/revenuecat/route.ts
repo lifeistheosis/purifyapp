@@ -134,7 +134,8 @@ export async function POST(req: NextRequest) {
   // for EXPIRATION that timestamp is already in the past, so derive() makes
   // the account free automatically. A failed charge runs to the end of the
   // store's days of grace, and what is said of that plan afterwards does not
-  // take them back (lastDayOf, dayOn). One timestamp, every case.
+  // take them back: some words give no day at all, and then none is written
+  // (lastDayOf, dayOn). One timestamp, every case.
   let lastDay = lastDayOf(event);
   let plusUntil = new Date(lastDay ?? event.expiration_at_ms).toISOString();
   const source = sourceForStore(event.store, event.environment);
@@ -153,15 +154,15 @@ export async function POST(req: NextRequest) {
   // first, so when it crosses a purchase of Pro it cannot take that back off the
   // row, and the supporter's mark is never touched (audit F-60). A word about
   // Pro looks for a longer Plus of theirs, and leaves it where it stands (F-61).
-  // A word that it is over, or about its renewal, looks for a charge that failed
-  // (F-75), and writes the columns of its own plan alone all the same.
+  // A word that it is over looks for a charge that failed (F-75), and writes the
+  // columns of its own plan alone all the same. One that gives no day writes none.
   const says = (row: HeldPlans): Partial<GrantColumns> => {
     lastDay = dayOn(row, event, isPro, now);
     if (lastDay === null) return {};
     plusUntil = new Date(lastDay).toISOString();
     return isPro ? proColumns({ until: plusUntil, source }, row, now) : grantColumns({ isPro, until: plusUntil, source });
   };
-  const looksFirst = isPro || type === "EXPIRATION" || type === "CANCELLATION" || type === "UNCANCELLATION";
+  const looksFirst = isPro || type === "EXPIRATION" || lastDay === null;
   const written = await writeGrant(admin, appUserId, looksFirst ? says : grantColumns({ isPro, until: plusUntil, source }));
   if (written.error !== null) {
     console.error("[revenuecat] entitlements not written", written.error);
@@ -227,8 +228,9 @@ export async function POST(req: NextRequest) {
   }
   // The Pro plan's length, from the purchase's own start and end (the EIKON Box's twelve a year:
   // docs/plans/shop/eikon-box-packing.md, part 3). Its own write, after the entitlement's: a database without the
-  // columns (20261218061053_eikon_box_packing.sql) answers an error that is let go, and nothing else changes.
-  if (isPro && (type === "INITIAL_PURCHASE" || type === "RENEWAL" || type === "PRODUCT_CHANGE") && !trial) {
+  // columns (20261218061053_eikon_box_packing.sql) answers an error that is let go, and nothing else changes. A change
+  // of plan that gives no day speaks of a period that is over, and says nothing of the one they are in.
+  if (isPro && lastDay !== null && (type === "INITIAL_PURCHASE" || type === "RENEWAL" || type === "PRODUCT_CHANGE") && !trial) {
     const start = Number(event.purchased_at_ms ?? event.event_timestamp_ms);
     const end = Number(event.expiration_at_ms);
     if (Number.isFinite(start) && Number.isFinite(end) && end > start) {

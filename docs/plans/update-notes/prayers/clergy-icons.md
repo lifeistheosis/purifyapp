@@ -22,6 +22,17 @@ Since 2.1 each prayer of the prayer book on Prayers stands beside a small icon (
 | The Kontakion of the Akathist | The Mother of God of Vladimir | The hymn is to her | No |
 | Paschal prayers | The Resurrection | | No |
 
+**The lessons of Learn to pray** have an icon each too, in the list and at the lesson's head (`lessonIcon` in `lib/prayers/headIcon.ts`). All six are icons of this table or of the day's three.
+
+| The lesson | Its icon | Why |
+|---|---|---|
+| What is prayer? | The Three Hierarchs | They taught the Church to pray. The page of Learn to pray had them before |
+| The Sign of the Cross | The Lord on the Cross | It is the sign of His Cross |
+| The Jesus Prayer | Christ with the Gospel open | The prayer calls on His Name |
+| The Trisagion Prayers | The Holy Trinity | They glorify the Trinity |
+| A simple morning rule | Christ's Resurrection | It stands over Morning prayers |
+| A simple evening rule | Christ the Almighty | He stands over Evening prayers |
+
 ## The questions, in the order of their weight
 
 1. **Before sleep** asks for a guardian angel, and the icon is of the Archangel Gabriel. May an archangel stand there, or is an icon of a guardian angel the right one?

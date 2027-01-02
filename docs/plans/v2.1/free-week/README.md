@@ -2,7 +2,7 @@
 
 His word, 2026-12-25: "Purify Plus for a week on everyone's account for a week. After the week, it goes back to normal ... just add a week to everyone that already pays premium, right? In case they cancel in the future, they still get the extra week. Actually, think of it as a 1 week of premium activation ... But it's only for accounts that have already been made, not newly made." And a story card: "saying Merry Christmas in all like the popular ways ... And then at the bottom it's gonna say everyone has a free week of Purify Plus."
 
-**State: LIVE since 2026-12-25, 19:17 UTC,** at his word ("make the temporary Christmas free premium system live"). It ends January 1, 11:59 PM in New York, by itself. No new build: the apps in the stores read Plus from the account itself.
+**State: OVER since January 1, 2027, 11:59 PM in New York, by itself** (`ended.md`). It went live on 2026-12-25, 19:17 UTC, at his word ("make the temporary Christmas free premium system live"). No new build: the apps in the stores read Plus from the account itself.
 
 It went on as two database files on main (`ea7d67a66`), not by his paste: `20261225151427_plus_week.sql` (the system) and `20261225191335_start_christmas_week.sql` (the start). Supabase ran both: its check on that commit says success. Before the push both were run the way Supabase runs them, on a crowd the size of ours, 15 checks. Read afterwards from the owner digest: every account without Plus has it, and paying members, trials and gifts did not move. His one line answered the same afternoon that the timer is set and running. On January 2 after 05:10 UTC the digest's complimentary count should be back where it was. The figures themselves are in the chat, never here: this repository is public.
 

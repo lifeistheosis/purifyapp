@@ -387,13 +387,28 @@ function markReturning(): void {
   }
 }
 
+/** How many things on the page answer a step back with another face of the same page (answersReturn). */
+let answering = 0;
+
+/**
+ * The page on screen turns into another at the next step back, though its address keeps its path (the Library's list, over
+ * its front page: components/reading/ReadingRoom.tsx). So the picture is held for it as for any page, until it says it has
+ * come (`arrived`). Returns the way to stop.
+ */
+export function answersReturn(): () => void {
+  answering += 1;
+  return () => {
+    answering -= 1;
+  };
+}
+
 /**
  * The step back landed and brought no page (it closed something that had a
  * history entry of its own): drop the picture now, so what closes is seen
  * closing.
  */
 export function dropReturn(): void {
-  returning?.drop();
+  if (answering === 0) returning?.drop();
 }
 
 /**
@@ -405,6 +420,8 @@ export function arrived(): boolean {
   if (!returning) return false;
   if (returning.way) carryBack(returning.way);
   returning.release();
+  // It has come, so whoever finds the path unchanged after this (dropReturn) drops nothing.
+  returning.drop = () => {};
   return true;
 }
 
@@ -813,6 +830,7 @@ function carryBack(way: Way): void {
 /** Test seam. */
 export function resetRouteMotionForTests(): void {
   opened = false;
+  answering = 0;
   noted = null;
   browserStepAt = Number.NEGATIVE_INFINITY;
   settledAt = 0;

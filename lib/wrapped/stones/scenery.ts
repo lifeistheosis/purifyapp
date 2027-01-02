@@ -395,6 +395,11 @@ export const dayLeaf = (day: number): Picture => ({
   },
 });
 
+/** One badge, as large as the round of the first year before it, and in the same ring (./pictures.ts, firstYear). */
+export const BADGE_PLACE: Rect = { x: 36, y: 60, w: 288, h: 288 };
+export const badgeRing = (): Picture =>
+  scenery("badge", () => [{ d: round(180, 204, 176) }, { d: round(180, 204, 156), tones: dark, gap: 2.4 }, { d: round(180, 204, 144), hole: true, gap: 4 }]);
+
 /** Rounds of marble with room in each for a badge, up to six of them. */
 const ROUNDELS: Record<number, readonly [x: number, y: number, r: number][]> = {
   1: [[180, 210, 140]],

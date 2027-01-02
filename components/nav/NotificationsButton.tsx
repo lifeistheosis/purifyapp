@@ -221,7 +221,7 @@ export function NotificationsButton({ desktop = false }: { desktop?: boolean } =
             <span
               aria-hidden
               data-bell-count=""
-              className="absolute -end-2 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-crimson px-1 font-sans text-[11px] font-bold leading-none tabular-nums text-white ring-2 ring-page"
+              className="absolute -end-2 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-crimson px-1 font-sans text-[calc(11px/var(--letters,1))] font-bold leading-none tabular-nums text-white ring-2 ring-page"
             >
               {count > 9 ? "9+" : count}
             </span>

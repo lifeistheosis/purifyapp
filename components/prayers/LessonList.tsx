@@ -4,10 +4,11 @@ import Link from "next/link";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Check } from "@/components/ui/icons/Check";
-import { ChevronRight } from "@/components/ui/icons/ChevronRight";
-import { cn } from "@/lib/cn";
-import { nextLessonId, useLessonsRead } from "@/lib/prayers/lessonProgress";
 import { textDir } from "@/lib/i18n/textDir";
+import { lessonIcon } from "@/lib/prayers/headIcon";
+import { nextLessonId, useLessonsRead } from "@/lib/prayers/lessonProgress";
+
+import { WayRow } from "./ways/WayRow";
 
 export type LessonRow = {
   id: string;
@@ -18,10 +19,9 @@ export type LessonRow = {
 };
 
 /**
- * Learn to pray's way in and its lessons in order (1.7, the owner's note 16:
- * "lessons in order with progress"). The way in names the next lesson to
- * read; each lesson read wears a check where its number was. That is all the
- * progress there is: which lessons are done, no score.
+ * Learn to pray's way in and its lessons in order (1.7, the owner's note 16: "lessons in order with progress"; drawn anew for
+ * 2.1, N25). The way in is the page's one button and names the next lesson to read; each lesson read says so, with a check.
+ * That is all the progress there is: which lessons are done, no score.
  */
 export function LessonWayIn({ lessons }: { lessons: LessonRow[] }) {
   const { t } = useTranslate();
@@ -31,33 +31,20 @@ export function LessonWayIn({ lessons }: { lessons: LessonRow[] }) {
 
   if (!next) {
     return (
-      <div className="flex flex-col items-center gap-3">
-        <p className="inline-flex items-center gap-1.5 font-serif text-body text-paper">
-          <Check size={16} className="shrink-0" />
+      <>
+        <p className="prayer-line prayer-kept">
+          <Check size={15} />
           {t("prayers.learning.allRead")}
         </p>
-        <Link
-          href="/prayers/personal"
-          className="ui-full"
-        >
+        <Link href="/prayers/personal" className="ui-full tap-press prayer-begin">
           {t("prayers.learning.makeYourRule")}
-          <ChevronRight size={15} className="shrink-0 rtl:-scale-x-100" />
         </Link>
-      </div>
+      </>
     );
   }
-
-  const first = read.size === 0;
   return (
-    <Link
-      href={`/prayers/learning/${next.id}`}
-      data-learn-next
-      className="ui-full max-w-full"
-    >
-      <span className="truncate">
-        {first ? t("prayers.learning.start") : t("prayers.learning.next", { title: next.title })}
-      </span>
-      <ChevronRight size={15} className="shrink-0 rtl:-scale-x-100" />
+    <Link href={`/prayers/learning/${next.id}`} data-learn-next="" className="ui-full tap-press prayer-begin">
+      {read.size === 0 ? t("prayers.learning.start") : t("prayers.learning.next", { title: next.title })}
     </Link>
   );
 }
@@ -65,40 +52,21 @@ export function LessonWayIn({ lessons }: { lessons: LessonRow[] }) {
 export function LessonList({ lessons, lang }: { lessons: LessonRow[]; lang: string }) {
   const { t } = useTranslate();
   const read = useLessonsRead();
-
   return (
-    <ol className="divide-y divide-paper/10 border-y border-paper/10">
-      {lessons.map((l) => {
-        const done = read.has(l.id);
-        return (
-          <li key={l.id}>
-            <Link href={`/prayers/learning/${l.id}`} className="ui-row">
-              <span
-                aria-hidden
-                className={cn(
-                  "mt-0.5 grid size-8 shrink-0 place-items-center rounded-full font-sans text-detail font-semibold tabular-nums",
-                  done ? "bg-accent text-on" : "text-paper/70 ring-1 ring-inset ring-paper/25",
-                )}
-              >
-                {done ? <Check size={15} /> : l.order}
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span lang={lang} dir={textDir(lang)} className="font-heading text-body font-semibold leading-[1.3] text-paper">
-                  {l.title}
-                </span>
-                <span lang={lang} dir={textDir(lang)} className="mt-1 font-sans text-ui leading-[1.35] text-quiet">
-                  {l.summary}
-                </span>
-                <span className="mt-1.5 font-sans text-ui text-quiet">
-                  {[t("today.minRead", { count: l.estimatedMinutes }), done ? t("prayers.learning.read") : null]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </span>
-              </span>
-            </Link>
-          </li>
-        );
-      })}
+    <ol className="ui-group">
+      {lessons.map((l) => (
+        <WayRow
+          key={l.id}
+          id={l.id}
+          href={`/prayers/learning/${l.id}`}
+          icon={lessonIcon(l.id).src}
+          name={l.title}
+          facts={[t("prayers.lessonMeta", { order: l.order, minutes: l.estimatedMinutes })]}
+          done={read.has(l.id) ? t("prayers.learning.read") : null}
+          about={l.summary}
+          lang={{ lang, dir: textDir(lang) }}
+        />
+      ))}
     </ol>
   );
 }

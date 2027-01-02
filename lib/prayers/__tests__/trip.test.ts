@@ -164,6 +164,12 @@ describe("the three as they are drawn", () => {
   it("reads as one page to whoever does not see it: what is not lit is hidden, and the wings' small names are not said twice", () => {
     expect(CSS).toMatch(/\.ph-side > span,\s*\.ph-says > div \{\s*opacity: 0;\s*visibility: hidden;/);
     expect(html.match(/<p aria-hidden="true" class="ph-side"/g)).toHaveLength(2);
+    // A name wider than its place grows outward, never behind the icon in the middle: its place begins 115 steps from the
+    // stage's middle, past half the widest icon, and the name holds to that side.
+    expect(CSS).toMatch(/\.ph-side \{[^}]*left: calc\(50% \+ \(var\(--at\) \* var\(--ahead\) \* 153 - 38\) \* var\(--u\)\);[^}]*width: calc\(76 \* var\(--u\)\);[^}]*justify-items: safe center;/);
+    expect(REACH - 38).toBeGreaterThan(Math.max(...TRIP.map((p) => panelSize(p).w)) / 2 + 8);
+    expect(CSS).toMatch(/\.ph-side\[data-side="before"\] \{\s*--at: -1;\s*direction: rtl;/);
+    expect(CSS).toMatch(/\[dir="rtl"\] \.ph-side\[data-side="before"\] \{\s*direction: ltr;/);
   });
 
   it("moves with motion on alone, follows a finger without waiting, and leaves the page's own scroll to it", () => {

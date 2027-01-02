@@ -24,10 +24,10 @@ export function ReadingFinish({ id, name, line }: { id?: string; name: string; l
       <div ref={mark} aria-hidden className="rule-complete-lamp">
         <PurifyMark size={30} />
       </div>
-      <h2 data-finish-words="" className="mt-1 text-balance ! text-title leading-tight text-paper">
+      <h2 data-finish-words="" className="mt-1 text-balance ! text-title leading-tight text-ink">
         {name}
       </h2>
-      <p data-finish-after="" className="mt-1.5 font-sans text-ui text-paper/60">
+      <p data-finish-after="" className="mt-1.5 font-sans text-ui text-quiet">
         {line}
       </p>
     </div>
