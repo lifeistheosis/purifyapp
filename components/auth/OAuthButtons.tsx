@@ -81,6 +81,10 @@ export function OAuthButtons({
   const [pending, setPending] = useState<"google" | "apple" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  // What was last answered, kept while its place folds shut.
+  const [said, setSaid] = useState<{ words: string; wrong: boolean } | null>(null);
+  const answer = error ?? notice;
+  if (answer && answer !== said?.words) setSaid({ words: answer, wrong: error !== null });
   const isNative = useIsNative();
   const router = useRouter();
   const { t } = useTranslate();
@@ -275,16 +279,15 @@ export function OAuthButtons({
           {disabledHint}
         </p>
       ) : null}
-      {notice ? (
-        <p role="status" className="mt-3 font-sans text-caption text-quiet leading-[1.5]">
-          {notice}
-        </p>
-      ) : null}
-      {error ? (
-        <p className="mt-3 font-sans text-caption text-red leading-[1.5]">
-          {error}
-        </p>
-      ) : null}
+      {/* The answer folds open under the buttons (.book-fold), and shuts with its words still in it when they try again: it
+          came and went in one frame, and what stands below it, the page's foot too, jumped by a line. */}
+      <div role="status" className="book-fold" data-open={error || notice ? "" : undefined}>
+        <div>
+          {said ? (
+            <p className={`mt-3 font-sans text-caption leading-[1.5] ${said.wrong ? "text-red" : "text-quiet"}`}>{said.words}</p>
+          ) : null}
+        </div>
+      </div>
     </div>
   );
 }
