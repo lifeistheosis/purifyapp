@@ -5,11 +5,13 @@ import { useState, type ReactNode } from "react";
 import type { ScreensAdminPayload } from "@/app/api/admin/screens/route";
 import {
   RATE_FLOOR,
+  RETURNS_FLOOR,
   SCREEN_NAMES,
   SPAN_WORDS,
   leaveSentence,
   leftMost,
   onwardSentence,
+  remindersSentence,
   sayTime,
   usualSpan,
   type ScreenRow,
@@ -155,6 +157,7 @@ export function ScreensTab() {
   const usual = usualSpan(e);
   const leave = leaveSentence(v);
   const onward = onwardSentence(v);
+  const reminded = remindersSentence(e);
 
   return (
     <div className="space-y-6">
@@ -261,7 +264,12 @@ export function ScreensTab() {
                     </div>
                   );
                 })}
-                <div className="border-t pt-2" style={{ borderColor: "var(--adm-line)" }}>
+                <div className="space-y-1.5 border-t pt-2" style={{ borderColor: "var(--adm-line)" }}>
+                  {reminded ? (
+                    <Said>{reminded}</Said>
+                  ) : (
+                    <Quiet>From {RETURNS_FLOOR} returns after a week on, this says how many had prayer reminders on.</Quiet>
+                  )}
                   <Quiet>
                     {num(e.firstOpens)} new {e.firstOpens === 1 ? "device" : "devices"} opened Purify in this window. A return
                     counts once it is that many days or more after the first open.

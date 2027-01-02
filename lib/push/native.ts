@@ -19,6 +19,7 @@ import { SITE_URL } from "@/lib/site";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { isWebOnlyAddress, openFromPush } from "./open";
 import {
+  BOTH_OFF,
   EVENING_DEFAULT,
   MORNING_DEFAULT,
   reminderChange,
@@ -29,8 +30,8 @@ import {
 } from "./times";
 
 const TOKEN_KEY = "purify:push.native-token"; // last token we registered
-const ON_KEY = "purify:push.native-on"; // "1" while reminders are on
-const TIMES_KEY = "purify:push.native-times"; // desired times for the next token
+const ON_KEY = "purify:push.native-on"; // "1" while the server holds this phone, for the prayers or for an alert alone
+const TIMES_KEY = "purify:push.native-times"; // the two times sent with the token, null for a prayer turned off
 const PENDING_KEY = "purify:push.pending-native"; // captured signed-out, flush on login
 const USER_KEY = "purify:push.native-user"; // the account this phone was last given to
 const OPENED_KEY = "purify:push.opened"; // ids of the taps already opened, newest last
@@ -347,10 +348,12 @@ async function blockedOnPhone(): Promise<boolean> {
 }
 
 /**
- * Current native reminder status, mapped to the same vocabulary as web.
- * "subscribed" only with an account signed in: the server keeps a phone's
- * token for an account and nowhere else, so with nobody signed in nothing
- * can come, whatever this phone remembers choosing.
+ * Whether this phone is here to be sent to, in the same vocabulary as web,
+ * whatever it is here for: the prayers, or an alert alone (./reminders.ts,
+ * remindersStatus, asks whether a prayer is on besides). "subscribed" only
+ * with an account signed in: the server keeps a phone's token for an account
+ * and nowhere else, so with nobody signed in nothing can come, whatever this
+ * phone remembers choosing.
  */
 export async function nativeStatus(): Promise<
   "unsupported" | "denied" | "not-subscribed" | "subscribed"
@@ -370,7 +373,8 @@ export async function nativeStatus(): Promise<
 }
 
 /**
- * Turn this phone's reminders on: "ok" only once the server holds its token.
+ * Turn this phone's reminders on, null for a prayer that stays off: "ok"
+ * only once the server holds its token.
  *
  * With nobody signed in nothing is asked of the phone: there is no account to
  * keep the token with, and the caller asks for a sign-in first. It used to
@@ -382,8 +386,8 @@ export async function nativeStatus(): Promise<
  * reader's back: they were told it did not work, and they ask again.
  */
 export async function enableNative(
-  morning: string = MORNING_DEFAULT,
-  evening: string = EVENING_DEFAULT,
+  morning: string | null = MORNING_DEFAULT,
+  evening: string | null = EVENING_DEFAULT,
 ): Promise<NativeEnableResult> {
   if (!platform()) return { ok: false, reason: "unsupported" };
   if (!readLocalSessionUser()) return { ok: false, reason: "signed-out" };
@@ -441,7 +445,20 @@ export async function disableNative(): Promise<void> {
   }
 }
 
-/** The real times in this phone's copy, and only those. */
+/**
+ * Bring this phone for the alerts alone: Community, the shop, updates. Its
+ * prayers stay as they are, and a phone that was not here comes with
+ * neither. Until now only the prayer reminders brought a phone, so an
+ * alert's switch turned on without them reached nothing and said nothing.
+ */
+export async function bringNative(): Promise<NativeEnableResult> {
+  if ((await nativeStatus()) === "subscribed") return { ok: true };
+  // "1" here and not "subscribed": its notifications were turned off in the phone's settings since. Its prayers come back with it.
+  const times = getItem(ON_KEY) === "1" ? nativeReminderTimes() : BOTH_OFF;
+  return enableNative(times.morning, times.evening);
+}
+
+/** What this phone's copy says of the two: a real time, or a prayer turned off. */
 function keptTimes(): ReminderChange {
   try {
     return reminderChange(JSON.parse(getItem(TIMES_KEY) ?? "null"));
@@ -461,13 +478,13 @@ export function nativeReminderTimes(): ReminderTimes {
 }
 
 /**
- * Change this phone's times. The time the reader changed goes into the
- * phone's copy and the other stays as the copy has it; then the phone sends
- * both from that copy, as it does at every launch. Both, so that a server
- * from before 2026-10-30, which takes a time left out as no reminder at all,
- * is never handed half a pair; and both are the reader's, never a default
- * shown in place of one. "kept" when the server did not take it: the copy
- * goes up with the token at the next launch, or the next sign-in.
+ * Change this phone's times, null for a prayer turned off. What the reader
+ * changed goes into the phone's copy and the other stays as the copy has it;
+ * then the phone sends both from that copy, as it does at every launch. Both,
+ * so that a server from before 2026-10-30, which takes a time left out as no
+ * reminder at all, is never handed half a pair; and both are the reader's,
+ * never a default shown in place of one. "kept" when the server did not take
+ * it: the copy goes up with the token at the next launch, or the next sign-in.
  */
 export async function updateNativeTimes(change: ReminderChange): Promise<SaveResult> {
   const times = { ...nativeReminderTimes(), ...reminderChange(change) };
@@ -638,8 +655,9 @@ function withKeptTimes(raw: string, zone: string): string {
     const payload = JSON.parse(raw) as Record<string, unknown>;
     return JSON.stringify({
       ...payload,
-      ...(kept.morning ? { morningTime: kept.morning } : {}),
-      ...(kept.evening ? { eveningTime: kept.evening } : {}),
+      // A prayer turned off is null, and goes up as null.
+      ...(kept.morning !== undefined ? { morningTime: kept.morning } : {}),
+      ...(kept.evening !== undefined ? { eveningTime: kept.evening } : {}),
       timezone: zone,
     });
   } catch {

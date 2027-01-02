@@ -22,12 +22,15 @@ describe("the page is made of Settings' material", () => {
   });
 
   it("asks every yes the same way: a switch, the reminders too", () => {
-    expect(push).toContain("<Switch on={on} onChange={(next) => void (next ? subscribe() : unsubscribe())}");
+    // Each prayer is a row of its own, led by the sun and the evening lamp, with its switch, and its time while it is on.
+    expect(push).toContain('{row("morning", <Sun size={18} />)}');
+    expect(push).toContain('{row("evening", <Lampada size={18} />)}');
+    expect(push).toContain('on={view.kind === "subscribed" && view.times[which] !== null}');
+    expect(push).toContain("onChange={(next) => void turn(which, next)}");
+    expect(push.match(/<Switch\b/g)).toHaveLength(1);
     expect(push).not.toContain('t("prayers.push.turnOn")');
-    // Once on, the two times stand under it as rows of their own, led by the sun and the evening lamp.
-    expect(push).toContain('<Row icon={<Sun size={18} />} label={t("prayers.push.morning")} control={time("morning")} />');
-    expect(push).toContain('<Row icon={<Lampada size={18} />} label={t("prayers.push.evening")} control={time("evening")} />');
-    expect(community).toContain('<Row icon={<Bell size={18} />} label={t("profile.pushToggle")} description={t("profile.pushToggleHint")} control={card} />');
+    expect(push).not.toContain("<button");
+    expect(community).toContain('<Row icon={<Bell size={18} />} label={t("profile.pushToggle")} description={t("profile.pushToggleHint")} control={card} sub={line ? t(line) : undefined} />');
   });
 
   it("leads each email list with a glyph that names it", () => {
