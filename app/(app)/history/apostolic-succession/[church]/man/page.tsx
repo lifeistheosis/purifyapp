@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { permanentRedirect } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { SectionInfo } from "@/components/faq/SectionInfo";
@@ -26,7 +26,8 @@ type Props = { params: Promise<{ church: string }>; searchParams: Promise<{ who?
  */
 export default async function ManByNamePage({ params, searchParams }: Props) {
   const { church } = await params;
-  const see = CHURCHES.find((c) => c.id === church)!.id;
+  // The site's layout is made for each request, and a page made so is asked for a Church that is not in its list too.
+  const see = CHURCHES.find((c) => c.id === church)?.id ?? notFound();
   if (!IS_STATIC_EXPORT) {
     const { who } = await searchParams;
     permanentRedirect(typeof who === "string" && /^[a-z0-9-]+$/.test(who) ? `${churchHref(see)}/${who}` : churchHref(see));

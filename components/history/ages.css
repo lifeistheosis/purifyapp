@@ -9,6 +9,10 @@
  color: var(--ink);
  font-family: var(--font-sans);
 }
+/* A word wider than its whole line, as with the phone's letters twice as large, is parted there and never leaves the screen. */
+:is(.history-page, .history-line) {
+ overflow-wrap: break-word;
+}
 .history-find {
  display: none;
 }
@@ -144,7 +148,6 @@
  font-weight: 600;
  letter-spacing: -0.012em;
  line-height: 1.2;
- overflow-wrap: break-word;
  text-wrap: balance;
 }
 .history-event {
@@ -198,11 +201,13 @@ html[dir="rtl"] :is(.history-opening-name, .history-event-name, .history-related
 /* The foot of an event's page: the chain of events, what else Purify holds of it, and the events before and after it. */
 .history-foot {
  display: grid;
+ grid-template-columns: minmax(0, 1fr);
  gap: calc(var(--spacing) * 10);
  margin-top: calc(var(--spacing) * 14);
 }
 .history-sides {
  display: grid;
+ grid-template-columns: minmax(0, 1fr);
  gap: calc(var(--spacing) * 6) calc(var(--spacing) * 8);
 }
 .history-side {

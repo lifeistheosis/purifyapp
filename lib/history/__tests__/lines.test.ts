@@ -221,6 +221,15 @@ describe("before his priest has read them", () => {
     expect(await found()).toEqual(all.map(churchHref));
   }, 60_000);
 
+  it("and an address of no Church is not found, on a page of its own or not", async () => {
+    vi.stubEnv("NEXT_PUBLIC_TEST_BUILD", "1");
+    const at = (to: Record<string, string>) => ({ params: Promise.resolve(to as never), searchParams: Promise.resolve({ who: "x" }) });
+    const { default: line } = await import("@/app/(app)/history/apostolic-succession/[church]/page");
+    const { default: asked } = await import("@/app/(app)/history/apostolic-succession/[church]/man/page");
+    const { default: man } = await import("@/app/(app)/history/apostolic-succession/[church]/[man]/page");
+    for (const page of [line, asked, man]) await expect(page(at({ church: "nowhere", man: "x" })), page.name).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+  }, 60_000);
+
   it("and every other export sets their folders aside, since it refuses a page of many addresses that has none", () => {
     const build = read("scripts/native-build.mjs");
     expect(build).toContain('  ["app", "(app)", "history", "apostolic-succession", "[church]"],\n  ["app", "history-data"],\n');
