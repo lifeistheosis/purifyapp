@@ -1,0 +1,47 @@
+{
+  "slug": "sava-of-serbia",
+  "minutes": 1,
+  "cards": [
+    {
+      "title": "St. Sava of Serbia",
+      "day": "January 14",
+      "text": "At seventeen the prince disappears. His father, who rules Serbia, sends soldiers to bring him home."
+    },
+    {
+      "scene": "athos",
+      "text": "His name is Rastko. He has always loved the church services and the icons. He has met a monk from Mount Athos, and has secretly gone there.",
+      "gloss": "Mount Athos: the Holy Mountain, a land of monasteries by the sea, in Greece"
+    },
+    {
+      "text": "The soldiers find him in a monastery. They must not take their eyes off him. But they have drunk wine, and during the evening service they fall asleep."
+    },
+    {
+      "text": "When they wake, he is a monk, and his name is Sava. He sends his parents his old clothes, his cut hair and a letter."
+    },
+    {
+      "text": "He asks them to leave the palace too. In time his father comes, and becomes a monk beside his own son. His mother becomes a nun. Father and son make Hilandar a monastery for the Serbs. It is there to this day."
+    },
+    {
+      "text": "In 1219 he is made the first Archbishop of Serbia. He must leave the Holy Mountain. He walks away so sad that he can hardly move."
+    },
+    {
+      "text": "In a dream the Mother of God asks him why he is still sad, when he has her protection. He wakes up glad."
+    },
+    {
+      "text": "At home he builds churches, and crowns his brother king. When another king declares war on Serbia, Sava speaks with him, and there is peace."
+    },
+    {
+      "text": "He longs to end his life as a stranger on the road. He sees the holy places of the East, and dies on the way home, in Bulgaria, full of joy."
+    },
+    {
+      "title": "Take this with you today",
+      "text": "He left one kingdom to look for another. Jesus says: “seek ye first the kingdom of God, and his righteousness ...”",
+      "cite": { "kind": "scripture", "book": "matthew", "chapter": 6, "from": 33 }
+    }
+  ],
+  "doors": {
+    "orthodox": { "label": "Read his life", "href": "/saints/sava-of-serbia" },
+    "learning": { "label": "What is a monk?", "href": "/dictionary#monastic" },
+    "new": { "label": "Read what Jesus said", "href": "/bible/matthew/6#v25" }
+  }
+}

@@ -8,7 +8,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { ProfileAboutDoor } from "@/components/community/profile/ProfileCard";
+import { ProfileAbout } from "@/components/community/profile/ProfileCard";
 import { MessagesProvider } from "@/components/i18n/MessagesProvider";
 import { getMessages } from "@/lib/i18n";
 import { shownLinks } from "@/lib/profile/socialLinks";
@@ -23,7 +23,7 @@ describe("a reader's links are read whole", () => {
       createElement(
         MessagesProvider,
         { locale: "en", messages: getMessages("en") } as ProviderProps,
-        createElement(ProfileAboutDoor, { profile: { bio: null, patronSaint: null, favoriteVerse: null, joinedAt: null, private: false, links } }),
+        createElement(ProfileAbout, { profile: { bio: null, patronSaint: null, favoriteVerse: null, joinedAt: null, private: false, links } }),
       ),
     );
     const row = out.slice(out.indexOf("<ul"), out.indexOf("</ul>"));

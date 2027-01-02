@@ -87,6 +87,8 @@ const DRAWN = [
   "components/community/CommunityHead.tsx",
   "components/community/ComposePage.tsx",
   "components/community/profile/ProfileCard.tsx",
+  // N41: a member's own banner picture, over the cloth.
+  "components/community/profile/ProfileHead.tsx",
   "components/today/NameDayCard.tsx",
   "components/history/EventPeople.tsx",
   "components/search/SearchRows.tsx",
@@ -273,7 +275,7 @@ describe("an avatar as the server draws it", () => {
   it("in the app's chrome: the reader's initials stand in the picture's place until it has arrived", () => {
     const html = draw(createElement(ReaderAvatar, { name: "Edgar Augustin", picture, size: 40 }));
     expect(html).toMatch(/^<span aria-hidden="true" data-reader-avatar="" class="relative inline-flex shrink-0" style="width:40px;height:40px">/);
-    expect(html).toMatch(/<img src="[^"]+" alt="" decoding="async" referrerPolicy="no-referrer" class="img-arrive absolute inset-0 h-full w-full rounded-full border border-paper\/15 bg-paper\/\[0\.06\] object-cover"\/><span aria-hidden="true" class="lm-avatar [^"]* img-arrive-under" style="width:40px;height:40px;[^"]*">EA<\/span>/);
+    expect(html).toMatch(/<img src="[^"]+" alt="" decoding="async" referrerPolicy="no-referrer" class="img-arrive absolute inset-0 h-full w-full rounded-full border border-line bg-fill object-cover"\/><span aria-hidden="true" class="inline-flex [^"]* img-arrive-under" style="width:40px;height:40px;[^"]*">EA<\/span>/);
     expect(html).not.toContain("data-arrived");
     // With no picture, the initials alone, as before.
     const none = draw(createElement(ReaderAvatar, { name: "Edgar Augustin", picture: null, size: 40 }));
@@ -302,7 +304,7 @@ describe("an avatar as the server draws it", () => {
       }),
     );
     // The house's plate first, under the picture's frame (build 93 note 1).
-    expect(html).toMatch(/^<span aria-hidden="true" class="relative block shrink-0 overflow-hidden rounded-full bg-night-soft ring-1 ring-inset ring-paper\/\[0\.08\] size-16"><span data-face-plate="".*?<\/span><\/span><span class="absolute inset-0 block transition-transform group-hover:scale-\[1\.06\]"><img /);
+    expect(html).toMatch(/^<span aria-hidden="true" class="relative block shrink-0 overflow-hidden rounded-full bg-card ring-1 ring-inset ring-line size-16"><span data-face-plate="".*?<\/span><\/span><span class="absolute inset-0 block transition-transform group-hover:scale-\[1\.06\]"><img /);
     expect(html).toMatch(/<img [^>]*class="img-arrive object-cover object-\[50%_20%\]"/);
     expect(html).not.toContain("data-arrived");
     // ShopBySaint's zoom is on that frame, so the arrival keeps its own fade.
@@ -318,7 +320,7 @@ describe("nothing moves when a picture comes", () => {
     expect(code("components/history/EventPeople.tsx")).toMatch(/<span aria-hidden className="relative h-12 w-12 shrink-0 overflow-hidden rounded-\[10px\] bg-paper\/\[0\.05\] ring-1 ring-paper\/10">/);
     // The calendar's day: the frame's size is set in the class list from the first frame, the day's first
     // saint at 72 by 96 on a computer (2.1, docs/plans/v2.1/calendar-revamp/).
-    expect(code("components/calendar/PhoneCalendar.tsx")).toContain('"relative h-14 w-[42px] shrink-0 overflow-hidden rounded-md bg-paper/[0.06] ring-1 ring-inset ring-paper/10",');
+    expect(code("components/calendar/PhoneCalendar.tsx")).toContain('"relative h-14 w-[42px] shrink-0 overflow-hidden rounded-md bg-fill ring-1 ring-inset ring-line",');
     expect(code("components/calendar/PhoneCalendar.tsx")).toContain('first && "lg:h-24 lg:w-[72px]",');
   });
 

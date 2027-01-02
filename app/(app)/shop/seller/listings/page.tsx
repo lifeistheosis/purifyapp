@@ -26,12 +26,12 @@ export default async function SellerListingsPage() {
   if (!ctx.store) {
     return (
       <div className="max-w-[720px] pb-16">
-        <h1 className="text-heading text-paper">Listings</h1>
+        <h1 className="text-heading text-ink">Listings</h1>
         <div className="ui-card mt-6">
-          <p className="font-sans text-ui font-semibold text-paper">
+          <p className="font-sans text-ui font-semibold text-ink">
             Your store is being prepared
           </p>
-          <p className="mt-1.5 font-serif text-body text-paper/70 leading-[1.6]">
+          <p className="mt-1.5 font-serif text-body text-quiet leading-[1.6]">
             A listing has to belong to a storefront, and yours hasn&rsquo;t been
             created yet. This page will work as soon as it is.
           </p>
@@ -45,7 +45,7 @@ export default async function SellerListingsPage() {
   return (
     <div className="pb-16">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-heading text-paper">Listings</h1>
+        <h1 className="text-heading text-ink">Listings</h1>
         <Link
           href="/shop/seller/listings/new"
           className="ui-quiet ui-on"
@@ -56,10 +56,10 @@ export default async function SellerListingsPage() {
 
       {products.length === 0 ? (
         <div className="ui-card mt-8">
-          <p className="font-heading font-semibold text-title text-paper">
+          <p className="font-heading font-semibold text-title text-ink">
             Nothing listed yet.
           </p>
-          <p className="mt-3 font-serif text-body text-paper/70 leading-[1.65]">
+          <p className="mt-3 font-serif text-body text-quiet leading-[1.65]">
             Start with one good listing: a clear photo, an honest
             classification, a fair dispatch window. You can keep it as a draft
             until everything reads right.
@@ -75,7 +75,7 @@ export default async function SellerListingsPage() {
                   href={`/shop/seller/listings/${p.id}`}
                   className="ui-card p-0 press-card group block overflow-hidden"
                 >
-                  <div className="relative aspect-square overflow-hidden bg-paper/[0.04]">
+                  <div className="relative aspect-square overflow-hidden bg-fill">
                     {image ? (
                       <Image
                         src={image.media_url}
@@ -87,7 +87,7 @@ export default async function SellerListingsPage() {
                     ) : (
                       <div
                         aria-hidden
-                        className="flex h-full items-center justify-center font-heading font-semibold text-title text-paper/20"
+                        className="flex h-full items-center justify-center font-heading font-semibold text-title text-quiet"
                       >
                         ☩
                       </div>
@@ -97,20 +97,20 @@ export default async function SellerListingsPage() {
                         "absolute left-3 top-3 rounded-pill px-2.5 py-1 font-sans text-caption font-semibold",
                         p.status === "published"
                           ? "bg-accent text-on"
-                          : "bg-night/85 text-paper/80 backdrop-blur",
+                          : "bg-page text-ink",
                       )}
                     >
                       {STATUS_LABELS[p.status] ?? p.status}
                     </span>
                   </div>
                   <div className="p-4">
-                    <h3 className="truncate text-title-sm leading-snug text-paper">
+                    <h3 className="truncate text-title-sm leading-snug text-ink">
                       {p.title}
                     </h3>
-                    <p className="mt-1.5 font-sans text-ui font-semibold text-paper">
+                    <p className="mt-1.5 font-sans text-ui font-semibold text-ink">
                       {formatPrice(p.price_cents, p.currency)}
                     </p>
-                    <p className="mt-1 font-sans text-caption text-paper/60">
+                    <p className="mt-1 font-sans text-caption text-quiet">
                       {INVENTORY_LABELS[p.inventory_status]}
                       {p.quantity_available != null
                         ? ` · ${p.quantity_available} on hand`

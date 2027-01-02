@@ -77,7 +77,7 @@ export function PrayedByMany({ kind = null }: { kind?: CampaignKind | null }) {
 
   return (
     <section data-campaigns-many="" aria-labelledby="board-many" className="mt-9">
-      <h2 id="board-many" className="text-detail text-paper/80">
+      <h2 id="board-many" className="text-detail text-ink">
         {t("campaigns.many.title")}
       </h2>
       <SegmentedSwitch
@@ -100,11 +100,11 @@ export function PrayedByMany({ kind = null }: { kind?: CampaignKind | null }) {
       />
       <div id={`many-panel-${span}`} role="tabpanel" aria-labelledby={`many-tab-${span}`} className="mt-3">
         {list === undefined ? (
-          <p role="status" className="font-sans text-detail text-paper/70">
+          <p role="status" className="font-sans text-detail text-quiet">
             {t("shop.gatheringTheCampaigns")}
           </p>
         ) : list.length === 0 ? (
-          <p className="font-sans text-detail leading-relaxed text-paper/70">{t("campaigns.many.none")}</p>
+          <p className="font-sans text-detail leading-relaxed text-quiet">{t("campaigns.many.none")}</p>
         ) : (
           <div className="ui-group" role="group" aria-labelledby="board-many">
             {list.map((c) => (

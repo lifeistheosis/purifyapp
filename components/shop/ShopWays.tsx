@@ -57,12 +57,12 @@ export function ShopWays({ stores, signed = false, className }: { stores: readon
               className="tap-press group -mx-4 flex h-full items-center justify-between gap-4 px-4 py-4 tab:-mx-3 tab:px-3 md:-mx-5 md:px-5 md:py-6"
             >
               <span className="flex min-w-0 flex-col gap-3 self-start">
-                <span className="shop-ink block font-sans text-ui font-semibold leading-[1.3] text-paper lg:text-body">{row.title}</span>
+                <span className="shop-ink block font-sans text-ui font-semibold leading-[1.3] text-ink lg:text-body">{row.title}</span>
                 {row.line ? (
-                  <span className="shop-ink block max-w-[56ch] text-pretty font-sans text-detail leading-[1.4] text-paper/70 group-hover:text-paper/85">{row.line}</span>
+                  <span className="shop-ink block max-w-[56ch] text-pretty font-sans text-detail leading-[1.4] text-quiet group-hover:text-ink">{row.line}</span>
                 ) : null}
               </span>
-              <ChevronRight size={16} aria-hidden className="shrink-0 text-paper/50 group-hover:text-paper rtl:-scale-x-100" />
+              <ChevronRight size={16} aria-hidden className="shrink-0 text-quiet group-hover:text-ink rtl:-scale-x-100" />
             </Link>
           </li>
         ))}
@@ -71,14 +71,14 @@ export function ShopWays({ stores, signed = false, className }: { stores: readon
       {native ? (
         <Link
           href="/shop/sell"
-          className="hit-44 tap-press mt-6 inline-flex items-center gap-1 font-sans text-detail font-medium leading-[1.4] text-paper/60 hover:text-paper"
+          className="hit-44 tap-press mt-6 inline-flex items-center gap-1 font-sans text-detail font-medium leading-[1.4] text-quiet hover:text-ink"
         >
           <span className="shop-ink">{t("shop.sellOnPurifyX")}</span>
           <ChevronRight size={14} aria-hidden className="-my-1 shrink-0 rtl:-scale-x-100" />
         </Link>
       ) : (
         <div className="pt-6">
-          <p className="shop-ink font-sans text-caption leading-[1.4] text-paper/55">{t("shop.merchantsJoinPurifyShopBy")}</p>
+          <p className="shop-ink font-sans text-caption leading-[1.4] text-quiet">{t("shop.merchantsJoinPurifyShopBy")}</p>
         </div>
       )}
     </div>

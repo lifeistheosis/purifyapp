@@ -74,13 +74,13 @@ export function CampaignNames({ Medallion }: { Medallion: MedallionPart }) {
         </ul>
       ) : null}
       {notice ? (
-        <p role="status" className="mt-2 font-sans text-caption text-paper/70">
+        <p role="status" className="mt-2 font-sans text-caption text-quiet">
           {notice}
         </p>
       ) : null}
       {asking.map((c) => (
         <div key={c.id} role="group" aria-label={c.name} data-campaign-keep="" className="mt-3">
-          <p className="break-words font-sans text-detail leading-relaxed text-paper/85">{setIn(t("campaigns.keep.ask"), { name: c.name })}</p>
+          <p className="break-words font-sans text-detail leading-relaxed text-ink">{setIn(t("campaigns.keep.ask"), { name: c.name })}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <button
               type="button"

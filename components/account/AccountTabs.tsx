@@ -83,15 +83,15 @@ export function AccountTabs() {
                   "font-sans text-ui font-medium",
                   "transition-colors [transition-duration:var(--duration-fast)] motion-reduce:transition-none",
                   active
-                    ? "bg-paper/[0.09] text-paper"
-                    : "text-paper/55 hover:text-paper hover:bg-paper/[0.04]",
+                    ? "bg-fill text-ink"
+                    : "text-quiet hover:text-ink hover:bg-fill",
                 )}
               >
                 <span
                   aria-hidden
                   className={cn(
                     "shrink-0 size-4",
-                    active ? "text-gold" : "text-paper/40",
+                    active ? "text-accent" : "text-quiet",
                   )}
                 >
                   <Icon size={16} />

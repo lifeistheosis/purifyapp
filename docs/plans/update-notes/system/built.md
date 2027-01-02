@@ -277,3 +277,26 @@ One commit, and not one for each piece: they stand in the same files, so a commi
 
 **Not looked at:** a phone, an iPhone, a slow phone, an account with no password (it has a form of its own, unchanged in what it does), and the website's Data page on a computer.
 **New words, in English for now:** five lines of `securityNew.` (`lib/i18n/waiting/`), which took the place of "Wipes every purify:* entry from localStorage" and its like.
+
+## Step 6. What is left
+
+### 6a. The quiet pages take the eleven names
+
+The pages nobody redraws in this round: the shop, the councils, the saints, the calendar, the fast, the heresies, apologetics, the glossary, topics, the walks, About, the legal pages, the gifts, What's new, sign-in. They were written in shares of white by hand ("paper at 62"), 2,000 and more of them; each is now one of the eleven names, so a new look reaches them without a line of its own.
+
+- **`app/globals.css` lost 15,300 characters**: the rules nothing used, the copies a look no longer needs, and the saints' web's own key, which is the system's choice now. Rules that name a look by hand: 202 before, 158 after, one of them new with Purify Wrapped.
+- **The walks and the page frame** (`walk.css`, `frame.css`, `theology-wide.css`) stand on the names too, so "Begin" on a walk is the look's own full button, as everywhere else.
+- **The tab bar** has the look's ground and its line, as the tour's has.
+- **Found by looking, and mended:** on a computer the month had grown a grey ground under every day, so a feast no longer stood out: a plain day has none now, a feast has the card. The same slip on a council's opposing parties, the EIKON box and the ambassador's figures. Night sky keeps its stars on every page whose ground was renamed.
+- **Left as they are:** the website's bar and foot and its front page (`left.md`), and every page another section draws now.
+
+| Proof | |
+|---|---|
+| By eye, in the app's export | Some 40 pages in Dark and Light at 434; the larger ones also in Roses, Mosaic, Night sky, Olive, Cappadocian, Candlelight and 2026 Christmas; 600, 768, 834, 1024, 1280, 1920, 964 by 434; Arabic; letters half as large again |
+| The website's front page, 4 widths, no look and Roses (`front.mjs`) | 8 of 8 the same |
+| The least a feast's red reads on its day, in any look | 4.77 to 1 |
+| The whole unit suite | 20,715 pass, none fails |
+| Types, lint | 0 errors |
+| The app's export, the website's build, `scripts/apps-compat.mjs` | All pass |
+
+**Not looked at:** a phone; the shop's own photographs, which this machine cannot fetch; the seller's pages, the cart with something in it and a moderator's pages, which need an account; the other looks beyond those named.

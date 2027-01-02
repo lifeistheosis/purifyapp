@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { FIRST_DAY, isOpen, isTold, LAST_DAY, NAME_YEAR, OPENS, TOLD_YEAR } from "../dates";
+import { FIRST_DAY, isOpen, isTold, LAST_DAY, NEW_YEAR, NAME_YEAR, OPENS, TOLD_YEAR } from "../dates";
 
 describe("the days of Purify Wrapped", () => {
-  it("tells 2026's days alone, from the day Purify opened", () => {
-    expect(isTold("2026-05-18")).toBe(false);
+  it("tells 2026's days alone", () => {
+    expect(isTold("2025-12-31")).toBe(false);
+    // A few accounts are older than the day Purify opened.
+    expect(isTold(NEW_YEAR)).toBe(true);
     expect(isTold(FIRST_DAY)).toBe(true);
     expect(isTold(LAST_DAY)).toBe(true);
     expect(isTold("2027-01-01")).toBe(false);

@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { useUpgradeModal } from "@/components/billing/UpgradeModal";
 import { CommunityAvatar } from "@/components/community/CommunityAvatar";
-import { ProfileFace, ProfileTop, profileSurface, surfaceClass } from "@/components/community/profile/ProfileCard";
+import { ProfileHead, profileSurface, surfaceClass } from "@/components/community/profile/ProfileHead";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { cn } from "@/lib/cn";
 import type { Decoration } from "@/lib/profile/cosmetics";
@@ -22,28 +22,15 @@ export function MyProfileCard({ profile, onView }: { profile: MyProfile; onView:
   const { t } = useTranslate();
   const surface = profileSurface(profile.cosmetics);
   return (
-    <div
-      className={cn("overflow-hidden rounded-2xl border", surfaceClass(surface), surface.themed ? "border-white/10" : "border-paper/10")}
-      style={surface.style}
-    >
-      <div className="relative px-4 pb-4 pt-7">
-        <ProfileTop cosmetics={profile.cosmetics} height={150} />
-        <ProfileFace profile={profile} nameAs="p" compact />
-        <div className="relative mt-4 flex gap-2">
-          <button
-            type="button"
-            onClick={onView}
-            className="ui-quiet flex-1"
-          >
-            {t("profile.view")}
-          </button>
-          <Link
-            href="/account/profile/edit"
-            className="ui-quiet ui-on flex-1"
-          >
-            {t("profile.edit")}
-          </Link>
-        </div>
+    <div data-lies="" className={cn("overflow-hidden rounded-[22px]", surfaceClass(surface))} style={surface.style}>
+      <ProfileHead profile={profile} size="small" nameAs="p" still />
+      <div className="flex gap-2 p-4">
+        <button type="button" onClick={onView} className="ui-quiet flex-1">
+          {t("profile.view")}
+        </button>
+        <Link href="/account/profile/edit" className="ui-quiet ui-on flex-1">
+          {t("profile.edit")}
+        </Link>
       </div>
     </div>
   );

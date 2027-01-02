@@ -68,7 +68,7 @@ export function DoorTiles({ doors }: { doors: TileDoor[] }) {
                     over it let a hair of the picture show round the bottom corners. */}
                 <span aria-hidden data-tile-picture="" className="tile-picture absolute inset-0">
                   {door.preview ? (
-                    <span aria-hidden className="printed absolute inset-0 scale-110 bg-cover bg-center blur-md" style={{ backgroundImage: `url(${door.preview})` }} />
+                    <span aria-hidden className="printed absolute inset-0 scale-110 bg-cover bg-center blur-md pointer-events-none" style={{ backgroundImage: `url(${door.preview})` }} />
                   ) : null}
                   <Print src={door.art.webp} avif={door.art.avif} at={door.art.focus} />
                   <picture>

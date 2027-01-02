@@ -50,14 +50,14 @@ export function SaintIconsRail({
   if (!products || products.length === 0) return null;
 
   return (
-    <section aria-label={`Icons of ${saintName}`} className="mt-12 border-t border-white/8 pt-8">
+    <section aria-label={`Icons of ${saintName}`} className="mt-12 border-t border-line pt-8">
       <div className="flex items-baseline justify-between gap-4">
-        <h2 className="text-title text-paper">
+        <h2 className="text-title text-ink">
           {t("shop.iconsOfThisSaint")}
         </h2>
         <Link
           href="/shop/eikon"
-          className="shrink-0 font-sans text-detail text-paper/60 hover:text-paper"
+          className="shrink-0 font-sans text-detail text-quiet hover:text-ink"
         >
           {t("shop.exploreEikon")}
         </Link>
@@ -72,7 +72,7 @@ export function SaintIconsRail({
                 className="ui-card p-0 group block overflow-hidden"
               >
                 {/* The picture travels into its page (pieceCarry, lib/ui/routeMotion.ts). */}
-                <div data-carry={pieceCarry(p.slug)} className="relative aspect-square bg-paper/[0.04]">
+                <div data-carry={pieceCarry(p.slug)} className="relative aspect-square bg-fill">
                   {img ? (
                     <Image
                       src={img.media_url}
@@ -83,10 +83,10 @@ export function SaintIconsRail({
                     />
                   ) : null}
                 </div>
-                <p className="truncate px-3 pt-2 font-sans text-detail text-paper group-hover:text-paper">
+                <p className="truncate px-3 pt-2 font-sans text-detail text-ink group-hover:text-ink">
                   {p.title}
                 </p>
-                <p className="px-3 pb-3 pt-0.5 font-sans text-caption text-paper/60">
+                <p className="px-3 pb-3 pt-0.5 font-sans text-caption text-quiet">
                   {p.store.public_name}
                 </p>
               </Link>
@@ -94,11 +94,11 @@ export function SaintIconsRail({
           );
         })}
       </ScrollRail>
-      <p className="mt-3 font-sans text-caption text-paper/60">
+      <p className="mt-3 font-sans text-caption text-quiet">
         {t("shop.soldThroughThePurifyShop")}{" "}
         <Link
           href={`/shop/request?subject=${encodeURIComponent(saintName)}`}
-          className="underline underline-offset-4 hover:text-paper/70"
+          className="underline underline-offset-4 hover:text-quiet"
         >
           {t("shop.requestADifferentIconOf")} {saintName}
         </Link>

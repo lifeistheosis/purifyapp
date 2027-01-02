@@ -54,7 +54,7 @@ export function YouHero({ who, children }: { who: YouWho; children?: ReactNode }
           />
         ) : null}
         {/* Under the bar, so its name and buttons read on the picture. */}
-        <div aria-hidden className="you-hero-shade-top absolute inset-x-0 top-0 bg-gradient-to-b from-night/75 to-transparent md:hidden" />
+        <div aria-hidden className="you-hero-shade-top absolute inset-x-0 top-0 bg-gradient-to-b from-night/75 to-transparent md:hidden pointer-events-none" />
       </div>
 
       <div data-you-who-place={who.state === "in" ? "in" : "out"} className="you-hero-who you-hero-in relative px-5">

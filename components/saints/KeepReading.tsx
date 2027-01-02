@@ -79,9 +79,9 @@ export function KeepReading({ next, onGo, followed = false }: { next: SectionHea
   const nextLang = "text" in next.pill.name ? "en" : undefined;
   return (
     <div ref={zone} data-keep-reading="" className={cn("mt-12 flex flex-col items-center text-center", followed ? "pt-2" : "min-h-[62dvh] pt-10")} data-reader-chrome>
-      <span aria-hidden className="relative block h-[2px] w-24 overflow-hidden rounded-full bg-paper/10">
+      <span aria-hidden className="relative block h-[2px] w-24 overflow-hidden rounded-full bg-line">
         {/* Filled from the start: from the right where the page reads right to left (lib/ui/__tests__/fillsFromStart.test.ts). */}
-        <span ref={fill} className="absolute inset-0 origin-left [[dir=rtl]_&]:origin-right rounded-full bg-paper/70" style={{ transform: "scaleX(0)" }} />
+        <span ref={fill} className="absolute inset-0 origin-left [[dir=rtl]_&]:origin-right rounded-full bg-quiet" style={{ transform: "scaleX(0)" }} />
       </span>
       <button
         ref={way}
@@ -92,18 +92,18 @@ export function KeepReading({ next, onGo, followed = false }: { next: SectionHea
         aria-describedby={`${id}-hint`}
         className="mt-6 flex min-h-11 cursor-pointer flex-col items-center"
       >
-        <span id={`${id}-name`} lang={nextLang} dir={textDir(nextLang)} className="block font-heading font-semibold text-title text-paper/90">
+        <span id={`${id}-name`} lang={nextLang} dir={textDir(nextLang)} className="block font-heading font-semibold text-title text-ink">
           {pill(next)}
         </span>
         {next.caption ? (
-          <span id={`${id}-title`} lang="en" dir="ltr" className="mt-2.5 block max-w-[31ch] text-balance font-serif text-[16px] italic leading-[1.45] text-paper/65">
+          <span id={`${id}-title`} lang="en" dir="ltr" className="mt-2.5 block max-w-[31ch] text-balance font-serif text-[16px] italic leading-[1.45] text-quiet">
             {next.caption}
           </span>
         ) : null}
-        <span id={`${id}-hint`} className="mt-3 block max-w-[30ch] font-sans text-caption text-paper/50">
+        <span id={`${id}-hint`} className="mt-3 block max-w-[30ch] font-sans text-caption text-quiet">
           {going === next.n ? t("bible.keepScrolling.going") : t("bible.keepScrolling.hint")}
         </span>
-        <svg aria-hidden width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="mt-5 text-paper/40 motion-safe:animate-[scroller-nudge_2.4s_ease-in-out_infinite]">
+        <svg aria-hidden width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="mt-5 text-quiet motion-safe:animate-[scroller-nudge_2.4s_ease-in-out_infinite]">
           <path d="M6 9l6 6 6-6" />
         </svg>
       </button>

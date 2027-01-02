@@ -66,9 +66,9 @@ export function EmailChangeStateView() {
   return (
     <section className="px-5 py-16 md:py-24">
       <article className="mx-auto w-full max-w-[560px]">
-        <h1 className="text-title leading-tight text-paper">{t("ui.changeEmail")}</h1>
+        <h1 className="text-title leading-tight text-ink">{t("ui.changeEmail")}</h1>
         {state ? (
-          <p role="status" className="mt-4 font-serif text-body leading-[1.7] text-paper/85">
+          <p role="status" className="mt-4 font-serif text-body leading-[1.7] text-ink">
             {t(KEY[state])}
           </p>
         ) : null}

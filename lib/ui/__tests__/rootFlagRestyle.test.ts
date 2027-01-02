@@ -173,7 +173,6 @@ const IN_NO_FOOT_BAR: Record<string, string> = {
 
 /** Files whose classes or script say visible of an element, and why none of it stands in a bar at the foot. */
 const FILES_IN_NO_FOOT_BAR: Record<string, string> = {
-  "components/community/profile/ProfileDoors.tsx": "a profile's doors, in the page",
   "components/community/profile/ProfileBadges.tsx": "a badge's note on a profile, in the page",
   "components/history/EventJourney.tsx": "the journey's board and its steps, in the page",
   "components/councils/atlasEngine.ts": "the councils' atlas, in the page",

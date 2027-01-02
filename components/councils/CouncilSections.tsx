@@ -40,21 +40,21 @@ export function CouncilSections({ content, lang, council }: { content: CouncilDo
         <section key={s.n} id={`s${s.n}`} data-council-part={s.n} className="mx-auto max-w-[680px] xl:max-w-[36em] scroll-mt-24">
           {s.framing && (
             <div className="mb-8">
-              <p className="font-sans text-caption font-semibold text-paper/55 mb-2">
+              <p className="font-sans text-caption font-semibold text-quiet mb-2">
                 <T k="saints.editorsNote" />
               </p>
-              <p lang={text} dir={textDir(text)} className="font-sans text-ui md:text-body text-paper/70 leading-[1.65] italic">
+              <p lang={text} dir={textDir(text)} className="font-sans text-ui md:text-body text-quiet leading-[1.65] italic">
                 {s.framing}
               </p>
               {content.review && (
-                <p className="mt-2 font-sans text-caption text-paper/45">
+                <p className="mt-2 font-sans text-caption text-quiet">
                   <T k="study.councils.framingAwaitingReview" />
                 </p>
               )}
             </div>
           )}
           {s.citation && (
-            <p lang={text} dir={textDir(text)} className="font-sans text-caption text-paper/70 font-semibold mb-4">
+            <p lang={text} dir={textDir(text)} className="font-sans text-caption text-quiet font-semibold mb-4">
               {s.citation}
             </p>
           )}
@@ -69,7 +69,7 @@ export function CouncilSections({ content, lang, council }: { content: CouncilDo
             />
           ) : null}
           {/* The document's own words keep their edition's dashes, and say so (lib/ui/__tests__/editionDashes.test.ts); the editor's note above is the house's and never does. */}
-          <div lang={text} dir={textDir(text)} className="space-y-5 text-paper/90" data-mock-allow="emdash" data-mock-why="the document's own words, as its edition prints them">
+          <div lang={text} dir={textDir(text)} className="space-y-5 text-ink" data-mock-allow="emdash" data-mock-why="the document's own words, as its edition prints them">
             {s.paragraphs.map((p, i) => (
               // Each paragraph a place the reader's place is kept by (lib/saints/paragraphInView.ts).
               // Any of its words can be marked (1.9, components/reading/MarkHost.tsx).
@@ -88,13 +88,13 @@ export function CouncilSections({ content, lang, council }: { content: CouncilDo
             ))}
           </div>
           {s.notes && s.notes.length > 0 && (
-            <aside className="mt-10 border-t border-paper/10 pt-6">
-              <p className="font-sans text-caption font-semibold text-paper/55 mb-4">
+            <aside className="mt-10 border-t border-line pt-6">
+              <p className="font-sans text-caption font-semibold text-quiet mb-4">
                 <T k="saints.notes" />
               </p>
               <ul className="space-y-4" data-mock-allow="emdash" data-mock-why="the edition's own notes, as it prints them">
                 {s.notes.map((n, i) => (
-                  <li key={i} lang={text} dir={textDir(text)} className="font-sans text-ui text-paper/70 leading-[1.55]">
+                  <li key={i} lang={text} dir={textDir(text)} className="font-sans text-ui text-quiet leading-[1.55]">
                     {n}
                   </li>
                 ))}

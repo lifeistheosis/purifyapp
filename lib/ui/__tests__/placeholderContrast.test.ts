@@ -113,11 +113,12 @@ describe("placeholders, on every palette", () => {
       if (ADMIN(f)) continue;
       for (const m of read(f).matchAll(/placeholder:text-([a-z-]+)(?:\/(\d+))?/g)) shares.set(`${m[1]}/${m[2] ?? ""}`, (shares.get(`${m[1]}/${m[2] ?? ""}`) ?? 0) + 1);
     }
-    expect([...shares.keys()]).toEqual(["paper/55"]);
+    // Two names for one color: the old share, and the system's own (docs/plans/update-notes/system/system.md).
+    expect([...shares.keys()].sort()).toEqual(["paper/55", "quiet/"]);
     // The rest are the one field (app/pieces.css, .ui-field), which has no class for it: the base layer's quiet is its
     // example's color, held below. A floor for both, so that a scan that stops finding fields does not pass by finding none.
     const pieces = FILES.filter((f) => !ADMIN(f)).reduce((n, f) => n + (read(f).match(/\bui-field\b/g) ?? []).length, 0);
-    expect((shares.get("paper/55") ?? 0) + pieces).toBeGreaterThanOrEqual(40);
+    expect((shares.get("paper/55") ?? 0) + (shares.get("quiet/") ?? 0) + pieces).toBeGreaterThanOrEqual(40);
     expect(pieces).toBeGreaterThanOrEqual(15);
   });
 

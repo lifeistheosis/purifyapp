@@ -57,7 +57,7 @@ export function CampaignsGate({ children }: { children: ReactNode }) {
 function DoorAsking() {
   const { t } = useTranslate();
   return (
-    <p role="status" data-campaigns-asking="" className="px-5 py-16 text-center font-sans text-detail text-paper/70">
+    <p role="status" data-campaigns-asking="" className="px-5 py-16 text-center font-sans text-detail text-quiet">
       {t("common.loading")}
     </p>
   );

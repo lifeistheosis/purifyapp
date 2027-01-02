@@ -211,7 +211,7 @@ export function MobileWorkPill({
           disabled={!prev}
           onClick={() => prev && onGo(prev.n)}
           aria-label={prevLabel}
-          className={cn(arrow, prev ? "text-paper/85 hover:text-paper" : "text-paper/25")}
+          className={cn(arrow, prev ? "text-ink hover:text-ink" : "text-quiet")}
         >
           <ChevronLeft size={20} className="rtl:-scale-x-100" />
         </button>
@@ -223,7 +223,7 @@ export function MobileWorkPill({
           data-pill-name=""
           // Never under a touch's 44px (checkMock, build 98 note 2): with Listen beside the sound,
           // a long part's name ("Discourse I") squeezed it to 31px wide.
-          className="flex h-11 min-w-11 items-center px-2 font-sans text-ui font-semibold leading-tight text-paper"
+          className="flex h-11 min-w-11 items-center px-2 font-sans text-ui font-semibold leading-tight text-ink"
         >
           {/* The work's widest names under the one shown, unseen, in the one
               place: they hold the pill's width, so the arrows do not move as
@@ -245,11 +245,11 @@ export function MobileWorkPill({
           disabled={!next}
           onClick={() => next && onGo(next.n)}
           aria-label={nextLabel}
-          className={cn(arrow, next ? "text-paper/85 hover:text-paper" : "text-paper/25")}
+          className={cn(arrow, next ? "text-ink hover:text-ink" : "text-quiet")}
         >
           <ChevronLeft size={20} className="-scale-x-100 rtl:scale-x-100" />
         </button>
-        <span aria-hidden className="mx-1.5 h-6 w-px shrink-0 bg-paper/15" />
+        <span aria-hidden className="mx-1.5 h-6 w-px shrink-0 bg-line" />
         <AmbienceButton variant="pill" />
         <ListenPillButton text={text} />
       </div>

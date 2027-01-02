@@ -67,13 +67,13 @@ export function MessagesClient() {
   return (
     <div className="mx-auto w-full max-w-[680px] px-5 pb-16 md:px-8">
       <header className="pt-6 md:pt-14">
-        <h1 className="text-title leading-[1.12] text-paper">{t("shop.messages")}</h1>
+        <h1 className="text-title leading-[1.12] text-ink">{t("shop.messages")}</h1>
       </header>
 
       <Link href="/shop/support" className="ui-card ui-row press-card mt-4">
         <EikonSeal size={36} />
         <span className="min-w-0 flex-1">
-          <span className="block font-sans text-body font-semibold text-paper">{t("shop.contactEikonSupport")}</span>
+          <span className="block font-sans text-body font-semibold text-ink">{t("shop.contactEikonSupport")}</span>
           <span className="mt-0.5 line-clamp-2 block font-sans text-ui leading-[1.35] text-quiet">
             {t("shop.questionsAboutAnOrderAn")}
           </span>
@@ -84,7 +84,7 @@ export function MessagesClient() {
       {view && view.rows.length ? (
         <InboxList view={view} className="mt-3.5" />
       ) : (
-        <p className="mt-8 font-serif text-body leading-[1.65] text-paper/65">{t("shop.noConversationsYetMessageEikon")}</p>
+        <p className="mt-8 font-serif text-body leading-[1.65] text-quiet">{t("shop.noConversationsYetMessageEikon")}</p>
       )}
     </div>
   );
@@ -140,20 +140,20 @@ export function InboxList({
               <StoreAvatar name={row.name} seal={row.seal} size={compact ? 34 : 40} />
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline gap-2">
-                  <span className={cn("min-w-0 truncate font-sans text-ui text-paper", row.unread ? "font-bold" : "font-semibold")}>
+                  <span className={cn("min-w-0 truncate font-sans text-ui text-ink", row.unread ? "font-bold" : "font-semibold")}>
                     {row.name}
-                    {row.support ? <span className="text-body font-medium text-paper/50"> · {t("shop.inboxSupport")}</span> : null}
+                    {row.support ? <span className="text-body font-medium text-quiet"> · {t("shop.inboxSupport")}</span> : null}
                   </span>
                   <span
                     className={cn(
                       "ms-auto shrink-0 font-sans text-ui",
-                      row.unread ? "font-semibold text-paper" : "text-paper/60",
+                      row.unread ? "font-semibold text-ink" : "text-quiet",
                     )}
                   >
                     {when(row.at)}
                   </span>
                 </span>
-                <span className="mt-0.5 line-clamp-2 font-sans text-body font-semibold text-paper/90">
+                <span className="mt-0.5 line-clamp-2 font-sans text-body font-semibold text-ink">
                   {row.title}
                   {row.closed ? ` · ${t("shop.requestClosed")}` : ""}
                 </span>
@@ -162,7 +162,7 @@ export function InboxList({
                     className={cn(
                       "mt-0.5 block font-sans leading-[1.4]",
                       compact ? "truncate text-ui" : "line-clamp-2 text-ui",
-                      row.unread ? "text-paper/80" : "text-paper/50",
+                      row.unread ? "text-ink" : "text-quiet",
                     )}
                   >
                     {row.mine ? t("shop.inboxYou", { text: row.preview }) : row.preview}

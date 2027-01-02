@@ -16,7 +16,7 @@ import { haptic } from "@/lib/ui/motion";
 import { WriteToUs } from "./WriteToUs";
 
 /** The button's own look: the top's one round button (components/nav/topPlate.ts), in the bar's own ink, as its search is. */
-export const SECTION_INFO_BUTTON = `${TOP_PLATE} text-paper/70 transition-colors hover:text-paper focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-2`;
+export const SECTION_INFO_BUTTON = `${TOP_PLATE} text-quiet transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2`;
 
 /**
  * A section's "i" and its most-asked questions (2.0; his word of 2026-11-30
@@ -62,28 +62,28 @@ export function SectionInfo({ section, className }: { section: SectionId; classN
             const isOpen = shown === i;
             const answerId = `${id}-a${i}`;
             return (
-              <div key={item.q} className={i ? "border-t border-paper/10" : undefined}>
+              <div key={item.q} className={i ? "border-t border-line" : undefined}>
                 <button
                   type="button"
                   aria-expanded={isOpen}
                   aria-controls={answerId}
                   onClick={() => setShown(isOpen ? null : i)}
-                  className="flex min-h-11 w-full items-center justify-between gap-3 py-3.5 text-start font-sans text-ui font-semibold text-paper"
+                  className="flex min-h-11 w-full items-center justify-between gap-3 py-3.5 text-start font-sans text-ui font-semibold text-ink"
                 >
                   <span>{t(item.q)}</span>
-                  <ChevronDown size={18} className={cn("shrink-0 text-paper/60 motion-safe:transition-transform motion-safe:duration-200", isOpen && "rotate-180")} />
+                  <ChevronDown size={18} className={cn("shrink-0 text-quiet motion-safe:transition-transform motion-safe:duration-200", isOpen && "rotate-180")} />
                 </button>
                 {isOpen ? (
                   <div id={answerId} className="space-y-3 pb-3.5">
                     {item.a.map((key) => (
-                      <p key={key} className="font-sans text-ui leading-relaxed text-paper/75">
+                      <p key={key} className="font-sans text-ui leading-relaxed text-quiet">
                         {t(key)}
                       </p>
                     ))}
                     {item.write ? (
                       <WriteToUs
                         onClick={() => setOpen(false)}
-                        className="inline-flex min-h-11 items-center font-sans text-ui text-paper underline decoration-paper/30 underline-offset-4 hover:decoration-paper"
+                        className="inline-flex min-h-11 items-center font-sans text-ui text-ink underline decoration-quiet underline-offset-4 hover:decoration-ink"
                       />
                     ) : null}
                   </div>
@@ -94,10 +94,10 @@ export function SectionInfo({ section, className }: { section: SectionId; classN
           <Link
             href="/faq"
             onClick={() => setOpen(false)}
-            className="flex min-h-11 w-full items-center justify-between gap-3 border-t border-paper/10 py-3.5 font-sans text-ui font-semibold text-paper"
+            className="flex min-h-11 w-full items-center justify-between gap-3 border-t border-line py-3.5 font-sans text-ui font-semibold text-ink"
           >
             <span>{t("sectionFaq.all")}</span>
-            <ChevronRight size={16} className="shrink-0 text-paper/60 rtl:-scale-x-100" />
+            <ChevronRight size={16} className="shrink-0 text-quiet rtl:-scale-x-100" />
           </Link>
         </div>
       </Sheet>

@@ -55,30 +55,30 @@ export function ExportLibrary() {
     : [];
 
   return (
-    <section className="min-h-[calc(100dvh-72px)] bg-night px-5 pb-16 pt-8 md:px-8 md:pt-14" aria-labelledby="export-title">
+    <section className="min-h-[calc(100dvh-72px)] bg-page px-5 pb-16 pt-8 md:px-8 md:pt-14" aria-labelledby="export-title">
       <div className="mx-auto w-full max-w-[560px]">
-        <h1 id="export-title" className="text-title leading-[1.12] text-paper">
+        <h1 id="export-title" className="text-title leading-[1.12] text-ink">
           {t("ui.exportYourLibrary")}
         </h1>
-        <p className="mt-2 font-sans text-detail leading-[1.6] text-paper/55">
+        <p className="mt-2 font-sans text-detail leading-[1.6] text-quiet">
           {t("ui.everythingYouHaveGatheredOn")}
         </p>
 
         {summary ? (
           <dl className={`mt-7 ${INDEX_LIST_LOOK}`}>
             {counts.map(([label, value], i) => (
-              <div key={label} className={`flex items-center justify-between gap-4 px-4 py-3${i ? " border-t border-paper/[0.06]" : ""}`}>
-                <dt className="font-sans text-ui text-paper/75">{label}</dt>
-                <dd className="font-sans text-ui tabular-nums text-paper">{value}</dd>
+              <div key={label} className={`flex items-center justify-between gap-4 px-4 py-3${i ? " border-t border-line" : ""}`}>
+                <dt className="font-sans text-ui text-quiet">{label}</dt>
+                <dd className="font-sans text-ui tabular-nums text-ink">{value}</dd>
               </div>
             ))}
           </dl>
         ) : (
-          <p className="mt-7 font-sans text-ui text-paper/45">{t("ui.gathering")}</p>
+          <p className="mt-7 font-sans text-ui text-quiet">{t("ui.gathering")}</p>
         )}
 
         {empty ? (
-          <p className="mt-6 font-sans text-ui leading-[1.6] text-paper/60">
+          <p className="mt-6 font-sans text-ui leading-[1.6] text-quiet">
             {t("ui.youHaveNotGatheredAnything")}
           </p>
         ) : null}
@@ -112,7 +112,7 @@ export function ExportLibrary() {
           </button>
         </div>
 
-        <p className="mt-6 font-sans text-caption leading-[1.6] text-paper/50">
+        <p className="mt-6 font-sans text-caption leading-[1.6] text-quiet">
           {t("ui.theMarkdownCopyIsFor")}
         </p>
       </div>

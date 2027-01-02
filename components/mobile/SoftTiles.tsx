@@ -201,7 +201,7 @@ export function PictureTile({
           {TILE_PREVIEWS[picture] ? (
             <span
               aria-hidden
-              className="absolute inset-0 scale-110 bg-cover bg-center blur-md"
+              className="absolute inset-0 scale-110 bg-cover bg-center blur-md pointer-events-none"
               style={{ backgroundImage: `url(${TILE_PREVIEWS[picture].src})` }}
             />
           ) : null}
@@ -220,7 +220,7 @@ export function PictureTile({
           appear on it all at once when the change was over (1.9). The shade
           is cut to the tile's corners itself, since a thing pictured apart is
           not cut by the tile around it. */}
-      <span aria-hidden data-carry-over="" className={cn("tile-shade absolute inset-0 rounded-[inherit]", crop?.deepShade && "tile-shade-deep")} />
+      <span aria-hidden data-carry-over="" className={cn("tile-shade absolute inset-0 rounded-[inherit] pointer-events-none", crop?.deepShade && "tile-shade-deep")} />
       <NewGlow href={href} />
       {/* A long one-word name breaks at a hyphen rather than running out of
           the tile ("Walkthroughs" did on a 375 px phone, 1.8), as the

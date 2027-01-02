@@ -5,8 +5,8 @@
 //
 // Drawn as SVG text over the frame's 120 box (AvatarFrame.tsx), worked out once for each of two sizes: `fine` for a
 // picture of 56 px and more, and a bolder, plainer one below that. "§" stands where the frame's own id goes. The gold
-// (`§m`) and the shadow (`§s`) are the frame's. What a figure has twice, a flower or a bud, is written once and used
-// again: a page of posts carries many of these.
+// (`§m`) is the frame's. What a figure has twice, a flower or a bud, is written once and used again, and none has a shadow,
+// only its own dark edge: a page of posts carries many of these, and a filter is the dearest thing to draw (N47).
 
 import type { Decoration } from "@/lib/profile/cosmetics";
 
@@ -121,7 +121,7 @@ function star(fine: boolean): Art {
   }
   const o = `${edge.map((p, i) => `${i ? "L" : "M"}${f(p.x)} ${f(p.y)}`).join("")}Z`;
   s += `<path d="${o}" fill="none" stroke="#0a1233" stroke-width="${fine ? 1.5 : 2}" stroke-linejoin="round" opacity=".85"/>`;
-  s += `<g${fine ? ' filter="url(#§s)"' : ""}><path d="${o}" fill="#b98a3d" stroke="#4a3210" stroke-width=".5" stroke-linejoin="round"/>${faces}</g>`;
+  s += `<g><path d="${o}" fill="#b98a3d" stroke="#4a3210" stroke-width=".5" stroke-linejoin="round"/>${faces}</g>`;
   const night = (id: string, a: string, m: number, b: string, c: string) =>
     `<linearGradient id="§${id}" x1=".2" y1="0" x2=".8" y2="1">${stops([[0, a], [m, b], [1, c]])}</linearGradient>`;
   return {
@@ -217,7 +217,7 @@ function lilies(fine: boolean): Art {
       up("p", [[0, "#b7c795"], [0.3, "#eef2e2"], [0.55, "#ffffff"], [1, "#ffffff"]]) +
       up("q", [[0, "#93a876"], [0.35, "#cfd8cc"], [0.7, "#eceff0"], [1, "#f8f9f9"]]) +
       `<linearGradient id="§l" x1="0" y1="0" x2="1" y2="1">${stops([[0, "#93ad78"], [0.5, "#5f7f4d"], [1, "#3d5a35"]])}</linearGradient><g id="§o">${flower}</g><g id="§b">${bud}</g>`,
-    art: `${ring(fine ? 1.6 : 2)}<g${fine ? ' filter="url(#§s)"' : ""}><g ${OTHER}>${side(5)}</g>${side(0)}</g>`,
+    art: `${ring(fine ? 1.6 : 2)}<g><g ${OTHER}>${side(5)}</g>${side(0)}</g>`,
   };
 }
 

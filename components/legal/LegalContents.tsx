@@ -130,9 +130,9 @@ export function LegalContents({ rail = false }: { rail?: boolean }) {
   if (rail) {
     return (
       <nav ref={anchor} data-legal-contents="rail" aria-label={t("saints.contents")} className="sticky top-24 max-h-[calc(100dvh-8rem)] overflow-y-auto scrollbar-thin">
-        <p className="flex items-center gap-2.5 px-2 font-sans text-caption font-semibold text-paper/55">
+        <p className="flex items-center gap-2.5 px-2 font-sans text-caption font-semibold text-quiet">
           {t("saints.contents")}
-          <span aria-hidden className="h-px flex-1 bg-paper/10" />
+          <span aria-hidden className="h-px flex-1 bg-line" />
         </p>
         <ul className="mt-2">
           {sections.map((s, i) => (
@@ -141,7 +141,7 @@ export function LegalContents({ rail = false }: { rail?: boolean }) {
                 type="button"
                 aria-current={i === reading ? "true" : undefined}
                 onClick={() => goTo(s)}
-                className="ui-row text-ui text-quiet aria-[current]:font-semibold aria-[current]:text-paper"
+                className="ui-row text-ui text-quiet aria-[current]:font-semibold aria-[current]:text-ink"
               >
                 {name(s)}
               </button>
@@ -165,9 +165,9 @@ export function LegalContents({ rail = false }: { rail?: boolean }) {
         onClick={() => movePage(() => setOpen((was) => !was), { grows: [anchor.current] })}
         className="ui-row"
       >
-        <span className="min-w-0 flex-1 font-heading text-body font-semibold leading-tight text-paper">{t("saints.contents")}</span>
+        <span className="min-w-0 flex-1 font-heading text-body font-semibold leading-tight text-ink">{t("saints.contents")}</span>
         {sections.length > 0 ? <span className={WAY_FACT}>{sections.length}</span> : null}
-        <ChevronDown size={16} className={`shrink-0 text-paper/55 transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`} />
+        <ChevronDown size={16} className={`shrink-0 text-quiet transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`} />
       </button>
       <ul id={list} hidden={!open}>
         {sections.map((s, i) => (

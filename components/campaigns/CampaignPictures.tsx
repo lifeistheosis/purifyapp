@@ -132,7 +132,7 @@ export function CampaignPictures({
 
   return (
     <section data-campaign-pictures="" aria-labelledby="campaign-pictures-title" className="mt-8">
-      <h2 id="campaign-pictures-title" className="text-title-sm leading-tight text-paper">
+      <h2 id="campaign-pictures-title" className="text-title-sm leading-tight text-ink">
         {t("campaigns.pictures")}
       </h2>
       {/* A grid, four to a row, and never a row to scroll sideways: five
@@ -140,10 +140,10 @@ export function CampaignPictures({
           after the last. */}
       <div className="mt-3 grid grid-cols-4 gap-2">
         {pictures.map((p) => (
-          <button key={p.id} type="button" aria-haspopup="dialog" onClick={() => setOpenId(p.id)} className={cn(TILE, "tap-press bg-paper/[0.06]")}>
+          <button key={p.id} type="button" aria-haspopup="dialog" onClick={() => setOpenId(p.id)} className={cn(TILE, "tap-press bg-fill")}>
             <ArrivingImage src={p.url} alt={p.alt ?? t("campaigns.pictureAlt")} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
             {p.held ? (
-              <span className="absolute inset-x-0 bottom-0 bg-night px-1 py-1 text-center font-sans text-[11px] font-semibold leading-tight text-paper [overflow-wrap:anywhere]">
+              <span className="absolute inset-x-0 bottom-0 bg-page px-1 py-1 text-center font-sans text-[11px] font-semibold leading-tight text-ink [overflow-wrap:anywhere]">
                 {t("campaigns.pictureWaits")}
               </span>
             ) : null}
@@ -159,15 +159,15 @@ export function CampaignPictures({
             aria-haspopup="dialog"
             aria-label={t("campaigns.picturesAdd")}
             onClick={() => setAdding(true)}
-            className={cn(TILE, "tap-press flex items-center justify-center border border-paper/25 text-paper hover:border-paper/45")}
+            className={cn(TILE, "tap-press flex items-center justify-center border border-line text-ink hover:border-quiet")}
           >
             <Plus size={22} />
           </button>
         ) : null}
       </div>
-      {mine && waits ? <p className="mt-3 font-sans text-caption leading-relaxed text-paper/70">{t("campaigns.picturesWaitingBody")}</p> : null}
+      {mine && waits ? <p className="mt-3 font-sans text-caption leading-relaxed text-quiet">{t("campaigns.picturesWaitingBody")}</p> : null}
       {failed ? (
-        <p role="alert" className="mt-3 font-sans text-detail text-crimson-soft">
+        <p role="alert" className="mt-3 font-sans text-detail text-red">
           {failed}
         </p>
       ) : null}
@@ -179,8 +179,8 @@ export function CampaignPictures({
             <div className="ui-card p-0 overflow-hidden">
               <ArrivingImage key={open.id} src={open.url} alt={open.alt ?? t("campaigns.pictureAlt")} decoding="async" className="mx-auto block max-h-[48svh] w-auto max-w-full object-contain" />
             </div>
-            {open.alt ? <p className="mt-3 break-words font-serif text-body leading-[1.6] text-paper/90">{open.alt}</p> : null}
-            {open.held ? <p className="mt-3 font-sans text-detail leading-relaxed text-paper/75">{t("campaigns.picturesWaitingBody")}</p> : null}
+            {open.alt ? <p className="mt-3 break-words font-serif text-body leading-[1.6] text-ink">{open.alt}</p> : null}
+            {open.held ? <p className="mt-3 font-sans text-detail leading-relaxed text-quiet">{t("campaigns.picturesWaitingBody")}</p> : null}
             {/* One row: the picture before, what can be done with this one, the picture after. */}
             <div className="mt-4 flex items-center gap-2">
               {pictures.length > 1 ? (
@@ -356,8 +356,8 @@ function AddPictureSheet({ open, campaignId, onClose, onAdded }: { open: boolean
           {t("campaigns.pictureChoose")}
         </button>
 
-        <label htmlFor="campaign-picture-alt" className="mt-5 block font-sans text-detail font-semibold text-paper/80">
-          {t("campaigns.pictureShows")} <span className="font-normal text-paper/70">({t("common.optional")})</span>
+        <label htmlFor="campaign-picture-alt" className="mt-5 block font-sans text-detail font-semibold text-ink">
+          {t("campaigns.pictureShows")} <span className="font-normal text-quiet">({t("common.optional")})</span>
         </label>
         <input
           dir="auto"
@@ -367,9 +367,9 @@ function AddPictureSheet({ open, campaignId, onClose, onAdded }: { open: boolean
           onChange={(e) => setAlt(e.target.value)}
           maxLength={PICTURE_ALT_MAX}
           aria-describedby="campaign-picture-alt-hint"
-          className="mt-2 block min-h-11 w-full rounded-[12px] bg-paper/[0.06] px-3 py-2.5 font-sans text-body leading-[24px] text-paper focus:outline-none"
+          className="mt-2 block min-h-11 w-full rounded-[12px] bg-fill px-3 py-2.5 font-sans text-body leading-[24px] text-ink focus:outline-none"
         />
-        <p id="campaign-picture-alt-hint" className="mt-2 font-sans text-caption leading-relaxed text-paper/70">
+        <p id="campaign-picture-alt-hint" className="mt-2 font-sans text-caption leading-relaxed text-quiet">
           {t("campaigns.pictureShowsHint")}
         </p>
 
@@ -381,10 +381,10 @@ function AddPictureSheet({ open, campaignId, onClose, onAdded }: { open: boolean
             {t("campaigns.pictureConsent")}
           </TickBox>
         </div>
-        <p className="mt-3 font-sans text-caption leading-relaxed text-paper/70">{t("campaigns.picturesNote")}</p>
+        <p className="mt-3 font-sans text-caption leading-relaxed text-quiet">{t("campaigns.picturesNote")}</p>
 
         {error ? (
-          <p role="alert" className="mt-3 font-sans text-detail text-crimson-soft">
+          <p role="alert" className="mt-3 font-sans text-detail text-red">
             {error}
           </p>
         ) : null}

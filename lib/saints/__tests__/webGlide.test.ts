@@ -528,6 +528,6 @@ describe("a picture on the web (the build 85 note 52)", () => {
       }),
     );
     expect(html).toMatch(/<img[^>]*src="\/saints\/icons\/apostle-mark\.jpg"[^>]*class="[^"]*opacity-0[^"]*"[^>]*style="object-position:50% 2%"/);
-    expect(html).toContain("bg-night-soft");
+    expect(html).toContain("bg-card");
   });
 });
