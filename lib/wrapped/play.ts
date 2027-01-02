@@ -34,6 +34,11 @@ function stands({ left, top, width, height }: Box, { x, y, w, h }: Rect): Stands
   return { k, x: left + (width - w * k) / 2 - x * k, y: top + (height - h * k) * 0.6 - y * k };
 }
 
+/** The wave of the last picture comes out of its box towards the eye. On a phone there is room over it; on a larger screen
+ *  the box takes all there is, so the wave is given room of its own there, and stays clear of the tracks. */
+const WAVE = { x: 0, y: -50, w: BOX.w, h: BOX.h + 50 };
+const LARGE = 1.3;
+
 /** `lift`: how much higher the words begin where something is done under them, as under the film. */
 export function roomOf(whole: { width: number; height: number }, { left, top, width, height }: Box, lift: number, dpr: number): Room {
   const box = { x: 0, y: 0, ...BOX };
@@ -43,7 +48,7 @@ export function roomOf(whole: { width: number; height: number }, { left, top, wi
     ...at,
     stage: { w: whole.width, h: whole.height, cx: at.x + (BOX.w / 2) * at.k, cy: at.y + 205 * at.k },
     dpr,
-    raised: stands(higher, box),
+    raised: stands(higher, at.k > LARGE ? WAVE : box),
     film: stands(higher, FILM_FRAME),
     rise: Math.max(0, Math.min((lift * 6) / 7, top + height - at.y - BOX.h * at.k)),
   };
