@@ -89,7 +89,7 @@ describe("how the word looks", () => {
   it("stands under the name or beside it, never over it", () => {
     for (const [file, name] of [
       ["components/saints/SaintRow.tsx", "{saint.name}"],
-      ["components/chants/ChantRow.tsx", "{title}"],
+      ["components/chants/ChantRow.tsx", "{t(chantTitleKey(row.key))}"],
       ["components/mobile/SoftTiles.tsx", "{label}"],
       ["components/theology/StudyShelves.tsx", "{study.title}"],
       ["components/settings/LitPanel.tsx", "<Words label={label}"],

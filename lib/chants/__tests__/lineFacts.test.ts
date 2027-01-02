@@ -43,13 +43,13 @@ describe("a chant's line in a list", () => {
     expect(chantLineFacts(PSALM, "russian")).toEqual({ tradition: "antiochian", seconds: 200 });
   });
 
-  it("is what a chant's row shows, a tradition's own where one is given", () => {
-    // Since 2.1 the home chooses a language, not a tradition, and its shelves show each chant's
-    // own facts (docs/plans/v2.1/chant-shelves/); a row still reads a tradition's where it is given.
+  it("is what a chant's row shows: where it comes from, what it is, and how long", () => {
+    // Since 2.1 the home chooses a language, not a tradition, and since 2.2 its wall is of icons: the one row left is a
+    // related chant's, on a chant's About, and no list hands it a tradition.
     const home = fs.readFileSync(path.join(process.cwd(), "components/chants/ChantsHome.tsx"), "utf8");
     expect(home).not.toContain("tradition={tradition}");
     const row = fs.readFileSync(path.join(process.cwd(), "components/chants/ChantRow.tsx"), "utf8");
-    expect(row).toContain("const facts = chantLineFacts(row, tradition);");
-    expect(row).toContain("{metaOf(row, t, tradition).join(\" · \")}");
+    expect(row).toContain("const facts = chantLineFacts(row, null);");
+    expect(row).toContain('{metaOf(row, t).join(" · ")}');
   });
 });

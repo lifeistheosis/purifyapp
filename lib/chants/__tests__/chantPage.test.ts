@@ -1,38 +1,42 @@
-// A chant's own page, sheet r3-18 (Homebase/boards/purify-master/variants/
-// r3-18-chant-page), the owner's pick of 2026-10-31: "a mix of A and B. I want
-// the player to be at the bottom, like how A has it. But I want the options.
-// Actually, how B has it." B's page (the icon across the top with the name and
-// who sings it on it, the doors Words, About and Versions, the sung words
-// leading with the English under the line being sung) with A's player docked
-// at the foot over the tab bar instead of B's Play row. His notes 56 to 61
-// (r18/BUILD-80-NOTES.md).
+// A chant's own page, built anew for 2.2 (N49, Ven: "i want a better music player system also. what shows, how it shows it,
+// the visual aspect, etc", "so yes full revamp"). Until then it was sheet r3-18 (his pick of 2026-10-31): the icon across
+// the top with the name on it, three doors, and the player docked under the words from the start. Now it is a page to look
+// at, the icon whole with nothing on it, and one button; begun, it folds to the singing.
 //
-// What a reader would notice if this broke: Back walking through the doors
-// instead of leaving, or a page come back to on the wrong door (58); Play half
-// under the tab bar, or two players at once (60); Share or the words jumping
-// when the list of recordings answers or another version is chosen (61).
+// What a reader would notice if this broke: Back walking through the parts of the page instead of leaving it (58); Play half
+// under the tab bar, or two players at once (60); the words or the controls jumping when the list of recordings answers
+// (61); a name written across a face; a fold that leaves a copy of the icon on the page.
 //
-// Rendered to static markup with the app's own words: react-dom/server needs
-// no DOM, and the first markup is the first frame, the website's and the
-// apps' alike, before anything has answered. The walk on the native export
-// measures the boxes themselves (docs in the report of the r3-18 build).
+// Rendered to static markup with the app's own words: react-dom/server needs no DOM, and the first markup is the first
+// frame, the website's and the apps' alike, before anything has answered.
 
 import fs from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ChantPage } from "@/components/chants/ChantPage";
 import { MessagesProvider } from "@/components/i18n/MessagesProvider";
 import { CHANT_DOOR_EVENT, CHANT_DOORS, chantDoorAddress, chantDoorFromHash, keepChantDoor } from "@/lib/chants/doors";
+import { canCome, foldToSinging, setBack, setWordsBack } from "@/lib/chants/fold";
 import { chantBySlug, chantIndex, indexRow } from "@/lib/chants/registry.server";
 import { getMessages } from "@/lib/i18n";
 import { shouldShowBack } from "@/lib/nav/backBar";
 
 type ProviderProps = Parameters<typeof MessagesProvider>[0];
-const css = fs.readFileSync("app/globals.css", "utf8");
+const css = fs.readFileSync("components/chants/chant-page.css", "utf8");
 const pageSource = fs.readFileSync("components/chants/ChantPage.tsx", "utf8");
+const playSource = fs.readFileSync("components/chants/ChantPlay.tsx", "utf8");
 const route = fs.readFileSync("app/(app)/chants/[slug]/page.tsx", "utf8");
+
+/** A rule's own words, by its selector as it is written, the first of them or the one under a media query. */
+function rule(selector: string, from = 0): string {
+  const at = css.indexOf(`${selector} {`, from);
+  return at < 0 ? "" : css.slice(at, css.indexOf("}", at) + 1);
+}
+const PHONE = css.indexOf("@media (max-width: 767.98px) and (orientation: portrait), (max-width: 559.98px)");
+const WIDE = css.indexOf("@media (min-width: 768px), (orientation: landscape) and (min-width: 560px)");
+const COMPUTER = css.indexOf("@media (min-width: 1024px)");
 
 /** The page as it first draws for a reader in `locale`, who is offered the version in their language. */
 function firstFrame(slug: string, locale: string): string {
@@ -47,17 +51,10 @@ function firstFrame(slug: string, locale: string): string {
   );
 }
 
-/** Every control's opening tag, in order, with its words left out: what the first frame draws, and where. */
-function controls(html: string): string[] {
-  return [...html.matchAll(/<[a-z]+ [^>]*data-chant-control="[^"]+"[^>]*>/g)].map((m) =>
-    m[0].replace(/ aria-label="[^"]*"/g, "").replace(/ lang="[^"]*"/g, ""),
-  );
-}
-
 /** The buttons in the dock, by what they say they do. */
 function dock(html: string): string {
   const at = html.indexOf('data-chant-control="dock"');
-  return html.slice(html.lastIndexOf("<", at), html.indexOf("</section>", at));
+  return html.slice(html.lastIndexOf("<", at), html.indexOf('<div class="chant-main">', at));
 }
 
 describe("the doors, kept in the address (r3-18 B, note 58)", () => {
@@ -109,238 +106,268 @@ describe("the doors, kept in the address (r3-18 B, note 58)", () => {
     expect(doors).toContain('window.addEventListener("hashchange", onChange);');
   });
 
-  it("draws three doors as tabs, each controlling its own part, and names nothing as a door is named", () => {
+  it("draws Words and About as the two parts of the page, and a link to its versions opens their list", () => {
     const html = firstFrame("psalm-135", "en");
-    for (const door of CHANT_DOORS) {
+    for (const door of ["words", "about"]) {
       expect(html, door).toMatch(new RegExp(`<button id="chant-tab-${door}" type="button" role="tab" aria-selected="${door === "words"}" aria-controls="chant-panel-${door}"`));
       expect(html, door).toMatch(new RegExp(`<div id="chant-panel-${door}" role="tabpanel" aria-labelledby="chant-tab-${door}"`));
       // A browser scrolls a #name in the address to the element with that id.
       expect(html, door).not.toContain(`id="${door}"`);
     }
-    // Words opens first; About and Versions are in the page, hidden, so a
-    // search engine still reads them.
-    expect(html).toMatch(/<div id="chant-panel-words" role="tabpanel" aria-labelledby="chant-tab-words" class=/);
+    // Words opens first; About is in the page, hidden, so a search engine still reads it.
+    expect(html).toMatch(/<div id="chant-panel-words" role="tabpanel" aria-labelledby="chant-tab-words" class="chant-panel">/);
     expect(html).toMatch(/<div id="chant-panel-about" role="tabpanel" aria-labelledby="chant-tab-about" hidden=""/);
-    expect(html).toMatch(/<div id="chant-panel-versions" role="tabpanel" aria-labelledby="chant-tab-versions" hidden=""/);
     expect(html).toContain("Where it comes from");
+    // The third door of 1.8 is the list the language opens now; its old address still opens it, and is left as it shuts.
+    expect(html).not.toContain("chant-tab-versions");
+    expect(pageSource).toContain('open={listing || door === "versions"}');
+    expect(pageSource).toContain('if (door === "versions") openChantDoor("words");');
   });
 });
 
-/** The bar's rule on a computer (1024px and wider): across the window's foot. */
-function computerDock(): string {
-  const media = css.slice(css.indexOf("@media (min-width: 1024px) {\n .chant-page {"));
-  return media.match(/\n \.chant-dock \{[^}]*\}/)?.[0] ?? "";
-}
+describe("a chant's page at rest (2.2, N49)", () => {
+  it("opens on the icon, whole, with nothing written on it, then the name, who sings it, what it is, and one button", () => {
+    const html = firstFrame("psalm-135", "en");
+    const order = ['class="bg-card relative overflow-hidden chant-picture"', '<h1 id="chant-name"', ">Sung by Eikona</p>", ">Psalm · Byzantine chant</p>", 'class="ui-full chant-begin"', 'id="chant-tab-words"', 'data-sung-look="page"'].map((mark) => {
+      const at = html.indexOf(mark);
+      expect(at, mark).toBeGreaterThan(0);
+      return at;
+    });
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    // In the icon's box stands the icon alone. Its name stood on its foot until 2.2, across the saint's hands.
+    expect(html).toMatch(/<div data-cover="img" data-carry-into="chant:psalm-135" class="[^"]*chant-picture"><img [^>]*\/><\/div>/);
+    // The whole picture, never a square of it, asked for first, and waited for by a page switch.
+    expect(html).toMatch(/<img src="\/audio\/art\/whole\/david\.v1\.webp"[^>]* loading="eager" fetchPriority="high"/);
+    expect(html.match(/class="ui-full/g)).toHaveLength(1);
+  });
 
-describe("the dock, over the tab bar (A's player, note 60)", () => {
-  const rule = (selector: string) => css.match(new RegExp(`\\n${selector.replace(/[.[\]()]/g, "\\$&")} \\{[^}]*\\}`))?.[0] ?? "";
+  it("is at rest in its first frame, the website's and the apps' alike, and folded from its first frame when it opens playing", () => {
+    expect(firstFrame("psalm-135", "en")).toContain('<div class="chant-screen">');
+    expect(pageSource).toContain("const onDevice = useSyncExternalStore(noChange, onTheDevice, inThePageHtml);");
+    expect(pageSource).toContain("useState(() => onDevice && (here || openedToPlay(window.location.search)));");
+  });
 
-  it("stands over the tab bar in the apps, and over the mini player and Today's readings bar when they show", () => {
-    const native = rule("html.is-native .chant-dock");
-    expect(native).toContain("bottom: calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + 8px);");
-    expect(native).toContain("margin-bottom: 8px;");
-    const web = rule(".chant-dock");
-    expect(web).toContain("position: sticky;");
-    expect(web).toContain("bottom: calc(env(safe-area-inset-bottom, 0px) + var(--now-playing-h) + var(--readings-flow-h) + 12px);");
-    // Its rows set its height (2.0; one grid since 2.1): the line and its times,
-    // then one row of controls, each a fixed size in every state (note 61, below).
-    expect(web).toContain("display: grid;");
-    expect(web).toMatch(/grid-template-areas:\s*"line line line"\s*"start mid end";/);
+  it("says Play and how long, lit from the first frame, and in its place why it cannot play", () => {
+    // Dim until the list of recordings answered, until 2.2: a button that looked broken for the first second. A tap is kept
+    // until the list is read (useChantPlay, `wanted`).
+    const button = /<button type="button" class="ui-full chant-begin">[\s\S]*?<\/button>/.exec(dock(firstFrame("psalm-135", "en")))?.[0] ?? "";
+    expect(button).toMatch(/<\/svg>Play<span aria-hidden="true" class="tabular-nums">8:54<\/span>/);
+    expect(playSource).toContain('<button type="button" onClick={onBegin} disabled={Boolean(cannot)} className="ui-full chant-begin">');
+    expect(playSource).toMatch(/\{cannot \? \(\s*t\(cannot\)\s*\) : \(/);
+    expect(playSource).toContain('if (availability === "checking") wanted.current = performance.now();');
+  });
+
+  it("names the language it is sung in beside the two parts, a button where there is a choice and a word where there is none", () => {
+    expect(firstFrame("psalm-135", "en")).toMatch(/<button type="button" aria-haspopup="dialog" aria-expanded="false" class="chant-language tap-press"><span>English<\/span>/);
+    expect(firstFrame("paschal-canon", "en")).toMatch(/<span class="chant-language text-quiet">English<\/span>/);
+  });
+
+  it("reads as the page's own text: the words have no box and no fade before the chant is begun", () => {
+    const words = rule('.chant-screen:not([data-begun]) [data-sung-look="page"]');
+    expect(words).toContain("overflow: visible;");
+    expect(words).toContain("mask-image: none;");
+  });
+
+  it("gives the icon the height the screen has left, and no part of it is taken off at any size", () => {
+    expect(rule(".chant-picture")).toContain("aspect-ratio: 4 / 5;");
+    expect(rule(".chant-picture")).toMatch(/height: clamp\(160px, calc\(var\(--screen\) - 200px - 158px \* var\(--letters, 1\)\)/);
+    // The bar at the top is solid here: no face stands under its buttons.
+    expect(route).not.toMatch(/<MobileTopBar[^>]*\boverlay\b/);
+  });
+});
+
+describe("the player at the foot (A's player, note 60)", () => {
+  it("stands over the tab bar in the apps, and over the small player and Today's readings where they show", () => {
+    expect(rule(".chant-screen")).toContain("--foot: calc(env(safe-area-inset-bottom, 0px) + var(--now-playing-h) + var(--readings-flow-h));");
+    expect(rule("html.is-native .chant-screen")).toContain("--foot: calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h));");
+    const phone = rule("\n.chant-dock");
+    expect(phone).toContain("position: sticky;");
+    expect(phone).toContain("bottom: calc(var(--foot) + 12px);");
+    expect(rule("html.is-native .chant-dock")).toContain("bottom: calc(var(--foot) + 8px);");
+    // A computer's bar, across the window's foot, rises over them too.
+    expect(rule("html:not(.is-native) .chant-dock", COMPUTER)).toContain("bottom: var(--foot);");
     // Solid: a blurred layer over a moving page drops frames on Android.
-    expect(web).not.toContain("backdrop-filter");
-    // A computer's bar, across the window's foot, still rises over the mini player and Today's readings bar.
-    expect(computerDock()).toContain("bottom: calc(env(safe-area-inset-bottom, 0px) + var(--now-playing-h) + var(--readings-flow-h));");
+    expect(css).not.toContain("backdrop-filter");
   });
 
-  it("is the page's last part, so its place at rest is the place it is held, and nothing runs under it at the end", () => {
-    // The column is the screen less the bar at the top and the foot's room,
-    // the same terms the dock rises by.
-    const screen = rule("html.is-native .chant-screen");
-    for (const term of ["var(--inset-top)", "var(--inset-bottom)", "var(--tab-bar-h)", "var(--now-playing-h)", "var(--readings-flow-h)"]) {
-      expect(screen, term).toContain(term);
-    }
-    expect(rule(".chant-screen")).toContain("display: flex;");
-    const dockAt = pageSource.indexOf("<ChantDock");
-    expect(pageSource.slice(dockAt)).toMatch(/^<ChantDock[\s\S]*?\/>\s*<\/div>\s*<\/section>/);
-    expect(rule(".chant-dock")).toMatch(/\n margin: auto /);
-    expect(computerDock()).toMatch(/\n  margin: auto /);
+  it("is exactly the screen once begun, so nothing scrolls but the words, and they follow the voice in a box of their own", () => {
+    expect(rule(".chant-screen")).toContain("--screen: calc(var(--full) - var(--top) - var(--foot) - 2px);");
+    expect(rule(".chant-screen[data-begun]")).toContain("height: max(var(--screen), 420px);");
+    expect(rule('.chant-screen[data-begun] .chant-lines > [data-sung-look="page"]')).toContain("position: absolute;");
   });
 
-  it("wears the app's own controls: where it is, back 15, Play and forward 15, Play dim until the list of recordings answers", () => {
+  it("wears the app's own controls: where it is, then back 15, Play and forward 15, then again, and the full player", () => {
     const html = dock(firstFrame("psalm-135", "en"));
     expect(html).toContain('data-screen-edge="bottom"');
-    const buttons = [...html.matchAll(/<button [^>]*aria-label="([^"]+)"[^>]*>/g)].map((m) => [m[1], m[0]]);
-    // The line first, as a phone draws it over the controls (2.1); then back 15,
-    // Play and forward 15; then the end zone, Loop (2.0, his "replay") and the
-    // volume. Loop is dim until the recording is in the player; the chant before
-    // and after are links, drawn once the list is read; the volume's speaker is
-    // drawn on a computer alone (lib/player/__tests__/volume.test.ts).
-    expect(html.indexOf('class="dock-line')).toBeLessThan(html.indexOf('aria-label="Back 15 seconds"'));
-    expect(buttons.map(([label]) => label)).toEqual(["Back 15 seconds", "Play", "Forward 15 seconds", "Loop", "Mute"]);
-    for (const [, tag] of buttons.slice(0, 4)) expect(tag).toContain('disabled=""');
-    expect(buttons[3][1]).toContain('aria-pressed="false"');
-    expect(buttons[4][1]).toContain('aria-pressed="false"');
-    expect(buttons[1][1]).toContain('aria-busy="true"');
-    // Play's size is the bar's own, set by width in the first frame (52px on a phone, 44px on a computer).
+    const player = html.slice(html.indexOf('class="chant-player"'));
+    const buttons = [...player.matchAll(/<button [^>]*aria-label="([^"]+)"[^>]*>/g)].map((m) => [m[1], m[0]]);
+    // The line first, as a phone draws it over the controls (2.1); then back 15, Play and forward 15; then Loop (2.0, his
+    // "replay") and the volume, a computer's alone (lib/player/__tests__/volume.test.ts); then the full player. The chant
+    // before and after are links, drawn once the list is read, in places kept for them.
+    expect(player.indexOf('class="dock-line"')).toBeLessThan(player.indexOf('aria-label="Back 15 seconds"'));
+    expect(buttons.map(([label]) => label)).toEqual(["Back 15 seconds", "Play", "Forward 15 seconds", "Loop", "Mute", "Now playing: Psalm 135"]);
+    // Nothing is in the player yet, so nothing moves it; Play itself is never dim while the list is read.
+    for (const i of [0, 2, 3, 5]) expect(buttons[i][1], buttons[i][0]).toContain('disabled=""');
+    expect(buttons[1][1]).not.toContain('disabled=""');
     expect(buttons[1][1]).toContain("width:var(--dock-play);height:var(--dock-play)");
-    // The line, still, with the version's length, before it plays (534.96 s).
-    expect(html).toContain(">0:00</span>");
-    expect(html).toMatch(/>-(<!-- -->)?8:54<\/span>/);
+    expect(player).toContain('<bdi dir="ltr">0:00</bdi>');
+    expect(player).toContain('<bdi dir="ltr">-8:54</bdi>');
   });
 
-  it("says why it cannot play level with the two times, the line parting round the words, and the panel never moves for it", () => {
+  it("stands Play at the exact middle: the two ends are one width, on a phone and on a computer", () => {
+    const columns = (text: string) => /grid-template-columns: ([^;]+);/.exec(text)?.[1].split(/ (?![^(]*\))/) ?? [];
+    expect(columns(rule("\n.chant-player"))).toEqual(["44px", "minmax(0, 1fr)", "44px"]);
+    const computer = columns(rule("html:not(.is-native) .chant-player", COMPUTER));
+    expect(computer).toHaveLength(3);
+    expect(computer[0]).toBe(computer[2]);
+  });
+
+  it("says why it cannot play level with the two times, the line parting round the words, and the player never moves for it", () => {
     // The checker of 122, 2026-12-28: "Plays with a connection" stood on the panel's upper edge with no air over it.
-    const line = (html: string) => html.slice(html.indexOf('class="dock-line'), html.indexOf('aria-label="Back 15 seconds"'));
-    const box = line(dock(firstFrame("psalm-135", "en")));
-    // One box, 44px tall, that centres what it holds; nothing in it is lifted out to an edge of its own.
-    expect(box).toContain('<div class="flex h-11 min-w-0 flex-1 items-center">');
-    expect(box).not.toMatch(/absolute|top-0/);
-    const src = fs.readFileSync("components/chants/ChantPlay.tsx", "utf8");
-    const said = src.slice(src.indexOf('<div className="flex h-11 min-w-0 flex-1 items-center">'), src.indexOf('<span className="w-[42px] shrink-0">{left}</span>'));
-    // A line, the words, a line. A long reason takes a second row inside the box (Russian at 320), never more room.
-    expect(said).toMatch(/<StillLine \/>\s*\)\}[\s\S]*<span aria-live="polite" className=\{cn\("text-center leading-\[14px\] text-paper\/70", why && "line-clamp-2 min-w-0 px-2"\)\}>\s*\{why \? t\(why\) : null\}\s*<\/span>\s*\{why \? <StillLine \/> : null\}/);
-    // The line that moves is the reader's while it plays, or could; the words stand there only when it cannot.
+    const said = playSource.slice(playSource.indexOf('<div className="flex h-11 min-w-0 flex-1 items-center">'), playSource.indexOf('<bdi dir="ltr">{left}</bdi>'));
+    // One box, 44px tall: a line, the words, a line. A long reason takes a second row inside it (Russian at 320).
+    expect(said).toMatch(/<StillLine \/>\s*\)\}[\s\S]*<span aria-live="polite" className=\{cn\("text-center leading-\[15px\]", why && "line-clamp-2 min-w-0 px-2"\)\}>\s*\{why \? t\(why\) : null\}\s*<\/span>\s*\{why \? <StillLine \/> : null\}/);
+    expect(said).not.toMatch(/absolute|top-0/);
+    // The line is the reader's while the chant plays, or could; the words stand there only when it cannot.
     expect(said).toContain("{loaded && !why ? (");
-    expect(src).toContain("const why = loaded && !stuck ? null : (availabilityKey(chant.availability) ?? stuck);");
   });
 
-  it("puts the mini player aside for this chant's own recordings only", () => {
-    // Streamed, or from its copy on the phone (1.9, item 8): the copy's
-    // address ends as this recording's own does, "/chants/<slug>/<id>.mp3",
-    // so it names this chant's recordings and no other's.
+  it("puts the small player aside for this chant's own recordings only", () => {
+    // Streamed, or from its copy on the phone (1.9, item 8): the copy's address ends as this recording's own does,
+    // "/chants/<slug>/<id>.mp3", so it names this chant's recordings and no other's.
     expect(pageSource).toContain('useOwnPlayer(row.variants.flatMap((v) => [v.audio.src, recordingTail(v.audio.src) ?? ""]));');
     const store = fs.readFileSync("lib/player/pagePlayer.ts", "utf8");
-    // Before the frame is painted, and given back as the page goes.
-    // From build 98 note 14 the page also writes its class there (lib/player/pagePlayer.ts, HOSTS_CLASS).
+    // Before the frame is painted, and given back as the page goes. From build 98 note 14 the page also writes its class
+    // there (lib/player/pagePlayer.ts, HOSTS_CLASS).
     expect(store).toMatch(/useIsoLayoutEffect\(\(\) => \{\s*const next = key \? key\.split\("\\n"\) : NONE;\s*set\(next\);[\s\S]*?return \(\) => \{\s*set\(NONE\);[\s\S]*?\}, \[key\]\);/);
   });
 });
 
-describe("the player's bar, one system (2.1, his yes of 2026-12-12: docs/plans/v2.1/player-revamp/)", () => {
-  const columns = (rule: string) => /grid-template-columns: ([^;]+);/.exec(rule)?.[1].split(/ (?![^(]*\))/) ?? [];
-
-  it("stands Play at the exact middle: the two outer zones are always one width, on a phone and on a computer", () => {
-    const phone = columns(css.match(/\n\.chant-dock \{[^}]*\}/)?.[0] ?? "");
-    expect(phone).toEqual(["44px", "minmax(0, 1fr)", "44px"]);
-    const computer = columns(computerDock());
-    expect(computer).toHaveLength(3);
-    expect(computer[0]).toBe(computer[2]);
-    expect(computerDock()).toMatch(/grid-template-areas:\s*"now mid end"\s*"now line end";/);
-    expect(css).toMatch(/\n\.chant-dock > \.dock-mid \{\n grid-area: mid;\n\}/);
-  });
-
-  it("says what plays on a computer always, as a music app's bar does (his choice B), and is heard once", () => {
-    // Out of the phone's panel (the page itself is what plays there), and in the computer's bar
-    // with nothing that hides it: his one named exception to each thing once on a screen.
-    expect(css).toMatch(/\n\.chant-dock > \.dock-now \{\n display: none;\n grid-area: now;\n\}/);
-    expect(css).toMatch(/\n \.chant-dock > \.dock-now \{\n  display: flex;\n \}/);
+describe("a computer's bar (2.1, his yes of 2026-12-12: docs/plans/v2.1/player-revamp/)", () => {
+  it("says what plays always, as a music app's bar does (his choice B), and is heard once", () => {
+    // Out of a phone's player (the page itself is what plays there), and in the computer's bar with nothing that hides it:
+    // his one named exception to each thing once on a screen.
+    expect(rule("\n.dock-now")).toContain("display: none;");
+    expect(rule("html:not(.is-native) .dock-now", COMPUTER)).toContain("display: flex;");
     expect(css).not.toMatch(/dock-now[^{]*\{[^}]*(?:opacity|visibility)/);
     const html = dock(firstFrame("agni-parthene", "en"));
-    expect(html).toMatch(/<div aria-hidden="true" class="dock-now /);
-    const now = html.slice(html.indexOf('class="dock-now'), html.indexOf('class="dock-line'));
+    const now = html.slice(html.indexOf('<div aria-hidden="true" class="dock-now">'), html.indexOf('class="dock-line"'));
     expect(now).toContain(">Agni Parthene</span>");
     expect(now).toContain("Magdalena");
   });
 
-  it("keeps a computer's bar between the site bar's own edges", () => {
+  it("has the whole player from the start, with no second Play on the page", () => {
+    expect(rule("html:not(.is-native) .chant-begin", COMPUTER)).toContain("display: none;");
+    expect(rule("html:not(.is-native) .chant-player", COMPUTER)).toContain("display: grid;");
+  });
+
+  it("stands between the site bar's own edges", () => {
     // components/nav/AppNav.tsx: 1240px at most, 2rem (md:px-8) in from each side.
     const nav = fs.readFileSync("components/nav/AppNav.tsx", "utf8");
     expect(nav).toMatch(/mx-auto max-w-\[1240px\] [^"]* md:px-8/);
-    expect(computerDock()).toContain("padding: 8px calc(max(0px, (100cqw + 4rem - 1240px) / 2) + 2rem) 6px;");
+    expect(rule("html:not(.is-native) .chant-player", COMPUTER)).toContain("padding: 8px calc(max(0px, (100cqw + var(--side) * 2 - 1240px) / 2) + 2rem) 6px;");
   });
 
-  it("folds a phone's icon to a quarter of the screen while it sings, and holds it still with motion reduced", () => {
-    expect(pageSource).toContain("data-singing={play.playing || undefined}");
-    expect(css).toMatch(/\.chant-screen\[data-singing\] \.chant-hero \{\s*max-height: 24vh;\s*max-height: 24svh;\s*\}/);
-    expect(css).toMatch(/:where\(\[data-motion="reduce"\]\) \.chant-hero \{\s*transition: none;\s*\}/);
-  });
-
-  it("puts Share on a computer's head as the quiet 44px icon, and the phone's in its top bar", () => {
-    expect(pageSource).toMatch(/<ShareButton titleKey=\{chantTitleKey\(chant\.key\)\} quiet className="hidden self-center md:grid native-md-hidden" \/>/);
+  it("puts Share in the row as the quiet 44px mark, and the phone's in its top bar", () => {
+    expect(pageSource).toMatch(/<ShareButton titleKey=\{chantTitleKey\(chant\.key\)\} quiet className="hidden md:grid native-md-hidden" \/>/);
     expect(fs.readFileSync("components/ui/ShareButton.tsx", "utf8")).toContain('"tap-press grid size-11 shrink-0 place-items-center rounded-full');
   });
 });
 
+describe("the fold to the singing (2.2, N49)", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const box = (left: number, top: number, width: number, height: number) => ({ left, top, width, height });
+
+  it("sets a part back exactly where it stood, from its own corner", () => {
+    expect(setBack(box(68, 110, 298, 372), box(21, 110, 48, 60))).toBe(`translate(47px, 0px) scale(${298 / 48}, ${372 / 60})`);
+  });
+
+  it("sets words back by their letters' size, middle on middle, whatever their line's height", () => {
+    const from = { box: box(153, 510, 128, 34), size: 28, lines: 1 };
+    const to = { box: box(82, 120, 78, 22), size: 17, lines: 1 };
+    const [, x, y, k] = /translate\(([-\d.]+)px, ([-\d.]+)px\) scale\(([\d.]+)\)/.exec(setWordsBack(from, to))!.map(Number);
+    expect(k).toBeCloseTo(28 / 17);
+    expect(to.box.left + x + (to.box.width * k) / 2).toBeCloseTo(from.box.left + from.box.width / 2);
+    expect(to.box.top + y + (to.box.height * k) / 2).toBeCloseTo(from.box.top + from.box.height / 2);
+  });
+
+  it("brings a part only from where the reader saw it, and less than a screen away", () => {
+    expect(canCome(box(0, 500, 10, 10), box(0, 100, 10, 10), 964)).toBe(true);
+    // The head of a page read down to its middle: above the screen.
+    expect(canCome(box(0, -700, 298, 372), box(21, 110, 48, 60), 964)).toBe(false);
+    // The words, whose head is far above the line being read.
+    expect(canCome(box(0, -1500, 390, 4000), box(0, 300, 390, 4000), 964)).toBe(false);
+    expect(canCome(null, box(0, 0, 1, 1), 964)).toBe(false);
+  });
+
+  it("is made at once with motion reduced, and stands at its head", () => {
+    const scrollTo = vi.fn();
+    vi.stubGlobal("window", { scrollTo });
+    vi.stubGlobal("Element", { prototype: { animate: () => undefined } });
+    vi.stubGlobal("document", { documentElement: { dataset: { motion: "reduce" } } });
+    const begin = vi.fn();
+    foldToSinging({} as HTMLElement, begin);
+    expect(begin).toHaveBeenCalledTimes(1);
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "instant" });
+  });
+
+  it("happens in the tap itself, before the recording is asked for", () => {
+    expect(pageSource).toMatch(/const begin = \(\) => \{\s*foldToSinging\(screen\.current, \(\) => setBegun\(true\)\);\s*play\.toggle\(\);\s*\};/);
+  });
+
+  it("moves by transform and opacity alone, and leaves nothing of itself on the page", () => {
+    const fold = fs.readFileSync("lib/chants/fold.ts", "utf8");
+    // The button's two ends turn round as it closes, a paint of two small squares; nothing else is laid out or drawn again.
+    const keys = [...fold.matchAll(/\.animate\(\s*\[([^\]]*)\]/g)].flatMap(([, frames]) => [...frames.matchAll(/[{,]\s*([a-zA-Z]+):/g)].map((m) => m[1]));
+    expect(keys.length).toBeGreaterThan(10);
+    expect([...new Set(keys)].sort()).toEqual(["borderRadius", "offset", "opacity", "transform", "transformOrigin"]);
+    // Every copy it lays goes when its own movement ends, or is stopped.
+    expect(fold).toMatch(/run\.finished\.then\(gone, gone\);/);
+    expect(fold.match(/document\.body\.appendChild/g)).toHaveLength(1);
+  });
+
+  it("keeps the two parts of the head where a phone can show them: the icon 48 wide at the corner, the name beside it", () => {
+    expect(rule(".chant-screen[data-begun] .chant-picture", PHONE)).toContain("width: 48px;");
+    expect(rule(".chant-screen[data-begun] .chant-said > h1", PHONE)).toContain("font-size: 17px;");
+    // A tablet, a phone on its side and a computer keep the icon whole beside the words, sung or not.
+    expect(rule(".chant-side", WIDE)).toContain("position: sticky;");
+    expect(css.slice(WIDE)).not.toMatch(/\[data-begun\] \.chant-picture/);
+  });
+});
+
 describe("every control keeps its place from the first frame (note 61)", () => {
-  // "ensure that if a button does come up or whatever, it doesn't mess up
-  // the screen and move the whole entire UI." Each control is drawn at its
-  // full size before anything has answered, and the same for every version.
+  // "ensure that if a button does come up or whatever, it doesn't mess up the screen and move the whole entire UI."
 
   it("draws the same controls, in the same boxes, for every version of Psalm 135", () => {
-    // A reader is offered the version in their own language: English,
-    // Greek, Arabic, Serbian.
-    const frames = ["en", "el", "ar", "sr"].map((locale) => ({ locale, html: firstFrame("psalm-135", locale) }));
-    const first = controls(frames[0].html);
-    expect(first.map((tag) => /data-chant-control="([^"]+)"/.exec(tag)![1])).toEqual(["name", "doors", "words-view", "dock"]);
-    for (const { locale, html } of frames) expect(controls(html), locale).toEqual(first);
+    // A reader is offered the version in their own language: English, Greek, Arabic, Serbian.
+    const boxes = (html: string) =>
+      [...dock(html).matchAll(/<(?:button|div|span) [^>]*class="([^"]+)"/g)].map((m) => m[1]).concat([...html.matchAll(/class="(chant-(?:row|row-end|language|panel)[^"]*)"/g)].map((m) => m[1]));
+    const first = boxes(firstFrame("psalm-135", "en"));
+    expect(first).toContain("chant-player");
+    for (const locale of ["el", "ar", "sr"]) expect(boxes(firstFrame("psalm-135", locale)), locale).toEqual(first);
   });
 
-  it("greys the switch's sound and both for a version sung with none written out, and never takes it away", () => {
-    const parts = (html: string) =>
-      [...html.matchAll(/<button type="button" role="radio"[^>]*>/g)].map((m) => (m[0].includes('disabled=""') ? "grey" : "on"));
-    expect(parts(firstFrame("psalm-135", "en"))).toEqual(["on", "grey", "grey"]);
-    expect(parts(firstFrame("psalm-135", "sr"))).toEqual(["on", "grey", "grey"]);
-    expect(parts(firstFrame("psalm-135", "el"))).toEqual(["on", "on", "on"]);
-    expect(parts(firstFrame("psalm-135", "ar"))).toEqual(["on", "on", "on"]);
+  it("names every singer in the list of versions, and says so where nobody is known, never inventing one", () => {
+    // The list is a sheet, which the first frame does not hold (components/ui/Sheet.tsx draws it on the device).
+    const list = fs.readFileSync("components/chants/ChantVersions.tsx", "utf8");
+    expect(list).toContain('<small>{v.performer ? t("chants.sungBy", { name: v.performer }) : t("chants.performerUnknown")}</small>');
+    const psalm = indexRow(chantBySlug("psalm-135")!);
+    expect(psalm.variants.map((v) => Boolean(v.performer))).toEqual([true, true, true, false]);
+    // One press chooses, and the page changes once the sheet has gone.
+    expect(list).toMatch(/picked\.current = on \? null : v\.id;\s*onClose\(\);/);
+    expect(list).toContain("<WhenGone then={gone} />");
+    // The chosen one says so to a screen reader and wears the check.
+    expect(list).toContain("aria-pressed={on}");
   });
 
-  it("holds the Prayer Rope Anthem's controls the same for its three versions, and the Canon's with no switch", () => {
-    const anthem = ["en", "fr", "ar"].map((locale) => controls(firstFrame("prayer-rope-anthem", locale)));
-    for (const frame of anthem) expect(frame).toEqual(anthem[0]);
-    const canon = controls(firstFrame("paschal-canon", "en"));
-    expect(canon.map((tag) => /data-chant-control="([^"]+)"/.exec(tag)![1])).toEqual(["name", "doors", "dock"]);
-  });
-
-  it("holds the name and who sings it at the icon's foot, so a credit on two lines grows up into the picture", () => {
-    const html = firstFrame("psalm-135", "ar");
-    // On a phone the name shares the icon's cell, at its foot (2.1): drawn after the icon, so over it.
-    expect(html).toMatch(/<div data-chant-control="name" class="relative md:static/);
-    expect(css).toMatch(/\.chant-head > \[data-chant-control="name"\] \{\s*align-self: end;[^}]*margin-bottom: 46px;/);
-    // The doors in B's Play row's place, over the icon's melted foot, drawn
-    // over it so every tap reaches them.
-    expect(html).toMatch(/<header class="chant-head under-topbar relative -mb-10 md:mb-0 /);
-    expect(html).toMatch(/<div role="tablist" aria-label="[^"]*" data-chant-control="doors" class="ui-choice relative z-\[1\] /);
-    const name = html.slice(html.indexOf('data-chant-control="name"'), html.indexOf("</header>"));
-    expect(name).toMatch(/<p class="doctrine-shadow mt-\[7px\] line-clamp-2 [^"]*">[^<]*Mount Lebanon Orthodox Choir and Theodoros Vassilikos<\/p>/);
-    expect(css).toMatch(/@media \(max-width: 767\.98px\) \{\s*\.chant-hero \{\s*aspect-ratio: 7 \/ 6;[\s\S]*?max-height: 30vh;\s*max-height: 30svh;/);
-  });
-
-  it("never stands the name under the top bar's buttons on a phone: the icon's cell grows to hold it", () => {
-    // Measured 2026-12-12 on the export: with the icon at three tenths of the screen and a quarter
-    // while it sings, the name ran up to 69px into the buttons on 320 to 375px phones; with the
-    // icon and the name in one cell, 15px clear at least (scripts/mock-player-bar.mjs holds it).
-    const phone = css.slice(css.indexOf("@media (max-width: 767.98px) {\n .chant-hero {"));
-    expect(phone).toMatch(/\.chant-head \{\s*display: grid;\s*\}\s*\.chant-head > \* \{\s*grid-area: 1 \/ 1;\s*\}/);
-    expect(phone).toMatch(/\.chant-head > \[data-chant-control="name"\] \{[^}]*margin-top: calc\(3rem \+ env\(safe-area-inset-top, 0px\) \+ 12px\);/);
-    expect(phone).toMatch(/html\.is-native \.chant-head > \[data-chant-control="name"\] \{\s*margin-top: calc\(3rem \+ var\(--inset-top\) \+ 12px\);/);
-  });
-
-  it("lets the words fill the room between the doors and the dock", () => {
-    const html = firstFrame("psalm-135", "en");
-    expect(html).toMatch(/<div id="chant-panel-words" role="tabpanel" aria-labelledby="chant-tab-words" class="flex min-h-\[180px\] flex-1 flex-col pt-2">/);
-    expect(html).toMatch(/<div data-sung-look="page" class="[^"]*absolute -inset-x-5 inset-y-0 px-5/);
-  });
-
-  it("names every singer in Versions, and says so where nobody is known, never inventing one", () => {
-    const html = firstFrame("psalm-135", "en");
-    const versions = html.slice(html.indexOf('id="chant-panel-versions"'), html.indexOf('data-chant-control="dock"'));
-    expect(versions).toMatch(/<ul class="[^"]*\bchant-versions\b/);
-    expect(versions.match(/<li /g)).toHaveLength(4);
-    for (const singer of ["Sung by Mount Lebanon Orthodox Choir and Theodoros Vassilikos", "Sung by Eikona", "Sung by Beirut men&#x27;s choir", "Performer not known"]) {
-      expect(versions, singer).toContain(singer);
-    }
-    // Each row's Play is drawn, dim, while the list of recordings is read.
-    expect(versions.match(/aria-label="Play: [^"]+"[^>]*disabled=""|disabled=""[^>]*aria-label="Play: /g)?.length ?? 0).toBe(4);
-    // No preview here: Play plays the whole version with its words lit.
-    expect(versions).not.toContain("Hear part of");
-    // The version on the page carries its small lit mark.
-    expect(versions.match(/chant-version-dot/g)).toHaveLength(1);
+  it("sings the version chosen from its start when the one shown was being sung, and only then", () => {
+    expect(pageSource).toContain("if (!wasPlaying || !next || !nextIndex || availabilityFor(chant.slug, nextIndex) !== \"playable\") return;");
   });
 });
 
 describe("Back (note 58)", () => {
-  it("is the page's own bar, clear over the icon, back to Chants when nothing of the app is behind it", () => {
-    expect(route).toMatch(/<MobileTopBar[\s\S]*?\bback\b[\s\S]*?backFallback="\/chants"[\s\S]*?revealTitleOn="chant-name"[\s\S]*?\boverlay\b/);
+  it("is the page's own bar, back to Chants when nothing of the app is behind it, and takes the name as it goes under", () => {
+    expect(route).toMatch(/<MobileTopBar[\s\S]*?\bback\b[\s\S]*?backFallback="\/chants"[\s\S]*?revealTitleOn="chant-name"/);
     expect(route).toMatch(/trailing=\{\s*<ShareButton\s+titleKey=\{chantTitleKey\(chant\.key\)\}\s+round/);
     expect(firstFrame("psalm-135", "en")).toContain('<h1 id="chant-name"');
     // One bar: the apps' back bar steps aside for it, as it does for Chants' own (2.2).
@@ -348,9 +375,9 @@ describe("Back (note 58)", () => {
     expect(shouldShowBack("/chants")).toBe(false);
   });
 
-  it("leaves Chants as it was: the page adds nothing to the history, and gives the mini player back", () => {
+  it("leaves Chants as it was: the page adds nothing to the history, and gives the small player back", () => {
     expect(pageSource).not.toMatch(/router\.(push|replace)\(/);
-    expect(pageSource).toContain("openChantDoor(next);");
+    expect(pageSource).toContain("movePage(() => openChantDoor(next));");
     const store = fs.readFileSync("lib/player/pagePlayer.ts", "utf8");
     expect(store).toMatch(/return \(\) => \{\s*set\(NONE\);/);
   });
