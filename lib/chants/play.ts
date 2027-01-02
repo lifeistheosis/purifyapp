@@ -35,7 +35,8 @@ export type PlayRequest = {
    * Otherwise the version's timing file is read.
    */
   timing?: ChantTiming;
-  coverSrc?: string;
+  /** Its picture: a square for the lock screen, and the icon whole for the player. */
+  cover?: { src: string; whole?: string };
   prefs: WordsPrefs;
   /** Round and round until stopped: Pray with chant, under a prayer. */
   loop?: boolean;
@@ -84,8 +85,10 @@ export function playChant(req: PlayRequest): void {
   const meta = {
     title: req.title,
     artist: artistOf(req.variant),
-    art: req.coverSrc ? chantMediaUrl(req.coverSrc) : undefined,
+    art: req.cover?.src,
+    icon: req.cover?.whole,
     rtl: Boolean(req.variant.rtl),
+    seconds: req.variant.audio.durationSec,
     // A sung chant is never sped up (1.8): always as recorded, whatever the
     // read-aloud's speed (lib/player/speed.ts).
     rate: 1,

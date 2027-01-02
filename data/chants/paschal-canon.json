@@ -4,7 +4,7 @@
   "title": "The Paschal Canon",
   "cover": {
     "src": "/audio/art/anastasis.v1.jpg",
-    "whole": "/audio/art/whole/anastasis.v1.webp",
+    "whole": "/covers/chants/anastasis.v1.webp",
     "alt": "The Anastasis, Christ raising Adam and Eve from the tombs",
     "credit": "The Descent into Hades, the Anastasis, from the feast row of the iconostasis of the Dormition cathedral, Kirillo-Belozersky Monastery, 1497. Public domain."
   },
@@ -484,7 +484,7 @@
           "text": "Amen."
         }
       ],
-      "wordsSource": "The words as Eikona sings them, an English translation of our own time: the canon's hymns, the refrain sung before each troparion, the deacon's little litany after each ode with the choir's answers, and the reading after the Ikos, each taken down from the recording line by line with a speech model (Whisper large-v3, 2026-11-11 and 2026-11-29). The public-domain English of the same hymns, Hapgood's Service Book (1906, pp. 227 to 233), differs from it in every hymn."
+      "wordsSource": "The words as Eikona sings them, an English translation of our own time, taken down from the recording: the canon's hymns, the refrain before each troparion, the little litany after each ode, and the reading after the Ikos. The public-domain English of the same hymns, Hapgood's Service Book (1906, pp. 227 to 233), differs from it in every hymn."
     }
   ]
 }

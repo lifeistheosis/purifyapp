@@ -200,6 +200,7 @@ export function SwipeRow({
           type="button"
           onClick={remove}
           disabled={disabled}
+          data-swipe-remove=""
           className="pointer-events-none absolute inset-y-0 end-1 my-auto inline-flex h-11 items-center rounded-pill bg-[var(--under,var(--page))] px-3 font-sans text-caption font-semibold text-quiet opacity-0 transition-opacity hover:text-ink focus-visible:opacity-100 md:group-hover:pointer-events-auto md:group-hover:opacity-100"
         >
           {removeLabel}

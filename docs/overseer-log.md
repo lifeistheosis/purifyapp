@@ -4,6 +4,21 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-02
 
+- 06:13 · Overseer · His visual checklist is renewed from Android 130. 33 of his notes done, 29 partly in, 22 not built yet, 3 no app work, each with before and after; 250 files, and a PDF of 153 pages for him
+- 06:05 · The builds' checker · Android 128's new pages are walked: yes to each. Your rule, Those you pray for, a prayer's, a chant's and a book's own page, the journal, the reader's settings, Notifications, the profile's editor. Sixteen small finds are with their chats
+- 06:01 · Theology, Chants · The full player and the small bar are on the branch (N49). The icon whole and large, every choice in one row, fifteen lines of words where there were ten. For Android 131
+- 06:01 · Overseer · The website's next push is one tree now. `round.json` holds all twenty-three rows, b333039393e4, proved and checked. Ven's typed word alone is missing
+- 06:00 · Overseer · The saving check no longer calls a big folder saved. `scripts/keep-check.mjs` stopped after 20,000 entries and gave a part as if it were all. It reads to the bottom now, and says so when a folder is too big to be read whole. Found by the website's checker
+- 05:58 · Overseer · Android 130 is with Ven. Read whole, held against an export of its own commit, opened as his phone opens it; 21,430 tests passed, none failed. The gate on it runs (53256080110)
+- 05:48 · The website's checker · Yes to the push with the rows for readers who pay. 12,700 made-up members and 77,176 words of the stores, told to the live code and to this tree: nobody loses a day here in the orders the stores send
+- 05:46 · Community, profiles · The editor of a profile shows no half-cut name under its Save bar any more. For Android 131
+- 05:42 · Purify Wrapped · Every line of it is whole in every language, measured on eleven sizes of phone and letters. For Android 131
+- 05:40 · Overseer · Android 130 is cut from ffe4e5383, with the switch for a test build
+- 05:39 · Commentaries, the Library · Pages are missing in St. John Chrysostom on Matthew. The public electronic copy we took it from lost whole pages of the printed volume in about seventeen places. They come back from a scan of the page, word for word; then every other volume of the same source is searched for the same
+- 05:38 · Overseer · The website's push with seven rows more is proved. Every check yes, 20,395 tests passed, none failed
+- 05:35 · The builder · Step 6d of the one design is on the branch. Thirteen pages walked at 600, 768, 1024 and 1920; Community in all 23 looks
+- 05:34 · Commentaries, the Library · Back in the Library lands where the reader was. "See all" opens at its top, the phone's Back leaves the search, the Angel's head is whole
+- 05:30 · Theology, Prayers · The Hours, Learn to pray and its lessons are new. With them his note on Prayers is whole
 - 05:27 · Overseer · The next Android build is 130. A compile run of Admin's, not published, took the number 129. Papers and his page say 130 from here on
 - 05:27 · Overseer · Community's new page looked at on the export of 0e0024115, 22 pictures: Dark, Light, Roses, 2026 Christmas, 2026 Marble, Arabic, 360 wide, letters a third larger, signed out. None wider than its screen, nothing cut. Writing a post and Pray together are still the old pages
 - 05:15 · Overseer · His page brought to Android 128, and the checklist beside it

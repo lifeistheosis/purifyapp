@@ -21,7 +21,8 @@ import { fileURLToPath } from "node:url";
 /** How far back a loose file counts as work of this chat's. */
 export const DAYS = 3;
 const SKIP = new Set(["node_modules", ".git", ".next", "out", ".cache", ".native-export-stash", "__pycache__", ".venv", "venv"]);
-const MAX_ENTRIES = 20000;
+/** How many entries of one folder are read before it is called too big to be read whole. */
+export const MOST_ENTRIES = 200_000;
 
 /** @typedef {Record<string, string | undefined>} Env */
 
@@ -52,31 +53,38 @@ export function repoState(dir) {
   return { busy: false, changed, unpushed };
 }
 
-/** Files under a folder in no repository, changed since `since` (ms): how many, and their size. */
-export function looseState(dir, since) {
+/**
+ * Files under a folder in no repository, changed since `since` (ms): how many, their size, and whether the folder was
+ * read whole. (It used to stop after 20,000 entries or eight folders down and give what it had as if that were all: on
+ * January 2, 2027 it named 4 files of a checker's where 1,877 were new.) Level by level, so that in a folder too big to
+ * be read whole what lies near its top is read first.
+ */
+export function looseState(dir, since, most = MOST_ENTRIES) {
   let files = 0, bytes = 0, seen = 0;
-  const walk = (d, depth) => {
-    if (depth > 8) return;
-    let list = [];
-    try { list = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
-    for (const e of list) {
-      if (++seen > MAX_ENTRIES) return;
-      if (SKIP.has(e.name)) continue;
-      const p = path.join(d, e.name);
-      if (e.isDirectory()) { if (!fs.existsSync(path.join(p, ".git"))) walk(p, depth + 1); continue; }
-      if (!e.isFile()) continue;
-      try { const st = fs.statSync(p); if (st.mtimeMs >= since) { files++; bytes += st.size; } } catch { /* gone meanwhile */ }
+  for (let level = [dir]; level.length; ) {
+    const next = [];
+    for (const d of level) {
+      let list = [];
+      try { list = fs.readdirSync(d, { withFileTypes: true }); } catch { continue; }
+      for (const e of list) {
+        if (++seen > most) return { files, bytes, whole: false };
+        if (SKIP.has(e.name)) continue;
+        const p = path.join(d, e.name);
+        if (e.isDirectory()) { if (!fs.existsSync(path.join(p, ".git"))) next.push(p); continue; }
+        if (!e.isFile()) continue;
+        try { const st = fs.statSync(p); if (st.mtimeMs >= since) { files++; bytes += st.size; } } catch { /* gone meanwhile */ }
+      }
     }
-  };
-  walk(dir, 0);
-  return { files, bytes };
+    level = next;
+  }
+  return { files, bytes, whole: true };
 }
 
 /**
  * What in this machine would be lost with the chat: one line each, and whether the turn's end is held.
- * @param {{ home?: string, env?: Env, now?: number, active?: boolean }} [o]
+ * @param {{ home?: string, env?: Env, now?: number, active?: boolean, most?: number }} [o]
  */
-export function check({ home, env = process.env, now = Date.now(), active = false } = {}) {
+export function check({ home, env = process.env, now = Date.now(), active = false, most = MOST_ENTRIES } = {}) {
   if (active || !inCloud(env) || !home || !fs.existsSync(home)) return { block: false, lines: [] };
   const since = now - DAYS * 86_400_000, lines = [];
   let entries = [];
@@ -93,8 +101,8 @@ export function check({ home, env = process.env, now = Date.now(), active = fals
       if (s.unpushed) bits.push(`${plural(s.unpushed, "commit")} not pushed`);
       if (bits.length) lines.push(`- ${p}: ${bits.join(", ")}`);
     } else if (e.isDirectory()) {
-      const s = looseState(p, since);
-      if (s.files) lines.push(`- ${p}: ${plural(s.files, "file")} changed in ${DAYS} days (${mb(s.bytes)}), in no repository`);
+      const s = looseState(p, since, most);
+      if (s.files || !s.whole) lines.push(`- ${p}: ${s.files ? `${s.whole ? "" : "at least "}${plural(s.files, "file")} changed in ${DAYS} days (${mb(s.bytes)})` : "nothing new found so far"}, in no repository${s.whole ? "" : `. It is too big to be read whole (${most.toLocaleString("en-US")} entries were): look through it yourself before you say that it is saved`}`);
     } else if (e.isFile()) {
       try { if (fs.statSync(p).mtimeMs >= since) lines.push(`- ${p}: changed in ${DAYS} days, in no repository`); } catch { /* gone meanwhile */ }
     }

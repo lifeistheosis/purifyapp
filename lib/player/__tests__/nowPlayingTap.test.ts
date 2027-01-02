@@ -100,10 +100,17 @@ describe("the sheet's own root at the tap", () => {
     expect(root).toContain('!up && "now-playing-closed"');
     expect(root).not.toContain("inert");
     expect(root).not.toContain("pointer-events-none");
+    // And its own stylesheet hangs on the tap nothing that a part inherits: the scrim's and the panel's own light and place.
+    const face = read("components/player/now-playing.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const [, on, says] of face.matchAll(/([^{}]*\[data-up\][^{}]*)\{([^{}]*)\}/g)) {
+      expect(on.trim(), says).toMatch(/> \.np-(scrim|panel)$/);
+      expect(says.trim(), on).toMatch(/^(opacity: 1|transform: none);$/);
+    }
     // Out of reach only while it slides down, set on the element itself (no second render).
     expect(sheet).toMatch(/root\.inert = true;\s*const id = window\.setTimeout\(\(\) => \(root\.inert = false\), SLIDE_MS \+ 60\);/);
-    // The saved line, which shows itself, kept out of reach while the sheet stands closed.
-    expect(sheet).toMatch(/<div inert=\{!up\} className="contents">\s*<SaveOfflineNote/);
+    // The saved line shows itself only inside a player that is up (1.9's own fault: it said `visible`, and stood on the page).
+    expect(read("components/player/SaveOffline.tsx")).toContain("[visibility:inherit]");
+    expect(sheet).not.toContain("inert={");
   });
 });
 
