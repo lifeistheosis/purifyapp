@@ -60,7 +60,19 @@ saved and shared the film with a phone's own gallery and its own sheet.
 
 **The unit tests on its own commit:** 21,430 passed, 10 skipped, none failed (two halves, 05:43 to 05:49 UTC).
 
-The gate on the same commit (run 53256080110) and the builds' checker, who goes over to it from 128. Their word is written here when it stands.
+**The gate on the same commit** (run 53256080110, 05:47 to 07:22 UTC, all 84 steps ran to their end): 5,842 controls tapped, 8 failed
+(37 in 128). Every line that says no was read beside 128's, and each new one tried again on this build's own files.
+
+- **Real, all eight taps, on one page:** from a canon of Ancyra (`/councils/ancyra-314/the-twenty-five-canons/`, English and Arabic) Back
+  stays at the canon and does not return to where the finger left the list. By hand, slowly, it returned; with the walk's quicker
+  finger it fails each time. With the Library's chat.
+- **Real, known:** the prayer rope's last button 13 px under the bar at 360 by 780 in German and Georgian while a chant plays.
+- **Real, small:** in Greek a range of verses breaks at its hyphen in the card of the day's readings; with motion off a light plate
+  stands for one frame in Search before its picture comes; the slider in the sheet of History's eras does not follow a thumb that sinks.
+- **No faults:** the other lines of the export walk ask for pages that were made new since December. The walk itself is being brought to
+  date, so that a real fault does not drown in it.
+
+The builds' checker walks it by hand from 128's finds on. Their word is written here when it stands.
 
 ## His steps
 

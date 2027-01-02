@@ -4,6 +4,12 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-02
 
+- 07:31 · Overseer · 130's machine check is read. 5,842 controls tapped, 8 failed, all eight on one page of canons where Back does not return to the list; with the Library. The export walk asks for many pages that were made new: the Wrapped's chat brings it to date.
+- 07:31 · Overseer · The newest state for 131 was opened page by page. Purify Plus, "What will you learn?", the stories to their last door and the twelve newest icons are clean; one fault, the Plus page's foot has no ground from 1024 wide up, went back to its chat.
+- 07:31 · Overseer · Ven has his own emails before and after as one picture (N53). They go live with the push after the next, at his word.
+- 07:31 · Theology · Start here and Your first Liturgy are made new (N31, N27), in test builds alone until his priest has read them.
+- 07:31 · Commentaries · The Golden Chain on the four Gospels was held against its printed books: 105 notes had another writer's words inside them, 521 more a misread word. All are mended on the branch.
+- 07:31 · The one design · No round button stands on a saint's face any more, on ten pages; every shared sheet keeps the keyboard's focus.
 - 06:30 · Theology: Prayers · All 25 studies and the nine steps of Theology open under their icon whole (c4b4265c6), for Android 131. An Hour says what it remembers in place of its old name. Start here and Your first Liturgy are next, before 09:00 UTC.
 - 06:30 · Suggestions: Discover · "Come with me on Sunday" (N28) is on the branch, in test builds alone (fc64bd63): a page a reader fills in and sends as a link, and what the friend sees. His priest reads its words.
 - 06:30 · Commentaries: the Bible · The reading bar grows by a line where its buttons need one, in all 21 languages; each plan opens with the saint's whole head; Arabic reads the right way at a chapter's end (6911a9be4). About 95 notes of the Golden Chain stand under the wrong name: each is checked against the printed books.

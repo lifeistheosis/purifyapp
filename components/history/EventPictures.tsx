@@ -39,10 +39,13 @@ const STRIP_HEIGHT = "clamp(200px, 62vw, 460px)";
 export function EventPictures({
   picture,
   gallery,
+  carry,
   className,
 }: {
   picture: EventPicture | null;
   gallery: EventPicture[];
+  /** What the head picture is called on the page it was tapped on (lib/history/ages.ts, eventCarry). */
+  carry?: string;
   className?: string;
 }) {
   const { t } = useTranslate();
@@ -52,7 +55,7 @@ export function EventPictures({
   if (all.length === 1 && picture) {
     return (
       <div className={className}>
-        <EventPlate picture={picture} pan priority />
+        <EventPlate picture={picture} carry={carry} pan priority />
       </div>
     );
   }
@@ -74,6 +77,7 @@ export function EventPictures({
             key={p.src}
             picture={p}
             strip={STRIP_HEIGHT}
+            carry={i === 0 ? carry : undefined}
             pan={i === 0}
             priority={i === 0}
             // Reached by Tab, one picture at a time, and brought into view as it is.

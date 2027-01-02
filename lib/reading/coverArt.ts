@@ -297,6 +297,8 @@ export const COVER_ART: Readonly<Record<string, CoverArt>> = {
   "irene-the-empress": bundled("irene-the-empress.v2.jpg", 47),
   // From Wikimedia Commons for the covers (lib/reading/authorCovers.ts).
   ...AUTHOR_COVERS,
+  // A first icon, for a saint who has none for readers yet: in a build for Ven's own phone alone (docs/plans/update-notes/saints/patches.md).
+  ...(TEST_BUILD ? { "vincent-of-zaragoza": bundled("vincent-of-zaragoza.jpg", 36) } : null),
 };
 
 /**

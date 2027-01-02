@@ -5,11 +5,11 @@
  * listening.
  *
  * Every entitlement consumer resolves once, in a mount effect, and then holds
- * that answer: usePlusReadingModes, HistoryTimelinePage, FlorilegiumGate. On top
- * of that usePremiumTier caches the tier in localStorage under
- * "purify:premiumTier" and adopts it before paint. So a reader who bought Plus
- * from the upgrade modal closed the sheet and found the palette still locked,
- * with the confirmation copy telling them it was on. The copy was not wrong
+ * that answer: usePlusReadingModes, FlorilegiumGate. On top of that
+ * usePremiumTier caches the tier in localStorage under "purify:premiumTier"
+ * and adopts it before paint. So a reader who bought Plus from the upgrade
+ * modal closed the sheet and found the palette still locked, with the
+ * confirmation copy telling them it was on. The copy was not wrong
  * about the purchase; the app had simply not asked again.
  *
  * A DOM CustomEvent rather than a store: the listeners are in unrelated trees,

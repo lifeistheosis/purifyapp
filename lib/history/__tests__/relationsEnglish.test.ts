@@ -18,20 +18,34 @@ type ProviderProps = Parameters<typeof MessagesProvider>[0];
 const render = (lang: string, slug: string) =>
   renderToString(createElement(MessagesProvider, { locale: lang, messages: getMessages(lang) } as ProviderProps, createElement(EventRelations, { meta: eventBySlug(slug)! })));
 
+/** What is left of a page's words once everything that says it is English, and runs left to right, is taken out. */
+const notSaid = (html: string) =>
+  html
+    .replace(/<span lang="en" dir="ltr"[^>]*>[^<]*<\/span>/g, " ")
+    .replace(/<[^>]+>/g, " ");
+
 describe("the links at the foot of an event's page say their English", () => {
   it("Alaska's, under Arabic: the Moscow Patriarchate's name and date, each in English, left to right", () => {
     const out = render("ar", "alaska-mission");
-    expect(out).toMatch(/<span lang="en" dir="ltr" class="[^"]*rtl:text-right[^"]*">Moscow Patriarchate<\/span>/);
-    expect(out).toMatch(/<span lang="en" dir="ltr" class="[^"]*tabular-nums rtl:text-right">January 1589<\/span>/);
+    expect(out).toMatch(/<span lang="en" dir="ltr" class="[^"]*">The Establishment of the Moscow Patriarchate<\/span>/);
+    expect(out).toMatch(/<span lang="en" dir="ltr">January 1589<\/span>/);
   });
 
   it("every event name, date and related name on every page with links at its foot", () => {
-    for (const slug of ["alaska-mission", "first-council-of-nicaea", "fall-of-constantinople"]) {
+    for (const slug of ["alaska-mission", "first-council-of-nicaea", "fall-of-constantinople", "great-schism-1054"]) {
       const out = render("ar", slug);
-      // No text of the history's own outside an element that says it is English.
-      const bare = [...out.matchAll(/<span class="block[^"]*">([^<]+)<\/span>/g)].map((m) => m[1]);
-      expect(bare, slug).toEqual([]);
-      expect(out, slug).not.toMatch(/<a [^>]*><span>[A-Z]/);
+      const hrefs = [...out.matchAll(/href="\/history\/([a-z0-9-]+)"/g)].map((m) => m[1]);
+      expect(hrefs.length, slug).toBeGreaterThan(0);
+      for (const event of hrefs.map((h) => eventBySlug(h)!)) {
+        expect(out, `${slug}: ${event.slug}`).toContain(`>${event.displayDate}<`);
+        for (const words of [event.title, event.displayDate]) expect(notSaid(out), `${slug}: ${words}`).not.toContain(words);
+      }
+      // A council's, a teaching's or a heresy's name is English too; only its shelf is the reader's language.
+      for (const [, name] of out.matchAll(/<a class="ui-row" href="\/(?:councils|theology|heresies)\/[^"]+">[\s\S]*?<span lang="en" dir="ltr">([^<]+)<\/span>/g)) expect(notSaid(out), `${slug}: ${name}`).not.toContain(name);
     }
+  });
+
+  it("shows every name whole: a title wraps and is never cut by dots", () => {
+    expect(render("en", "first-council-of-nicaea")).not.toMatch(/truncate|line-clamp/);
   });
 });

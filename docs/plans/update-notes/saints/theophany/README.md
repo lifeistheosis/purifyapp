@@ -19,8 +19,8 @@ Found on January 2, 2027, at the wish of the chat that keeps Today: the feast ha
 
 `theophany.v1.webp`, 740 by 666, cut from the museum's file at 385, 330. Nothing is enlarged, drawn or toned. He is painted without a cloth about Him, in the ancient way, so the cut ends at the hips, where the screen's own fade already is.
 
-- On a phone, with `focus: "47% 50%"`: His face stands clear of the bar's buttons and over the fade, John on one side and the angels on the other. Tried at 390 by 439 and 360 by 333, and at 840 by 700 for a computer, each with the page's own fade.
-- Its row in `FEAST_PICTURES` (`lib/today/firstScreen.ts`), under the key the calendar gives the day: `{ src: "/today/theophany.v1.webp", focus: "47% 50%" }`
+- On a phone, with `focus: "47% 36%"`: His face stands clear of the bar's buttons and over the fade, John on one side and the angels on the other. Tried at 390 by 439 and 360 by 333, and at 840 by 700 for a computer, each with the page's own fade.
+- Its row in `FEAST_PICTURES` (`lib/today/firstScreen.ts`), under the key the calendar gives the day: `{ src: "/today/theophany.v1.webp", focus: "47% 36%" }`
 - Its row for `docs/licensing/SHOP_MEDIA.md`: `public/today/theophany.v1.webp` · The Walters Art Museum, W.531, fol. 59v, https://art.thewalters.org/object/W.531.59V/ · CC0
 
 **Who sees it first:** as with the first thirteen icons, his test build alone, until a priest has looked at it once.

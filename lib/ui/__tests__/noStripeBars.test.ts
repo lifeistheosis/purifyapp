@@ -19,9 +19,6 @@ const TALL = /(?:^|\s)(?:self-stretch|h-full|inset-y-0|top-0 bottom-0)(?:\s|$)/;
 /** A bar that is only thin and shrink-0: a flex row stretches it to its full height. */
 const STRETCHED = /^\s*w-(?:px|0\.5|1|\[(?:[1-4](?:\.\d+)?)px\]) shrink-0\s*$/;
 const ALLOWED: Record<string, string> = {
-  // The history timeline's spine: the dots of the events hang on it. A
-  // timeline's own line, not a stripe beside a card or a quote.
-  "components/history/TimelineCore.tsx": "the timeline's spine",
   // What's new's before and after (2.0): the seam where a change's before
   // meets its after, under the handle that draws it across. The frame's own
   // line, moving with the reader's hand, not a stripe beside a card or a quote.
