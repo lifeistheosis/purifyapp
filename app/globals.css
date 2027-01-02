@@ -3624,6 +3624,20 @@ html[data-input="pointer"] *:focus-visible:not(input, textarea, select, [content
 :where(html[data-input="pointer"]) :where(input, textarea, select, [contenteditable="true"]):where([class*="focus:bg-"], [class*="focus:border-"], [class*="focus-visible:bg-"], [class*="focus-visible:border-"]):focus-visible {
  outline: none;
 }
+/* Arabic and Urdu hang lower than the one line a shortened title has, and `truncate` cut their tails off: the day's "اليوم"
+   over Today, a page's name in its bar. Such a line is cut at its side alone. A box that is cut so no longer shrinks by
+   itself in a row, so it is told that it may. A phone that does not know `clip` keeps what it had. */
+@layer base {
+ .truncate:is(:lang(ar), :lang(ur)) {
+  min-width: 0;
+  min-height: 0;
+ }
+}
+@layer utilities {
+ .truncate:is(:lang(ar), :lang(ur)) {
+  overflow: clip visible;
+ }
+}
 /* In Arabic and Urdu an empty field with dir="auto" has no word to read its
    side from, and the browser takes the left: its placeholder and its caret
    stood across the field from everything else. Empty, it takes the page's

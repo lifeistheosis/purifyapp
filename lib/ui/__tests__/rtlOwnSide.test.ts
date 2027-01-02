@@ -28,4 +28,13 @@ describe("in Arabic and Urdu", () => {
       expect(calendar).toMatch(new RegExp(`<span className=[^\\n]*\\bblock\\b[^\\n]*>\\n\\s*<span lang="en" dir="ltr">\\{${word.replace(".", "\\.")}\\}</span>`));
     }
   });
+
+  // Found on January 2, 2027: the foot of a letter was cut in every tab's title and every bar's.
+  it("a shortened line is cut at its side and never under its letters, and still gives way in a row", () => {
+    const css = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    const line = ".truncate:is(:lang(ar), :lang(ur)) {";
+    expect(css).toContain(`@layer utilities {\n ${line}\n  overflow: clip visible;\n }\n}`);
+    // In the layer under the utilities', so a page that says how narrow a line may be has the last word.
+    expect(css).toContain(`@layer base {\n ${line}\n  min-width: 0;\n  min-height: 0;\n }\n}`);
+  });
 });
