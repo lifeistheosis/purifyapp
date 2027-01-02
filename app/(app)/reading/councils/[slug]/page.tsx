@@ -17,15 +17,15 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Params }) {
   const { slug } = await params;
   const c = shelfFor(slug);
-  if (!c) return { title: "Reading" };
+  if (!c) return { title: "Library" };
   return {
-    title: `${c.byname}, in the reading room`,
-    description: `The documents of the ${c.byname} as books in Purify's reading room: ${c.documents.map((d) => d.title).join(", ")}.`,
+    title: `${c.byname}, in the Library`,
+    description: `The documents of the ${c.byname} as books in Purify's Library: ${c.documents.map((d) => d.title).join(", ")}.`,
   };
 }
 
 /**
- * A council's shelf in the reading room (1.8, the owner's pick of r3-03):
+ * A council's shelf in the Library (1.8, the owner's pick of r3-03):
  * where "Read the Council's documents" leads from the council's page. The
  * bar names the room, as the design draws it, and the page names the
  * council with its own heading (components/councils/CouncilShelf.tsx). The

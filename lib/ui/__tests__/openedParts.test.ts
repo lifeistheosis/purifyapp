@@ -146,12 +146,4 @@ describe("the wiring", () => {
     expect(bridge).toContain('window.addEventListener("touchmove", noteReaderMoved, { passive: true })');
     expect(bridge).toContain('window.addEventListener("wheel", noteReaderMoved, { passive: true })');
   });
-
-  it("the prayer book is one book: its chapters say so, and no code of its own moves the page for a chapter", () => {
-    const book = read("components/prayers/PrayerBookContents.tsx");
-    expect(book).toContain("data-shown-whole");
-    expect(book).not.toContain("glidePageBy");
-    // The chapter still names its page, which is how the mount finds it.
-    expect(book).toMatch(/aria-expanded=\{isOpen\}\s+aria-controls=\{pageId\}/);
-  });
 });

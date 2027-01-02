@@ -8,13 +8,11 @@
 // slide, a 49ms decode and 70ms of raster. The restyle came from the mini
 // player leaving as the sheet opened: its class on <html>, whose room at the
 // foot every element inherits, went with it, 27 to 52ms each way, and came
-// back on the close. Now the bar stays under the sheet, out of reach, and the
-// picture behind it is read small before the tap and blurred into a small
-// canvas, so no filter is drawn on the screen at all.
+// back on the close. Now the bar stays under the sheet, out of reach, and since
+// 2.2 nothing blurred stands behind the sheet.
 //
 // What a reader would notice if this broke: a hitch as the sheet starts to
-// rise or as it goes down, or a pause just after it lands as the soft picture
-// comes.
+// rise or as it goes down.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -54,7 +52,6 @@ vi.mock("@/lib/player/pagePlayer", async (importOriginal) => ({
 }));
 
 import { NowPlayingBar } from "@/components/prayers/NowPlayingBar";
-import { BACKDROP_FILTER, backdropPixels, canvasFilter, coverCrop } from "@/lib/player/backdrop";
 
 const ROOT = path.resolve(__dirname, "..", "..", "..");
 const read = (p: string) => fs.readFileSync(path.join(ROOT, p), "utf8");
@@ -110,37 +107,8 @@ describe("the sheet's own root at the tap", () => {
   });
 });
 
-describe("the soft picture behind Now Playing", () => {
-  it("is blurred into a small canvas, with no filter left on the screen where a canvas takes one", () => {
-    expect(sheet).toMatch(/<canvas\s+ref=\{paintRef\}/);
-    expect(sheet).not.toContain('style={{ filter: "grayscale(1) blur(42px) brightness(0.5)" }}');
-    // Only where the canvas cannot take a filter does the cover keep it.
-    expect(sheet).toMatch(/bakes \? \(/);
-    expect(BACKDROP_FILTER).toBe("grayscale(1) blur(42px) brightness(0.5)");
-  });
-
-  it("is read before the tap, while the player stands closed and the page is idle", () => {
-    expect(sheet).toMatch(/if \(!ready \|\| !art \|\| !bakes \|\| !holder \|\| !slab\) return;/);
-    expect(sheet).toMatch(/requestIdleCallback/);
-    // Still drawn only once the slide has ended, and taken away as it goes down: no blur moves.
-    expect(sheet).toMatch(/\{audio\.art && up && settled \? \(/);
-    // With motion reduced there is no slide, and it comes two frames after the tap's, not in it.
+describe("what comes once the sheet is up", () => {
+  it("waits two frames after the tap's where the reader asked for no motion, and is not in it", () => {
     expect(sheet).toMatch(/if \(still\(\)\) \{[\s\S]{0,500}second = requestAnimationFrame\(\(\) => setSettled\(true\)\);/);
-  });
-
-  it("is cropped as the cover's box crops it, at an eighth of its size, the blur scaled with it", () => {
-    // A landscape picture in a phone's tall box: the full height, the middle of the width.
-    const crop = coverCrop({ width: 1000, height: 800 }, { width: 518, height: 972 });
-    expect(crop.sh).toBe(800);
-    expect(crop.sy).toBe(0);
-    expect(crop.sw).toBeCloseTo((518 / 972) * 800, 6);
-    expect(crop.sx).toBeCloseTo((1000 - crop.sw) / 2, 6);
-    // A square picture in a wide box: the full width, the middle of the height.
-    const wide = coverCrop({ width: 600, height: 600 }, { width: 568, height: 400 });
-    expect(wide.sw).toBe(600);
-    expect(wide.sh).toBeCloseTo((400 / 568) * 600, 6);
-    expect(backdropPixels({ width: 518, height: 972 })).toEqual({ width: 65, height: 122 });
-    expect(backdropPixels({ width: 2, height: 2 })).toEqual({ width: 1, height: 1 });
-    expect(canvasFilter()).toBe("grayscale(1) blur(5.25px) brightness(0.5)");
   });
 });

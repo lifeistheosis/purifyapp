@@ -1,21 +1,49 @@
-# Prayers, the councils, history and the newcomer: the words first
+# Prayers, the newcomer's pages, the councils: the record
 
-Theology's record, for the Overseer and the next chat. Begun January 1, 2027. His notes N39, N31, N27, N25, N16 and N17, in his own words: `../notes.md`.
+Theology's record, for the Overseer and the next chat. Begun January 1, 2027. His notes N25, N31, N27 and N39, in his own words: `../notes.md`. How every page is made now: `../all-in.md`.
 
-**Resting until the Overseer writes.** Words and order, in English. No page is drawn. Three small mends are live since January 1. The one clock, the About page's sentence and two small lines beside it lie ready as patches.
+**Since January 2 the pages are built here, straight on the branch.** The words came first (January 1), and each part below says what of it stands in the app.
 
-| Part | Note | Paper | In one line | Stands at |
-|---|---|---|---|---|
-| 1 | N39, a beginner's level, the councils first | `councils.md`, every hard word in `councils-notes.md` | One page, two depths: a row, "In plain words", under each council's name | Done, January 1 |
-| 2 | N31, New here? Start here | `newcomer.md`, every word in `newcomer-words.md` | Seven questions answered, where it gave seven tasks | Done, January 1 |
-| 2 | N27, Your first Liturgy | The same two | Ten short answers first; the kind of church and the day last | Done, January 1 |
-| 3 | N25, Prayers | `prayers.md` | Six blocks become three: the day's prayers, ways to pray, the prayer book | Done, January 1 |
-| 3b | N25, one clock for the prayers | `clock.md`, `one-clock.patch` | Every screen and both widgets name the same prayer at every hour | Ready, January 1. Not on the branch's code |
-| 4 | N16 and N17, Orthodox History | `history.md` | What was built on December 27 answers both, but for two things | Done, January 1. Nothing changed in it |
-| | About Purify: it is a company | `about-company.patch`, `small-lines.patch` | "Kept by a company, Purify Orthodox LLC", where the page said "not a company". In all 21 languages | Ready, January 1. For the website's next push |
-| | For his priest | `for-a-priest.pdf`, `lent-fasts.pdf`, `parish-page.pdf`, and two papers by others | One envelope, below | With Ven since January 1, 20:02 UTC. He gives it himself |
+| Note | Paper | In one line | Stands at |
+|---|---|---|---|
+| N25, Prayers | `prayers.md` | The day's three icons, four ways to pray, and the prayer book, all open | **Built, January 2.** The pages behind it: next |
+| N31, New here? Start here | `newcomer.md`, every word in `newcomer-words.md` | Seven questions answered, where it gave seven tasks | Words done. To be built |
+| N27, Your first Liturgy | The same two | Ten short answers first; the kind of church and the day last | Words done. To be built |
+| N39, a beginner's level, the councils first | `councils.md`, every hard word in `councils-notes.md` | One page, two depths | Words done. To be built |
+| One clock for the prayers | `clock.md` | Every screen and both widgets name the same prayer at every hour | Built, January 1 |
+| N16 and N17, Orthodox History | `history.md` | Held against his two notes | With "Theology: Chants, the player, Orthodox History" since January 2 |
+| For his priest | `for-a-priest.pdf`, `lent-fasts.pdf`, `parish-page.pdf`, and two papers by others | One envelope, below | With Ven since January 1. He gives it himself |
 
-**One thing serves four of these:** a row that opens in its place, with the question, a plain answer and one page to go to. It is drawn once, on the design system, and the councils, Start here, the guide and History's line of bishops all use it.
+## His words, line by line
+
+### N25, Prayers
+
+> "prayer section for redesigns and revamp in design"
+>
+> "i want a full redesign"
+
+| The line | Done? |
+|---|---|
+| A full redesign, rebuilt from the start | **Yes.** Nothing of the page in Android 123 is left but the bar and the tabs. Side by side nobody takes one for the other |
+| The words run across Christ's face | **Gone.** No word stands on an icon. The walk measures it at every hour (`scripts/export-walk.mjs`, 48) |
+| Evening prayers shows up twice | **Once.** Each prayer has one place. The walk counts every link of the page |
+| Four card styles | **One card.** A picture, a name, a quiet line under it |
+| The description under Pray now is cut off | **Nothing is cut,** at 360 wide, with letters twice as large, in English and in Arabic |
+| The entire Prayers section | **In part.** The page is done. Behind it: a prayer's own page, Those you pray for, Your rule, the akathist, the four ways. They come next |
+
+**What stands there now**
+
+1. "Pray without ceasing", and under it the icons of the morning, the noon and the evening. The hour's stands whole in the middle with its name and one Begin. A tap on another, or a finger drawn across, brings it to the middle. The icon opens its prayer and travels to the head of that page.
+2. Your rule, one quiet row.
+3. Four ways to pray, in our own drawings, which take the colors of his look.
+4. The prayer book, all open: fifteen rows in six groups, each with the icon that its words call for. The Lord's Prayer is new there: it had no page of its own.
+5. Traditional or modern English, chosen where the prayers are.
+
+**What left, and why:** the picture with the words on his face; Pray now, which said the hour's prayer a second time; the ring that counted prayers; the four folded chapters, where a reader had to guess; "Today's prayer", which only opened Today; the picture of the akathists, which led to one hymn. All of it is in the history of this repository, and the pictures of the old page are with his checklist.
+
+**For the clergy check:** each icon beside a prayer, with its reason (`clergy-icons.md`).
+
+**How it was proved:** the app's export, in all 22 looks, by its own pixels; 360, 390, 434, a tablet, a computer and a phone on its side; Arabic, German; letters at 1.35, 1.6 and 2; an iPhone on iOS 15; with motion off; on a slow phone against Android 123, where it opens and scrolls as that one did.
 
 ## What needs Ven, one at a time
 
@@ -132,14 +160,12 @@ The Overseer's order of January 1, for the same push. It lies clean on the live 
 | Readers | For each of parts 1 and 2, one read as somebody who knows nothing of the Church, and another held every line against the Church's own texts. What they found is in the words |
 | The live site | The councils, Start here, the guide, Prayers and History opened on January 1, on a phone's width |
 
-**Not checked:** none of the new words has been seen on a page, in another language or by a priest.
+**Not checked:** none of the newcomer's words and of the councils' notes has been seen on a page, in another language or by a priest.
 
 ## Next
 
-Resting. Nothing is begun. In this order, when the Overseer writes:
-
-1. Prayers drawn on the one design, once it is built (N25).
+1. The pages behind Prayers, then Start here with Your first Liturgy, then the councils' level. All three stand behind `TEST_BUILD` until his priest has read their words; the pages behind Prayers do not.
 2. **The prayers in Spanish, Portuguese and Italian, for 2.1:** his word of January 1, in the Overseer's message. After the one design. None goes live before one native reader has read it, and Ven looks for one reader for each language.
 3. Lent's Sundays named by their saints, by January 31.
 4. **The line under an event that is no feast, before April 12, 2027,** the first day on which a reader meets it (Suggestions' find of January 1; `study.commemoratedToday`, in `components/today/HistoryDayBand.tsx` and `components/history/OnThisDayHistory.tsx`). I propose the date alone for the three, for good: "On this day" stands over it already, and no language needs a new word. Until then the Overseer's word is the same, and Suggestions' new Today does it. How: the event says for itself whether the Church keeps its day; the Julian date says only when it falls (`lib/history/events.ts`, `calendar.basis`). "Commemorated today" stays for May 11, the City's dedication, and September 24, the mission to Alaska, once each is found in a Church's own calendar.
-5. N15, the chants, and N49, the music player, after Prayers.
+5. N15, the chants, and N49, the music player, went to "Theology: Chants, the player, Orthodox History" on January 2, with N16 and N17.

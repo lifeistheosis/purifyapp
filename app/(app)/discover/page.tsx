@@ -14,7 +14,7 @@ import { NotInApps } from "@/components/platform/NotInApps";
 export const metadata = {
   title: "Discover",
   description:
-    "A way into the wider library: Orthodox history, the reading room, the whole theological study of the Faith, and the Councils.",
+    "The way into Orthodox history, the Library of the Fathers' works, the whole theological study of the Faith, and the Councils.",
 };
 
 // No `revalidate`: getServerLocale() awaits cookies(), which already makes

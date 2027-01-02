@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { coverAt } from "@/lib/nav/barGround";
+import { prayerBook } from "@/lib/prayers/book";
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 const code = (p: string) => read(p).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
@@ -26,12 +27,9 @@ describe("the account's list on a computer", () => {
 });
 
 describe("the names a reader carries, on Prayers", () => {
-  it("are said on Prayers' own door to Your rule, on a phone and on a computer", () => {
-    // Under the rule itself, where Your rule's tile said them (2.0, each thing once): on a computer first,
-    // on a phone at his yes to its drawing (2026-12-05, docs/plans/v2.0/prayers-phone/).
-    for (const f of ["components/prayers/PrayersDesktop.tsx", "components/mobile/PrayersMobile.tsx"]) {
-      expect(code(f), f).toMatch(/href="\/prayers\/personal"[^>]*>\s*<NamesYouCarry none=\{<T k="prayers\.mine\.youHint" \/>\} \/>/);
-    }
+  it("are said on the prayer book's own row for them, which opens the names (2.1, N25)", () => {
+    expect(prayerBook().flatMap((g) => g.rows).find((r) => r.id === "names")).toMatchObject({ href: "/prayers/personal#names", titleKey: "prayers.mine.namesHeading" });
+    expect(code("components/prayers/home/PrayersHome.tsx")).toContain('row.id === "names" ? <NamesYouCarry none={t(row.lineKey!)} />');
     const island = code("components/prayers/NamesYouCarry.tsx");
     expect(island).toContain('readIntentions("living").length + readIntentions("departed").length');
     expect(island).toContain('tn("prayers.intentionCount", names)');

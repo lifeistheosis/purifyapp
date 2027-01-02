@@ -238,12 +238,11 @@ export function sungAs(
 }
 
 /**
- * The English to read over a line sung in another language (1.8, Sing along:
- * the owner's pick of 2026-10-27, "the original under each English line"),
- * where the version has it and the reader keeps it. A line that is English
- * already has none.
+ * The English to read under a line sung in another language, where the
+ * version has it and the reader keeps it. A line that is English already has
+ * none.
  */
-export function englishOver(line: ChantLine, prefs: WordsPrefs): string | undefined {
+export function englishUnder(line: ChantLine, prefs: WordsPrefs): string | undefined {
   return prefs.en && line.en && line.en !== line.text ? line.en : undefined;
 }
 
@@ -254,11 +253,11 @@ export function englishOver(line: ChantLine, prefs: WordsPrefs): string | undefi
  * data file's words. Without a timing file the captions have no times, and
  * Now Playing simply shows the picture.
  *
- * Each line is drawn as lib/player/captions.ts lineParts says: its English
- * over it where it has one (`en`), and the sung words (`text`) under that,
- * shown as the reader chose (sungAs): as sung, as their sound, or each word
- * over its sound. A chant's page and Now Playing draw the same captions, so
- * they read the same.
+ * Each line is drawn as lib/player/captions.ts lineParts says: the sung words
+ * (`text`), shown as the reader chose (sungAs), as sung, as their sound, or
+ * each word over its sound, and its English under them where it has one
+ * (`en`). A chant's page, the player and the top of Chants draw the same
+ * captions, so they read the same.
  *
  * Where the timing file times each word (build 86 note 78, version 2), the
  * line carries those times (`wordTimes`), word for word the words as sung.
@@ -269,7 +268,7 @@ export function englishOver(line: ChantLine, prefs: WordsPrefs): string | undefi
 export function captionsFor(lines: ChantLine[], timing: ChantTiming | null, prefs: WordsPrefs): CaptionSource {
   const timed = timing && timing.lines.length === lines.length ? timing.lines : null;
   return lines.map((line, i) => {
-    const en = englishOver(line, prefs);
+    const en = englishUnder(line, prefs);
     const sung = sungAs(line, prefs.view);
     const times = timed ? lineWordTimes(timed[i], line.text) : undefined;
     return {

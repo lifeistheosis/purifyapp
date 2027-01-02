@@ -1,5 +1,5 @@
 {
-  "what": "The website's push after the January update: what is ready and has his Yes, over the live main of January 1. Its rows are in ../next-push.md. The tree's id is put in only once a checker has read it: yes, January 2, 01:14 UTC (check.md).",
+  "what": "The website's push after the January update: what is ready and has his Yes, over the live main of January 1. Its rows are in ../next-push.md. The tree's id is put in only once a checker has read it (check.md).",
   "base": "74e1dd3ae2a8ace587cf71479e33e15486be01b2",
   "of": [
     "docs/plans/update-notes/fixes/patches/phone-leaves.patch",
@@ -16,7 +16,7 @@
     "docs/plans/update-notes/prayers/about-company.patch",
     "docs/plans/update-notes/prayers/small-lines.patch",
     "commit ad181074d",
+    "docs/plans/update-notes/fixes/patches/devices.patch",
     "docs/plans/v2.1/desktop/after-january-1/dates.patch"
-  ],
-  "tree": "8d421fc2c4e97ca06967afbd51511eb4e25bc024"
+  ]
 }
