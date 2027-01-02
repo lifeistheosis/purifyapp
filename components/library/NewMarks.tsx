@@ -27,8 +27,8 @@ export function NewCount({ section, under }: { section: LibrarySection; under?: 
   return <NewNumber section={section} n={useNewMarks().door(section, under)} />;
 }
 
-/** The number itself: on a door, and on a shut chapter of the prayer book (`shut`, lib/library/newMarks.ts). */
-export function NewNumber({ section, n }: { section: LibrarySection; n: number }) {
+/** The number itself. */
+function NewNumber({ section, n }: { section: LibrarySection; n: number }) {
   const { tn } = useTranslate();
   if (n < 1) return null;
   return (

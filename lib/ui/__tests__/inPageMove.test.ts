@@ -231,11 +231,6 @@ describe("Gate 2.0's in-page faults under his ruling, each moved (Updates 22)", 
     expect(rail.match(/\[:root\[data-in-page\]_&\]:transition-none/g)).toHaveLength(2);
   });
 
-  it("the prayer book: the open chapter shuts as the tapped one opens, its fold standing down", () => {
-    expect(read("components/prayers/PrayerBookContents.tsx")).toContain("movePage(() => setOpen(next), { grows: folds });");
-    expect(read("app/globals.css")).toMatch(/:root\[data-in-page\] \.book-fold,\s*:root\[data-in-page\] \.book-page \{\s*transition: none;/);
-  });
-
   it("pagers and tabs cross-fade: a study's parts, the first liturgy's steps, the saints' web views", () => {
     expect(read("components/theology/StudyReader.tsx")).toMatch(/function showPart\(n: number\): void \{[\s\S]{0,300}movePage\(\(\) => \{\s*window\.history\.replaceState/);
     expect(read("components/start/liturgy/FirstLiturgyGuide.tsx")).toMatch(/moved\.current = true;[\s\S]{0,300}movePage\(\(\) => \{\s*goToStep\(next\);/);

@@ -1,0 +1,15 @@
+{
+  "id": "lords-prayer",
+  "title": "Das Gebet des Herrn",
+  "subtitle": "Das Gebet, das Christus Seine Jünger lehrte",
+  "intro": "Christus gab dieses Gebet Seinen Jüngern, als einer von ihnen bat: „Herr, lehre uns beten“ (Lukas 11,1; Matthäus 6,9-13). Es wird in jeder Göttlichen Liturgie vor der Kommunion gebetet und steht im Morgen- und im Abendgebet.",
+  "estimatedMinutes": 1,
+  "source": "Matthäus 6,9-13, in den Worten der Morgenregel: Allgemeines orthodoxes Gebetbuch. Deutsche Übersetzung in eigener Verantwortung.",
+  "prayers": [
+    {
+      "id": "our-father",
+      "title": "Das Gebet des Herrn",
+      "text": "Vater unser im Himmel, geheiligt werde Dein Name. Dein Reich komme. Dein Wille geschehe wie im Himmel so auf Erden. Unser tägliches Brot gib uns heute, und vergib uns unsere Schuld, wie auch wir vergeben unseren Schuldigern; und führe uns nicht in Versuchung, sondern erlöse uns von dem Bösen."
+    }
+  ]
+}

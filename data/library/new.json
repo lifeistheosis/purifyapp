@@ -89,6 +89,7 @@
     "prayers": [
       "/prayers/prayer-rope",
       "/prayers/departed",
+      "/prayers/lords-prayer",
       "/prayers/thanksgiving"
     ],
     "settings": [

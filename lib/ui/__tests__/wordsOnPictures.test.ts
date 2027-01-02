@@ -85,7 +85,6 @@ describe("the house's halo for words on a picture", () => {
 describe("the words that wear it, at the ink they were measured at", () => {
   // In the order each file writes them; a share of 100 is the ink itself.
   const WORN = [
-    { file: "components/mobile/PrayersHero.tsx", what: ["the verse", "its citation"], at: [100, 85] },
     // The line under the name went from 90 to the ink itself on 2026-11-11: "Optional", the word it holds
     // signed out since the sign-in lines were rewritten, measured 4.40:1 on Candlelight at 90 and 4.99:1 at 100.
     // Round 12 item 18 (2026-12-20): the line on where things are kept is gone; the line under the name says it.
@@ -144,34 +143,30 @@ describe("the words that wear it, at the ink they were measured at", () => {
 });
 
 describe("the Plus pill where the bar stands over a picture", () => {
-  it("lays its silver over the same plate as the bar's round buttons, over both pictures", () => {
+  it("lays its silver over the same plate as the bar's round buttons, over You's picture", () => {
     const plates = [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((m) =>
-      m[1].includes("html:has(.prayers-hero):not([data-bar-solid]) [data-tab-actions] > button"),
+      m[1].includes("html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] > button"),
     );
     expect(plates, "the plates' rule").toBeDefined();
     const selectors = (plates?.[1] ?? "").split(",").map((s) => s.trim());
-    for (const hero of [".you-hero", ".prayers-hero"]) {
-      expect(selectors).toContain(`html:has(${hero}):not([data-bar-solid]) [data-tab-actions] .premium-pill`);
-    }
+    expect(selectors).toContain("html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] .premium-pill");
     expect(plates?.[2]).toMatch(/background-color: rgb\(16 16 19 \/ 0\.55\);\s*background-color: color-mix\(in srgb, var\(--color-night\) 55%, transparent\);/);
   });
 
-  // Gate 2.1-1, finding 2 (docs/handoffs/gate-2.1-1-walks/FINDINGS.md): over the Pantocrator the quiet pill of
-  // Prayers and the Bible stood bare, its word at 3.56:1 on Candlelight, and the bar's name "Prayers" read 4.33:1.
+  // Gate 2.1-1, finding 2 (docs/handoffs/gate-2.1-1-walks/FINDINGS.md): over Prayers' picture, which went with 2.1, the
+  // quiet pill stood bare, its word at 3.56:1 on Candlelight, and the bar's name read 4.33:1.
   it("lays the graphite pill, held or quiet, on the same plate", () => {
     const plates = [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((m) =>
-      m[1].includes("html:has(.prayers-hero):not([data-bar-solid]) [data-tab-actions] > button"),
+      m[1].includes("html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] > button"),
     );
     const selectors = (plates?.[1] ?? "").split(",").map((s) => s.trim());
-    for (const hero of [".you-hero", ".prayers-hero"]) {
-      expect(selectors).toContain(`html:has(${hero}):not([data-bar-solid]) [data-tab-actions] [data-pill-plate]`);
-    }
+    expect(selectors).toContain("html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] [data-pill-plate]");
     expect(read("components/nav/MobilePremiumButton.tsx")).toContain('data-pill-plate={activated || quiet ? "" : undefined}');
   });
 
   it("gives the bar's name the close halo while the bar is clear over the picture, paper under the ink on Light", () => {
     const close = /0 0 1px color-mix\(in srgb, var\(--color-night\) 95%, transparent\),\s*0 0 1px color-mix\(in srgb, var\(--color-night\) 95%, transparent\),/;
-    for (const hero of [".you-hero", ".prayers-hero"]) {
+    for (const hero of [".you-hero"]) {
       const dark = [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((m) =>
         m[1].split(",").map((s) => s.trim()).includes(`html:has(${hero}):not([data-bar-solid]) [data-tab-topbar] h1`),
       );
@@ -190,7 +185,7 @@ describe("the pixel walk", () => {
   const tool = read("scripts/words-on-pictures.mjs");
 
   it("measures every place this file holds", () => {
-    for (const place of ["prayers", "you", "discover", "reading", '"pill-prayers"', '"pill-you"']) {
+    for (const place of ["you", "discover", "reading", '"pill-you"']) {
       expect(tool, place).toMatch(new RegExp(`\\n  ${place}: \\{ to: "/`));
     }
   });

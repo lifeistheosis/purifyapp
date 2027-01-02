@@ -16,6 +16,7 @@ import baseline from "@/data/release/content-baseline.json";
 import entries from "@/data/changelog/entries.json";
 import manifest from "@/data/library/new.json";
 import { prayerBook } from "@/lib/prayers/book";
+import { getRuleMeta } from "@/lib/prayers/rules";
 import { hrefOf, isAhead, ownIds } from "@/lib/release/ahead.mjs";
 import { SAINTS } from "@/lib/saints/saints";
 import { CURRENT_VERSION, compareVersions, featureRelease } from "@/lib/whatsNew/version";
@@ -123,9 +124,9 @@ describe("what is new in this version (data/library/new.json, written by scripts
     const joined = sections.prayers.filter((href) => !rows.includes(href));
     const ids = own().prayers.filter((id) => (served ? joined.includes(hrefOf("prayers", id)) : !baseline.ids.prayers.includes(id)));
     expect(joined).toHaveLength(ids.length);
-    const files = new Map(prayerBook().flatMap((c) => c.lines).flatMap((l) => (l.kind === "prayer" ? [[`${l.rule.file}`, l.rule.href] as const] : [])));
+    const files = new Map(prayerBook().flatMap((g) => g.rows).flatMap((r) => (getRuleMeta(r.id)?.file ? [[getRuleMeta(r.id)!.file!, r.href] as const] : [])));
     for (const id of ids.filter((i) => i.startsWith("rules/"))) expect(joined, id).toContain(files.get(`${id}.json`));
-    if (manifest.release === "2.1") expect(joined).toEqual(["/prayers/departed", "/prayers/thanksgiving"]);
+    if (manifest.release === "2.1") expect(joined).toEqual(["/prayers/departed", "/prayers/lords-prayer", "/prayers/thanksgiving"]);
   });
 
   it("names only things that are there, each once", () => {
@@ -230,20 +231,6 @@ describe("one look and it is done", () => {
     expect(now().door("settings")).toBe(sections.settings.length - 1);
   });
 
-  it("a shut chapter's number is what inside it has not been looked at, and does not come back when it is shut again", async () => {
-    updater();
-    const chapter = ["/prayers/repentance", "/prayers/thanksgiving/", "/prayers/departed"];
-    expect(now().shut(chapter)).toBe(2);
-    // Opened, and one of the two has stood on the screen: outlined still, and no longer counted.
-    const release = marks.holdNew("/prayers/thanksgiving");
-    await settled();
-    expect([now().isNew("/prayers/thanksgiving"), now().shut(chapter)]).toEqual([true, 1]);
-    release();
-    expect([now().isNew("/prayers/thanksgiving"), now().shut(chapter)]).toEqual([false, 1]);
-    marks.markSeen("/prayers/departed");
-    expect(now().shut(chapter)).toBe(0);
-  });
-
   it("all of a section, or all of it, at once", () => {
     updater();
     marks.markAllSeen("saints");
@@ -306,7 +293,7 @@ describe("where the marks stand", () => {
       "components/history/EventRow.tsx",
       "components/mobile/SoftTiles.tsx",
       "components/settings/LitPanel.tsx",
-      "components/prayers/PrayerBookContents.tsx",
+      "components/prayers/home/PrayersHome.tsx",
     ]) {
       const src = read(f);
       expect(src, f).toMatch(/<NewGlow href=/);
@@ -317,14 +304,6 @@ describe("where the marks stand", () => {
     }
     // The row headed "New in 2.1" has said the word for all of its covers.
     expect(read("components/reading/ReadingRoom.tsx")).toMatch(/<CoverRow id="new"[\s\S]{0,260}underNew/);
-  });
-
-  it("numbers a shut chapter of the prayer book, and outlines its new prayers without two edges touching", () => {
-    const book = read("components/prayers/PrayerBookContents.tsx");
-    expect(book).toContain("fresh={marks.shut(chapter.lines.map((line) => (line.kind === \"prayer\" ? line.rule.href : line.href)))}");
-    // Only while it is shut: open, its new prayers are outlined, and a thing is said once.
-    expect(book).toContain('{isOpen ? null : <NewNumber section="prayers" n={fresh} />}');
-    expect(book).toContain('<NewGlow href={href} className="inset-[2px] rounded-[10px]" />');
   });
 
   it("says so on each new thing's own page", () => {
