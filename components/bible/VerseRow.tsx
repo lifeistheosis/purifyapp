@@ -8,6 +8,7 @@ import { quoteInJournal } from "@/lib/journal/quoteInJournal";
 import type { Verse, Token } from "@/lib/bible/load";
 import type { StrongsEntry } from "@/lib/bible/strongs";
 import { loadInterlinear, loadStrongs, loadStrongsHebrew } from "@/lib/bible/chapterData";
+import { englishOf } from "@/lib/bible/interlinearColumns";
 import { plainMeaning } from "@/lib/bible/plainMeaning";
 import { englishOccurrences, greekOf, openWordHover, taggedIndex, wordsThatOpen } from "@/lib/bible/wordAlign";
 import { readVerseAnnotation, useVerseAnnotation, writeVerseAnnotation } from "@/lib/bible/annotations";
@@ -326,7 +327,7 @@ export function VerseRow({
  let tokens = originalTokens;
  if (!tags || !tokens) {
  const [lines, all] = await Promise.all([loadInterlinear(book, chapter), loadStrongs()]);
- tags = lines?.english[verse.n];
+ tags = englishOf(lines, verse.n, verse.text);
  tokens = lines?.tokens[verse.n];
  if (!tags || !tokens) return;
  setLazyGreek({ tokens, strongs: all ?? {} });
@@ -445,7 +446,7 @@ export function VerseRow({
  if (!showTools || !greekAvailable) return;
  let here = true;
  void loadInterlinear(book, chapter).then((lines) => {
- if (here) setOpens(wordsThatOpen(tokenize(verse.text), lines?.english[verse.n], lines?.tokens[verse.n]));
+ if (here) setOpens(wordsThatOpen(tokenize(verse.text), englishOf(lines, verse.n, verse.text), lines?.tokens[verse.n]));
  });
  return () => {
  here = false;

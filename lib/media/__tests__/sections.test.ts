@@ -4,6 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { SECTION_MEDIA, sectionMedia } from "@/lib/media/sections";
+import { KEPT_SECTION_MEDIA } from "@/lib/media/sectionsKept";
 
 /**
  * The rights bar for section imagery, mirroring the history media integrity
@@ -37,7 +38,7 @@ function jpegSize(buf: Buffer): { width: number; height: number } | null {
 }
 
 describe("section media registry", () => {
-  const entries = Object.entries(SECTION_MEDIA);
+  const entries = Object.entries({ ...SECTION_MEDIA, ...KEPT_SECTION_MEDIA });
 
   it("has at least one section image", () => {
     expect(entries.length).toBeGreaterThan(0);
@@ -137,7 +138,7 @@ describe("section media registry", () => {
     // the disk when that moved to v4. None today.
     const keptForOthers: string[] = [];
     const referenced = new Set([
-      ...Object.values(SECTION_MEDIA).map((m) => m.src.replace("/sections/", "")),
+      ...Object.values({ ...SECTION_MEDIA, ...KEPT_SECTION_MEDIA }).map((m) => m.src.replace("/sections/", "")),
       ...keptForOthers,
     ]);
     const orphans = onDisk.filter((f) => !referenced.has(f));
