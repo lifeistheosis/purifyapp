@@ -29,6 +29,8 @@ import { EarnSheet } from "@/components/reader/EarnSheet";
 import { useEarnedPalettes } from "@/components/reader/useEarnedPalettes";
 import { usePalettePick } from "@/components/reader/usePalettePick";
 import type { EarnedPalettes } from "@/lib/reader/earned";
+import { CHRISTMAS } from "@/lib/reader/christmas";
+import { MARBLE } from "@/lib/reader/marble";
 import { FREE_THEMES, READING_THEMES, THEME_FAMILIES, isCollectionTheme, themesOfFamily, type ReadingTheme } from "@/lib/reader/readingModes";
 import { useScrollTicks } from "@/lib/ui/scrollTicks";
 import { useKeptSweep } from "@/lib/ui/keptSweep";
@@ -92,7 +94,8 @@ export function GalleryShelves({
   // the page's title is its heading): through December 2026 for every reader, with the season's words,
   // and after it for a reader who keeps the look, with the keepsake's. The root's two attributes, set
   // before the first paint, show the shelf and its words (app/globals.css), so the page never moves for
-  // it (lib/reader/christmas.ts).
+  // it (lib/reader/christmas.ts). A look that is given once stands beside it, for who has it: 2026 Marble, from
+  // their Purify 2026 Wrapped (lib/reader/marble.ts).
   const season = READING_THEMES.filter((m) => m.season);
   const free = READING_THEMES.filter((m) => FREE_THEMES.includes(m.id) && !m.season);
   const kept = READING_THEMES.filter((m) => isCollectionTheme(m.id));
@@ -110,9 +113,10 @@ export function GalleryShelves({
         </div>
         <div data-kept-words="">
           <h2 className="set-h">{t("settings.keptShelf")}</h2>
-          <p className="set-hint">{t("settings.keptShelfLine")}</p>
+          <p className="set-hint" data-kept={CHRISTMAS}>{t("settings.keptShelfLine")}</p>
+          <p className="set-hint" data-kept={MARBLE}>{t("wrappedNew.look.kept")}</p>
         </div>
-        <Shelf label={t("settings.paletteChristmas")}>{season.map(tile)}</Shelf>
+        <Shelf label={t("settings.keptShelf")}>{season.map(tile)}</Shelf>
       </section>
       {THEME_FAMILIES.map((family) => (
         <section key={family.id} className="set-fam mt-7 scroll-mt-24 first:mt-0" data-family={family.id}>

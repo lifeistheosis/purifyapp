@@ -103,7 +103,7 @@ describe("Today's readings card, the count of the rest", () => {
     expect(across).not.toBeNull();
     // The count stands above where the picture begins to calm, so all of what the fade across leaves is under it.
     expect(Number(down?.[1])).toBeGreaterThan(FOOT);
-    expect(WORN.length).toBe(22);
+    expect(WORN.length).toBe(23);
     expect(under.length).toBeGreaterThan(10_000);
   });
 

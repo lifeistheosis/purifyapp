@@ -1,9 +1,10 @@
 "use client";
 
 // The prayer reminders in Settings, Notifications: morning and evening, each
-// with its own switch and its own time. Uses native push (APNs/FCM) inside
-// the Capacitor shell and Web Push in the browser, via the reminders facade.
-// No third-party notification provider.
+// with its own switch and its own time, as two windows on their hours
+// (components/notifications/PrayerTile.tsx, N55). Uses native push (APNs/FCM)
+// inside the Capacitor shell and Web Push in the browser, via the reminders
+// facade. No third-party notification provider.
 //
 // They were one switch for both, and it was the only thing that brought a
 // device to Purify at all, so a reader who wanted the evening alone had to
@@ -11,7 +12,7 @@
 // nothing else either (lib/push/reminders.ts).
 
 import { countReminders } from "@/lib/analytics/moreCount";
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   anyReminder,
   reminderTimes,
@@ -23,14 +24,14 @@ import {
   type ReminderTimes,
 } from "@/lib/push/reminders";
 import { letGoIfIdle, whyNotBrought } from "@/lib/push/alerts";
+import { onDeviceChange } from "@/lib/push/onDeviceChange";
 import { isTesting } from "@/lib/onboarding/testing";
-import { TIME_STEP_MINUTES, stepTime, timeChange } from "@/lib/push/times";
+import { stepTime, timeChange } from "@/lib/push/times";
+import { useTimesBefore } from "@/lib/push/useTimesBefore";
 import { useIsNative } from "@/lib/platform/native";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { Row, Section, Switch } from "@/components/settings/LitPanel";
-import { Lampada } from "@/components/ui/icons/Lampada";
-import { Skeleton } from "@/components/ui/Skeleton";
-import { Sun } from "@/components/ui/icons/Sun";
+import { Blocked } from "@/components/notifications/Blocked";
+import { PrayerTile } from "@/components/notifications/PrayerTile";
 import { keepNotifications, useKeptNotifications, type KeptReminders } from "@/lib/notifications/kept";
 
 type State =
@@ -43,58 +44,72 @@ type State =
   | { kind: "not-subscribed" }
   | { kind: "denied" };
 
+/** What is so now, read from the phone or the browser. */
+async function readReminders(): Promise<KeptReminders> {
+  const status = await remindersStatus();
+  return status !== "subscribed" ? { kind: status } : { kind: "subscribed", times: await reminderTimes() };
+}
+
 export function PushOptIn() {
-  const { t } = useTranslate();
-  // In the apps the notes below speak of the phone, not of a browser: a
-  // reader told to open "site settings and refresh" on a phone has nowhere
-  // to go, and an iPhone, which never asks twice, can only be answered in
-  // its own Settings.
+  const { t, locale } = useTranslate();
   const native = useIsNative();
   const [state, setState] = useState<State>({ kind: "loading" });
-  const [busy, setBusy] = useState(false);
-  // Said in the row that was tapped, when it did not take. It used to fail in silence:
+  // The one that was tapped and is not there yet: the phone is asking its reader, or the server is being told.
+  const [coming, setComing] = useState<Prayer | null>(null);
+  // From the reader's first tap a change moves. Nothing does as the page opens.
+  const [live, setLive] = useState(false);
+  // Said under the two when a tap did not take. It used to fail in silence:
   // the button went back to "Turn on reminders" as if it had never been pressed.
   // With it, for a tester alone, which wait it was (build 90, note 2).
-  const [failed, setFailed] = useState<{ which: Prayer; line: string; why: EnableWhy | null } | null>(null);
+  const [failed, setFailed] = useState<{ line: string; why: EnableWhy | null } | null>(null);
   // What was last read here (lib/notifications/kept.ts): the card opens as the reader left it,
   // and its controls wait for the phone's answer before they can be used (build 105 note 1).
   const kept = useKeptNotifications()?.reminders ?? null;
+  // When each would come, were it turned on: its time before it was turned off, else its default.
+  const before = useTimesBefore();
 
   /** Says what is so now, and keeps it for the next visit. */
-  function settle(next: KeptReminders) {
+  const settle = useCallback((next: KeptReminders) => {
     setState(next);
     keepNotifications({ reminders: next });
-  }
+  }, []);
 
+  // While a tap is on its way, what it did is said by the tap itself, below.
+  const turning = useRef(false);
   useEffect(() => {
     let alive = true;
-    (async () => {
-      const status = await remindersStatus();
-      const now: KeptReminders = status !== "subscribed" ? { kind: status } : { kind: "subscribed", times: await reminderTimes() };
-      if (!alive) return;
-      setState(now);
-      keepNotifications({ reminders: now });
-    })();
+    const read = async () => {
+      if (turning.current) return;
+      const now = await readReminders();
+      if (alive && !turning.current) settle(now);
+    };
+    void read();
+    // An alert that was refused on this page, or the reader back from the phone's settings: read again.
+    const stop = onDeviceChange(() => void read());
     return () => {
       alive = false;
+      stop();
     };
-  }, []);
+  }, [settle]);
 
   /** One prayer on or off, and never the other. */
   async function turn(which: Prayer, on: boolean) {
     const had = state.kind === "subscribed" && anyReminder(state.times);
-    // What did not take, for its own row: turned on, or turned off.
+    // What did not take, said in its own words: turned on, or turned off.
     const notTaken = on ? "prayers.push.failed" : "profile.followFailed";
-    setBusy(true);
+    turning.current = true;
+    setLive(true);
+    setComing(which);
     setFailed(null);
     try {
       const result = await setReminder(which, on);
       if (!result.ok) {
         // Null: the reader closed the phone's question, and the same tap asks again.
         const line = await whyNotBrought(result.reason, notTaken);
+        // Where the phone lets none through, the card over the two says it, with the way to change it.
         if (result.reason === "unsupported") settle({ kind: "unsupported" });
         else if (result.reason === "denied") settle(line ? { kind: "denied" } : { kind: "not-subscribed" });
-        if (line) setFailed({ which, line, why: result.why ?? null });
+        else if (line) setFailed({ line, why: result.why ?? null });
         return;
       }
       const has = anyReminder(result.times);
@@ -103,101 +118,64 @@ export function PushOptIn() {
       // The last of the two: this device is let go, unless an alert still needs it.
       if (!has) await letGoIfIdle();
     } catch {
-      setFailed({ which, line: notTaken, why: null });
+      setFailed({ line: notTaken, why: null });
     } finally {
-      setBusy(false);
+      turning.current = false;
+      setComing(null);
     }
   }
 
-  // Leaving a field saves that field's time, only when it changed, and never
-  // the other one. Both used to go, the other as the screen showed it, which
-  // after a reload was its default: moving the evening put the morning back
-  // to 07:00 (lib/push/times.ts, timeChange).
-  //
-  // The field keeps the server's ten-minute step (lib/push/times.ts,
-  // stepTime): a time chosen inside a step is shown and saved as its start,
-  // which is when the reminder comes. A phone's picker offers every minute
-  // whatever the field asks, so the time is set back here when it is left.
-  async function saveTime(which: Prayer, input: HTMLInputElement) {
+  // A time set is saved by itself, only when it changed, and never the other
+  // one. Both used to go, the other as the screen showed it, which after a
+  // reload was its default: moving the evening put the morning back to 07:00
+  // (lib/push/times.ts, timeChange).
+  async function saveTime(which: Prayer, time: string) {
     if (state.kind !== "subscribed") return;
-    const stepped = stepTime(input.value);
-    if (stepped && stepped !== input.value) input.value = stepped;
-    const change = timeChange(state.times, which, input.value);
+    const change = timeChange(state.times, which, time);
     if (!change) return;
-    setBusy(true);
-    try {
-      // "kept" is the reader's time too: held on this device and sent on by
-      // itself, after a sign-in or at the next visit or launch.
-      if ((await updateReminderTimes(change)) !== "failed") {
-        settle({ kind: "subscribed", times: { ...state.times, ...change } });
-      }
-    } finally {
-      setBusy(false);
-    }
+    setFailed(null);
+    // "kept" is the reader's time too: held on this device and sent on by
+    // itself, after a sign-in or at the next visit or launch.
+    if ((await updateReminderTimes(change)) !== "failed") settle({ kind: "subscribed", times: { ...state.times, ...change } });
+    else setFailed({ line: "profile.followFailed", why: null });
   }
 
   // What the card shows: what is so, once read; meanwhile what was kept, its controls waiting.
   const view: State = state.kind === "loading" && kept ? kept : state;
   const waiting = state.kind === "loading";
 
-  // What the phone says when reminders cannot be turned on here, over the two rows, until a row says it itself.
-  const note =
-    view.kind === "unsupported"
-      ? native
-        ? t("onboard.reminders.unsupported")
-        : t("ui.yourBrowserDoesNotSupport")
-      : view.kind === "denied" && !failed
-        ? native
-          ? t("onboard.reminders.blockedPhone")
-          : t("ui.notificationsAreBlockedAtThe")
-        : null;
-  const time = (which: Prayer) => {
+  const tile = (which: Prayer, name: string) => {
     const at = view.kind === "subscribed" ? view.times[which] : null;
-    return at === null ? null : (
-      <input
-        type="time"
-        step={TIME_STEP_MINUTES * 60}
-        defaultValue={stepTime(at) ?? at}
-        disabled={waiting}
-        onBlur={(e) => saveTime(which, e.currentTarget)}
-        aria-label={t(`prayers.push.${which}`)}
-        className="ui-field mt-1.5 block w-auto tabular-nums"
+    const time = at ?? before[which];
+    return (
+      <PrayerTile
+        which={which}
+        name={name}
+        time={stepTime(time) ?? time}
+        locale={locale}
+        on={at !== null}
+        known={view.kind !== "loading"}
+        coming={coming === which}
+        // Never a dead end: after a try that did not take, or back from the phone's settings, the same switch is the
+        // tap again (build 90, note 2).
+        waiting={waiting || (coming !== null && coming !== which)}
+        disabled={view.kind === "unsupported"}
+        onTurn={(next) => void turn(which, next)}
+        onTime={(next) => saveTime(which, next)}
       />
     );
   };
-  const row = (which: Prayer, icon: ReactNode) => (
-    <Row
-      icon={icon}
-      label={t(`prayers.push.${which}`)}
-      // Under the name, where an alert's own line stands. Beside the switch it covered the name on a narrow phone.
-      description={time(which)}
-      control={
-        <span className="flex min-h-11 shrink-0 items-center">
-          {view.kind === "loading" ? (
-            // Read for the first time here: the switch's own room, until it is known.
-            <Skeleton weight="mid" rounded="rounded-full" className="h-[30px] w-[50px] shrink-0" />
-          ) : (
-            // Never a dead end: after a try that did not take, or back from the phone's settings, the same switch is the
-            // tap again (build 90, note 2).
-            <Switch
-              on={view.kind === "subscribed" && view.times[which] !== null}
-              onChange={(next) => void turn(which, next)}
-              label={`${t("prayers.push.label")}: ${t(`prayers.push.${which}`)}`}
-              disabled={busy || waiting || view.kind === "unsupported"}
-            />
-          )}
-        </span>
-      }
-      sub={failed?.which === which ? `${t(failed.line)}${failed.why && isTesting() ? ` ${t(`testers.reminders.${failed.why}`)}` : ""}` : undefined}
-    />
-  );
 
   return (
-    <div aria-busy={waiting || undefined}>
-      <Section id="reminders" title={t("prayers.push.label")} hint={note ?? t("ui.oneNudgeInTheMorning")}>
-        {row("morning", <Sun size={18} />)}
-        {row("evening", <Lampada size={18} />)}
-      </Section>
-    </div>
+    <section id="reminders" aria-label={t("prayers.push.label")} aria-busy={waiting || undefined} className="scroll-mt-24">
+      {view.kind === "denied" || view.kind === "unsupported" ? <Blocked why={view.kind} native={native} /> : null}
+      <div className="hour-pair" data-live={live || undefined}>
+        {tile("morning", t("onboard.reminders.morningTitle"))}
+        {tile("evening", t("onboard.reminders.eveningTitle"))}
+      </div>
+      <p role="status" className="ui-line mt-2.5 px-4 text-red empty:hidden">
+        {failed ? `${t(failed.line)}${failed.why && isTesting() ? ` ${t(`testers.reminders.${failed.why}`)}` : ""}` : null}
+      </p>
+    </section>
   );
 }

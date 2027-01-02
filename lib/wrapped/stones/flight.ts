@@ -29,12 +29,12 @@ export type Stage = { w: number; h: number; cx: number; cy: number };
 
 /** The ways a reader can have (../who.ts). */
 export const READERS_WAYS = ["gather", "rise", "turn", "ring", "walk", "pour", "swing", "snow"] as const;
-/** And three that belong to a moment, not to a reader: a stone falls, stones are counted out one by one, the room flies past. */
-export const WAYS = [...READERS_WAYS, "fall", "count", "through"] as const;
+/** And four that belong to a moment, not to a reader: a stone falls, stones are counted out one by one, the room flies past, a wall goes up. */
+export const WAYS = [...READERS_WAYS, "fall", "count", "through", "pave"] as const;
 export type Way = (typeof WAYS)[number];
 
 /** The parts of a picture that move by themselves once they are laid. */
-export const PART = { still: 0, flame: 1, water: 2, ship: 3, bell: 4, snow: 5, ripple: 6 } as const;
+export const PART = { still: 0, flame: 1, water: 2, ship: 3, bell: 4, snow: 5, ripple: 6, wave: 7 } as const;
 /** One of several of a kind, which moves apart from the others: the third flame. */
 export const partOf = (kind: number, which: number): number => kind + 8 * which;
 
@@ -103,6 +103,8 @@ function order(way: Way, x: number, y: number, row: number, at: number, stage: S
       return 1 - clamp(Math.hypot(cx * stage.w, cy * stage.h) / (stage.w * 0.62));
     case "fall":
       return at * 0.2;
+    case "pave":
+      return at;
     default:
       // As a hand lays them: the edge first, all round, then the next row inside it.
       return clamp(row * 0.11 + at * 0.34 + clamp(0.5 + cy) * 0.2);
@@ -110,7 +112,7 @@ function order(way: Way, x: number, y: number, row: number, at: number, stage: S
 }
 
 /** How long one stone is on its way, as a share of the whole flight. */
-const OWN: Record<Way, number> = { gather: 0.52, rise: 0.52, turn: 0.5, ring: 0.52, walk: 0.52, pour: 0.44, swing: 0.6, snow: 0.62, fall: 0.8, count: 0.2, through: 0.58 };
+const OWN: Record<Way, number> = { gather: 0.52, rise: 0.52, turn: 0.5, ring: 0.52, walk: 0.52, pour: 0.44, swing: 0.6, snow: 0.62, fall: 0.8, count: 0.2, through: 0.58, pave: 0.4 };
 
 type Bounds = { x0: number; x1: number; y0: number; y1: number };
 
@@ -180,6 +182,9 @@ export class Flight {
       to.w[i] = target.w[k];
       to.h[i] = target.h[k];
       to.tone[i] = target.tone[k];
+      if (target.z) to.z[i] = target.z[k];
+      if (target.over) to.over[i] = target.over[k];
+      if (target.side) to.side[i] = target.side[k];
       late[i] = when[k];
       const p = target.part[k];
       if (!p) continue;
@@ -359,6 +364,16 @@ export class Flight {
           }
           break;
         }
+        case "pave": {
+          // Course upon course: each rises from where it is to just over its place, and is pressed down into it.
+          const to1 = smooth(clamp(u * 1.35));
+          x = ax + (bx - ax) * to1;
+          y = ay + (by - ay) * to1;
+          z = az + (bz - az) * setDown(clamp(u * 1.6)) + eye * 0.16 * air * air;
+          over *= 0.5;
+          side = 0;
+          break;
+        }
         default: {
           // They gather: out of every side in one wide turn, and each is set where it belongs.
           const bow = 0.62 * air * (1 - e * 0.4) * (0.8 + s * 0.2);
@@ -375,8 +390,8 @@ export class Flight {
       out.y[i] = y;
       out.z[i] = z;
       out.a[i] = from.a[i] + (to.a[i] - from.a[i]) * e;
-      out.over[i] = from.over[i] * (1 - e) + over;
-      out.side[i] = from.side[i] * (1 - e) + side;
+      out.over[i] = from.over[i] * (1 - e) + to.over[i] * e + over;
+      out.side[i] = from.side[i] * (1 - e) + to.side[i] * e + side;
       out.w[i] = from.w[i] + (to.w[i] - from.w[i]) * e;
       out.h[i] = from.h[i] + (to.h[i] - from.h[i]) * e;
       out.tone[i] = from.tone[i] + (to.tone[i] - from.tone[i]) * e;
@@ -425,6 +440,14 @@ export class Flight {
       const wave = Math.sin(seconds * 2.2 - far * 0.045);
       out.z[i] += Math.max(0, wave) * 9 * share;
       out.over[i] += Math.cos(seconds * 2.2 - far * 0.045) * 0.42 * share;
+    } else if (part === PART.wave) {
+      // It stands in the air, and breathes: the farther from the ground, the wider.
+      const far = (b.y1 - y) / high;
+      const own = this.sway[i] * 3 + (x - b.x0) / wide * 4;
+      out.y[i] += Math.sin(seconds * 0.9 + own) * high * 0.018 * far * share;
+      out.x[i] += Math.cos(seconds * 0.7 + own) * wide * 0.01 * far * share;
+      out.over[i] += Math.sin(seconds * 0.8 + own * 1.7) * 0.5 * far * share;
+      out.side[i] += Math.cos(seconds * 0.6 + own * 1.3) * 0.4 * far * share;
     } else if (part === PART.snow) {
       // It sinks, and a flake that has left the picture's foot comes in again at its head.
       const k = ((x * 7.3) % 1) + 0.6;

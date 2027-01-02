@@ -1,4 +1,5 @@
 import { DEFAULT_PALETTE_HERE } from "./frontPage";
+import { MARBLE_FOR_ALL } from "./marble";
 
 // The palette ids the pre-paint script in app/layout.tsx may apply before
 // React runs.
@@ -32,7 +33,7 @@ export const PREPAINT_THEME_IDS: readonly string[] = [
 // and over Light with Light's own mode beside it (themeAttributes in
 // lib/reader/readingModes.ts, which the test holds these two lists to).
 export const PREPAINT_LOOKS_DARK: readonly string[] = ["nightsky", "dawn", "incense", "athos", "forest", "mosaic", "damask"];
-export const PREPAINT_LOOKS_LIGHT: readonly string[] = ["jordan", "blush", "rose", "lavender", "olive", "stone", "linen", "christmas2026"];
+export const PREPAINT_LOOKS_LIGHT: readonly string[] = ["jordan", "blush", "rose", "lavender", "olive", "stone", "linen", "christmas2026", "marble2026"];
 
 // A palette the app no longer offers, and what stands in for it, mirrored
 // from RETIRED_THEMES in lib/reader/readingModes.ts as a literal: a device
@@ -52,6 +53,9 @@ const VESPERS_PASS = "purify.reader.vespers.pass";
 /** The season's look (2.0), mirrored from lib/reader/christmas.ts as literals: the look and the keepsake. */
 const CHRISTMAS = "christmas2026";
 const KEEPSAKE_KEY = "purify.keepsake.christmas2026";
+/** The look of 2026 (N85), mirrored from lib/reader/marble.ts: the look and its keepsake. */
+const MARBLE = "marble2026";
+const MARBLE_KEY = "purify.keepsake.marble2026";
 
 export const THEME_PREPAINT = [
   "(function(){try{",
@@ -73,7 +77,9 @@ export const THEME_PREPAINT = [
   // else here, leaves the reader's own palette painted below as it always was.
   "try{var c=new Date();if(c.getFullYear()===2026&&c.getMonth()===11){d.setAttribute('data-season','christmas');",
   `if(!localStorage.getItem('${KEEPSAKE_KEY}'))localStorage.setItem('${KEEPSAKE_KEY}','2026-12-'+('0'+c.getDate()).slice(-2));}`,
-  `if(localStorage.getItem('${KEEPSAKE_KEY}'))d.setAttribute('data-keepsakes','${CHRISTMAS}');}catch(e){}`,
+  `var k=[];if(localStorage.getItem('${KEEPSAKE_KEY}'))k.push('${CHRISTMAS}');`,
+  `if(${MARBLE_FOR_ALL}||localStorage.getItem('${MARBLE_KEY}'))k.push('${MARBLE}');`,
+  "if(k.length)d.setAttribute('data-keepsakes',k.join(' '));}catch(e){}",
   // The website's front page wears its own default palette, whatever the reader chose (his word of 2026-12-06,
   // "ensure the web design default is on default color for when users go to see it"); the apps' Today keeps
   // the reader's. The rule is lib/reader/frontPage.ts's, as an expression over location.

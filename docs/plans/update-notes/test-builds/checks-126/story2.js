@@ -1,0 +1,11 @@
+// The story by other roads: back by the left, past the end, the phone's back, the book and back to the card left, the last button, the Gospel, the share, and what Today says afterwards
+const a = S.a; const out = {}; const say = () => a.page.evaluate(() => { const d = document.querySelector(".story"); return d ? d.querySelector("[role=img]").getAttribute("aria-label") + " " + d.querySelector(".story-words").innerText.replace(/\s+/g, " ").slice(0, 40) : `no story, ${location.pathname}`; });
+const tap = async (x, y, w = 700) => { await a.t.down(x, y); await L.sleep(60); await a.t.up(2); await L.sleep(w); };
+out.at = await say(); await tap(380, 500); out.pastTheEnd = await say(); await tap(60, 500); out.left = await say(); await tap(380, 500); out.right = await say();
+await a.back(700); out.phoneBack = await say(); out.today = await a.page.evaluate(() => { const s = document.querySelector(".tf-saint"); return { story: s.dataset.story, words: s.innerText.replace(/\s+/g, " ") }; }); await a.shot("story/20-read");
+await a.tap("Anthony the Great", { wait: 900 }); out.again = await say(); for (let i = 0; i < 2; i++) await tap(380, 500); out.third = await say(); await a.tap("Matthew 19:21", { wait: 2200 }); out.book = { ...(await S.at(a)), words: (await S.words()).slice(0, 160), story: await say() }; await a.shot("story/21-book");
+await a.back(1500); out.backFromBook = { at: await S.at(a), story: await say() }; await a.tap("Anthony the Great", { wait: 1100 }); out.leftAt = await say();
+for (let i = 0; i < 7; i++) await tap(380, 500, 500); out.end = await say(); await a.tap("^Share|picture", { sel: ".story button", wait: 1800 }); await a.shot("story/22-share"); out.share = (await S.words()).slice(0, 300); await a.back(900); out.afterShare = await say();
+await a.tap("Then today", { wait: 2200 }); out.gospel = { ...(await S.at(a)), words: (await S.words()).slice(0, 200) }; await a.shot("story/23-gospel"); await a.back(1500); out.back = { ...(await S.at(a)), story: await say() };
+await a.tap("Anthony the Great", { wait: 1000 }); for (let i = 0; i < 8; i++) await tap(380, 500, 450); await a.tap("Read his Life", { wait: 2600 }); out.life = { ...(await S.at(a)), words: (await S.words()).slice(0, 200) }; await a.shot("story/24-life"); await a.back(1500); out.back2 = { ...(await S.at(a)), story: await say() };
+out.err = S.err(); return out;

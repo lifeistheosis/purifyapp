@@ -12360,17 +12360,27 @@ html[data-look="christmas2026"] [data-tab-link="lit"] {
  color: var(--color-festal);
 }
 
-/* The season's shelf in the picker (components/settings/ReadingModeGallery.tsx):
-   through December 2026 it stands for every reader, with the season's words;
-   after it, for a reader who keeps the look, with the keepsake's. The root's
-   two attributes say which (the pre-paint script and the theme controller set
-   them, lib/reader/christmas.ts). */
-html:not([data-season="christmas"]):not([data-keepsakes~="christmas2026"]) [data-season-shelf] {
+/* The shelf of the looks a reader keeps (components/settings/ReadingModeGallery.tsx):
+   2026 Christmas stands on it through December 2026 for every reader, with the
+   season's words; after it, for a reader who keeps the look, with the
+   keepsake's. 2026 Marble stands there for who has it from their Purify 2026
+   Wrapped, and its line then says both. The root's two attributes say which
+   (the pre-paint script and the theme controller set them,
+   lib/reader/keepsakes.ts). */
+html:not([data-season="christmas"]):not([data-keepsakes]) [data-season-shelf],
+html:not([data-season="christmas"]):not([data-keepsakes~="christmas2026"]) [data-season-shelf] [data-kept="christmas2026"],
+html:not([data-keepsakes~="marble2026"]) [data-season-shelf] [data-kept="marble2026"],
+html[data-keepsakes~="marble2026"] [data-season-shelf] p[data-kept="christmas2026"] {
  display: none;
 }
 html[data-season="christmas"] [data-season-shelf] [data-kept-words],
 html:not([data-season="christmas"]) [data-season-shelf] [data-season-words] {
  display: none;
+}
+
+/* The look of 2026 (N85, lib/reader/marble.ts): a white page, black words, and the floor of a year at its end. */
+html[data-look="marble2026"] {
+ --ink-rubric: 160 30 36;
 }
 
 html[data-look="jordan"] {
