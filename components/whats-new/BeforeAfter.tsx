@@ -35,7 +35,7 @@ export function BeforeAfter({ before, after }: { before: LinePicture; after: Lin
       ref={frame}
       data-before-after=""
       // A phone's width on a phone; on a computer no wider than a picture is read whole at a glance.
-      className="relative mt-3 select-none overflow-hidden rounded-xl bg-night ring-1 ring-inset ring-paper/12 touch-pan-y md:max-w-[560px]"
+      className="relative mt-3 select-none overflow-hidden rounded-xl bg-page ring-1 ring-inset ring-line touch-pan-y md:max-w-[560px]"
       onPointerDown={(e) => {
         held.current = true;
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -62,10 +62,10 @@ export function BeforeAfter({ before, after }: { before: LinePicture; after: Lin
         className="absolute inset-0 h-full w-full object-cover"
         style={{ clipPath: `inset(0 0 0 ${at}%)` }}
       />
-      <span aria-hidden className="absolute start-2.5 top-2.5 rounded-pill bg-night/80 px-2.5 py-1 font-sans text-caption font-semibold text-paper">
+      <span aria-hidden className="absolute start-2.5 top-2.5 rounded-pill bg-night/80 px-2.5 py-1 font-sans text-caption font-semibold text-ink">
         Before
       </span>
-      <span aria-hidden className="absolute end-2.5 top-2.5 rounded-pill bg-night/80 px-2.5 py-1 font-sans text-caption font-semibold text-paper">
+      <span aria-hidden className="absolute end-2.5 top-2.5 rounded-pill bg-night/80 px-2.5 py-1 font-sans text-caption font-semibold text-ink">
         After
       </span>
       {/* The line the two meet on, and its handle: 44 pixels, the arrow keys move it a twentieth at a time. */}
@@ -73,7 +73,7 @@ export function BeforeAfter({ before, after }: { before: LinePicture; after: Lin
         aria-hidden
         data-mock-allow="stripe"
         data-mock-why="the seam where the before meets the after, under the handle that draws it across; a true divider (noStripeBars.test.ts)"
-        className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-paper/90"
+        className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-ink"
         style={{ left: `${at}%` }}
       />
       <button
@@ -92,7 +92,7 @@ export function BeforeAfter({ before, after }: { before: LinePicture; after: Lin
           else return;
           e.preventDefault();
         }}
-        className="absolute top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-paper text-night shadow-float"
+        className="absolute top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-accent text-on shadow-float"
         style={{ left: `${at}%` }}
       >
         <ChevronLeft size={14} />

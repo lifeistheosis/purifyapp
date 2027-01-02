@@ -34,8 +34,8 @@ export function SaintIntercession({ saint }: { saint: Pick<Saint, "slug" | "name
   const name = nameCore(saint.name);
   return (
     <div data-saint-intercession="" className="mt-20 flex flex-col items-center gap-3 pb-8 text-center">
-      <Cross size={20} aria-hidden className="text-paper/40" />
-      <p className="max-w-[32ch] text-balance font-sans text-lede font-medium leading-snug tracking-[-0.01em] text-paper/90 md:text-title-sm">
+      <Cross size={20} aria-hidden className="text-quiet" />
+      <p className="max-w-[32ch] text-balance font-sans text-lede font-medium leading-snug tracking-[-0.01em] text-ink md:text-title-sm">
         {saint.featured ? (
           <T k="prayers.rope.lineTheotokos" />
         ) : saint.pronoun === "their" && PAIRS.has(saint.slug) ? (

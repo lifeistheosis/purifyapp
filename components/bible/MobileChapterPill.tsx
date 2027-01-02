@@ -6,7 +6,7 @@ import { BOOKS_OPEN_EVENT } from "@/lib/bible/booksSheet";
 import { nextChapter, prevChapter, getBook } from "@/lib/bible/books";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChapterVerseStatus } from "./ChapterVerseStatus";
-import { MobileChapterSheet } from "./MobileChapterSheet";
+import { BookPicker } from "./picker/BookPicker";
 import { ReadAloudPillButton } from "./ReadAloud";
 import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
 import { AmbienceButton } from "@/components/player/AmbienceButton";
@@ -85,7 +85,7 @@ function Arrow({
  * tablet (1.8, the owner's pick B of round 2, "The page": "The floating pill
  * comes back when you scroll up, with Listen"; Homebase/boards/purify-master/
  * variants/02-bible). The arrows step back and forward through the canon,
- * and the name between them opens the books sheet (MobileChapterSheet),
+ * and the name between them opens the picker (picker/BookPicker.tsx),
  * which the chapter's title opens too since the Bible tab became the chapter
  * (1.8, the owner's pick A of r3-20: lib/bible/booksSheet.ts). The pill
  * holds that one sheet for both. After a hairline, the sound button, then Listen,
@@ -338,7 +338,7 @@ export function MobileChapterPill({
         </div>
       )}
 
-      <MobileChapterSheet
+      <BookPicker
         open={sheetOpen}
         onClose={() => setSheetOpen(false)}
         currentSlug={slug}

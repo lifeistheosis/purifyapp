@@ -137,13 +137,13 @@ export default async function CouncilProfilePage({
   revealTitleOn="council-name"
   solidFrom="council-ordinal"
   overlay={Boolean(picture)}
-  trailing={<ShareButton title={c.byname} round className="border-0 bg-transparent text-paper/80 hover:text-paper" />}
+  trailing={<ShareButton title={c.byname} round className="border-0 bg-transparent text-ink hover:text-ink" />}
  />
- <section className="bg-night px-5 pb-16 md:px-8 md:pb-24 md:pt-14">
+ <section className="bg-page px-5 pb-16 md:px-8 md:pb-24 md:pt-14">
  <article className="mx-auto max-w-[820px] w-full">
  {/* The way back on a computer, where the bar is not drawn. */}
- <p className="mb-6 hidden font-sans text-caption text-paper/45 md:block native-md-hidden">
- <Link href="/councils" className="hover:text-paper transition-colors">
+ <p className="mb-6 hidden font-sans text-caption text-quiet md:block native-md-hidden">
+ <Link href="/councils" className="hover:text-ink transition-colors">
  <T k="study.councils.theCouncils" />
  </Link>
  </p>
@@ -156,14 +156,14 @@ export default async function CouncilProfilePage({
      the light looks: at 80 the kicker read 2.46 to 3.57:1 over the seven
      icons, and at 70 the line 4.43 to 4.49 on two light looks (the gate's
      confirm run, 2026-11-12). A council with no picture keeps its ink. */}
- <p id="council-ordinal" className={cn("font-sans text-caption font-semibold", picture ? "words-halo text-paper" : "text-paper/80")}>
+ <p id="council-ordinal" className={cn("font-sans text-caption font-semibold", picture ? "words-halo text-ink" : "text-ink")}>
  <T k={ordinalKey(c)} />
  </p>
  {/* The council's name, facts and accounts are English; its labels the reader's (build 90 note 4). */}
- <h1 id="council-name" lang="en" dir="ltr" className="mt-1.5 text-title leading-[1.1] text-balance text-paper md:text-display-sm">
+ <h1 id="council-name" lang="en" dir="ltr" className="mt-1.5 text-title leading-[1.1] text-balance text-ink md:text-display-sm">
  {c.byname}
  </h1>
- <p lang="en" dir="ltr" className="mt-1.5 font-sans text-detail text-paper/70">
+ <p lang="en" dir="ltr" className="mt-1.5 font-sans text-detail text-quiet">
  {c.year} &middot; {placeOf(c.location)}
  </p>
  </header>
@@ -180,16 +180,16 @@ export default async function CouncilProfilePage({
   data-mock-why="the line between a council's facts, side by side"
   className={cn(
   "ui-card p-0 mt-5 grid font-sans",
-  sideBySide ? "grid-cols-2 divide-x divide-paper/8" : "grid-cols-1 divide-y divide-paper/8",
+  sideBySide ? "grid-cols-2 divide-x divide-line" : "grid-cols-1 divide-y divide-line",
   )}
  >
  {facts.map((f) => (
  <div key={f.key} className="min-w-0 px-3.5 py-2.5">
  {/* One long word stays in its own half: Russian's ran over the fact beside it. */}
- <dt className="break-words hyphens-auto text-detail font-semibold text-paper/50">
+ <dt className="break-words hyphens-auto text-detail font-semibold text-quiet">
  <T k={f.key} />
  </dt>
- <dd lang="en" dir="ltr" className="mt-0.5 text-detail font-semibold leading-snug text-paper">{f.value}</dd>
+ <dd lang="en" dir="ltr" className="mt-0.5 text-detail font-semibold leading-snug text-ink">{f.value}</dd>
  </div>
  ))}
  </dl>
@@ -203,14 +203,14 @@ export default async function CouncilProfilePage({
  <aside
  className="ui-card mt-6"
  >
- <p className="font-sans text-caption font-semibold text-paper/55">
+ <p className="font-sans text-caption font-semibold text-quiet">
  {c.reception.status === "not-received" ? (
  <T k="study.councils.notReceived" />
  ) : (
  <T k="study.councils.receivedInPart" />
  )}
  </p>
- <p lang="en" dir="ltr" className="mt-2 font-serif text-ui text-paper/80 leading-[1.6]">
+ <p lang="en" dir="ltr" className="mt-2 font-serif text-ui text-ink leading-[1.6]">
  {c.reception.note}
  </p>
  </aside>
@@ -260,20 +260,20 @@ export default async function CouncilProfilePage({
  {/* Defined / Condemned */}
  <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8">
  <div id="council-defined" className="scroll-mt-24">
- <h2 className="text-caption text-paper/55 mb-4">
+ <h2 className="text-caption text-quiet mb-4">
  <T k="study.councils.defined" />
  </h2>
- <ul lang="en" dir="ltr" className="space-y-3 font-serif text-body text-paper/85 leading-[1.65] list-disc pl-5 marker:text-paper/60">
+ <ul lang="en" dir="ltr" className="space-y-3 font-serif text-body text-ink leading-[1.65] list-disc pl-5 marker:text-quiet">
  {c.defined.map((d, i) => (
  <li key={i}>{named(marked(d, sources, ACCOUNT_SOURCE))}</li>
  ))}
  </ul>
  </div>
  <div id="council-condemned" className="scroll-mt-24">
- <h2 className="text-caption text-paper/55 mb-4">
+ <h2 className="text-caption text-quiet mb-4">
  <T k="study.councils.condemned" />
  </h2>
- <ul lang="en" dir="ltr" className="space-y-3 font-serif text-body text-paper/85 leading-[1.65] list-disc pl-5 marker:text-paper/30">
+ <ul lang="en" dir="ltr" className="space-y-3 font-serif text-body text-ink leading-[1.65] list-disc pl-5 marker:text-quiet">
  {c.condemned.map((x, i) => (
  <li key={i}>{named(marked(x, sources, ACCOUNT_SOURCE))}</li>
  ))}
@@ -283,36 +283,36 @@ export default async function CouncilProfilePage({
 
  {/* Historical narrative */}
  <div id="council-context" className="mt-14 scroll-mt-24">
- <h2 className="text-caption text-paper/55 mb-5">
+ <h2 className="text-caption text-quiet mb-5">
  <T k="study.councils.historicalContext" />
  </h2>
  {c.review && (
- <p className="-mt-2 mb-5 font-sans text-caption text-paper/45">
+ <p className="-mt-2 mb-5 font-sans text-caption text-quiet">
  <T k="study.heresies.oursAwaitingReview" />
  </p>
  )}
- <div lang="en" dir="ltr" className="space-y-5 font-serif text-read md:text-read text-paper/85 leading-[1.7]">
+ <div lang="en" dir="ltr" className="space-y-5 font-serif text-read md:text-read text-ink leading-[1.7]">
  {c.life.map((para, i) => (
  <p key={i}>{named(marked(para, sources, ACCOUNT_SOURCE))}</p>
  ))}
  </div>
- <SourceList id="account-sources" idPrefix={ACCOUNT_SOURCE} sources={sources} lang="en" heading="h3" className="mt-8 border-t border-paper/8 pt-6" />
+ <SourceList id="account-sources" idPrefix={ACCOUNT_SOURCE} sources={sources} lang="en" heading="h3" className="mt-8 border-t border-line pt-6" />
  </div>
 
  {/* Principal opposed */}
  {c.principalOpposed && c.principalOpposed.length > 0 && (
  <div id="council-parties" className="mt-12 scroll-mt-24">
- <h2 className="text-caption text-paper/55 mb-5">
+ <h2 className="text-caption text-quiet mb-5">
  <T k="study.councils.opposingParties" />
  </h2>
  <ul className="space-y-5">
  {c.principalOpposed.map((o, i) => (
- <li key={i} className="rounded-md border border-paper/10 bg-paper/[0.015] px-5 py-4">
- <p lang="en" dir="ltr" className="font-sans text-ui font-semibold text-paper/85">
+ <li key={i} className="ui-card">
+ <p lang="en" dir="ltr" className="font-sans text-ui font-semibold text-ink">
  {o.slug ? (
  <Link
  href={`/heresies/${o.slug}`}
- className="hover:text-paper transition-colors underline underline-offset-4 decoration-paper/40 hover:decoration-paper"
+ className="hover:text-ink transition-colors underline underline-offset-4 decoration-quiet hover:decoration-ink"
  >
  {o.name}
  </Link>
@@ -320,7 +320,7 @@ export default async function CouncilProfilePage({
  o.name
  )}
  </p>
- <p lang="en" dir="ltr" className="mt-2 font-serif text-ui text-paper/70 leading-[1.6]">
+ <p lang="en" dir="ltr" className="mt-2 font-serif text-ui text-quiet leading-[1.6]">
  {o.teaching}
  </p>
  </li>
@@ -332,7 +332,7 @@ export default async function CouncilProfilePage({
  {/* Heresies condemned */}
  {condemnedHeresies.length > 0 && (
  <div id="council-heresies" className="mt-14 scroll-mt-24">
- <h2 className="text-caption text-paper/55 mb-5">
+ <h2 className="text-caption text-quiet mb-5">
  <T k="study.councils.heresiesCondemned" />
  </h2>
  <ul className="space-y-3">
@@ -342,10 +342,10 @@ export default async function CouncilProfilePage({
  href={`/heresies/${h.slug}`}
  className="ui-card group block transition-colors"
  >
- <p lang="en" dir="ltr" className="font-heading font-semibold text-lede text-paper group-hover:text-paper transition-colors">
+ <p lang="en" dir="ltr" className="font-heading font-semibold text-lede text-ink group-hover:text-ink transition-colors">
  {h.name}
  </p>
- <p lang="en" dir="ltr" className="mt-2 font-serif text-ui text-paper/75 leading-[1.6]">
+ <p lang="en" dir="ltr" className="mt-2 font-serif text-ui text-quiet leading-[1.6]">
  {h.shortBio}
  </p>
  </Link>
@@ -364,7 +364,7 @@ export default async function CouncilProfilePage({
 
  {/* The head's picture, credited where every picture of History is. */}
  {picture ? (
- <p data-council-credit="" lang="en" dir="ltr" className="mt-10 font-sans text-detail leading-snug text-paper/45">
+ <p data-council-credit="" lang="en" dir="ltr" className="mt-10 font-sans text-detail leading-snug text-quiet">
  {picture.credit}
  </p>
  ) : null}

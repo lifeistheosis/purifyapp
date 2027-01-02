@@ -19,6 +19,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 const ROOT = process.cwd();
+// A work that waits for a priest's word is counted too: a build for Ven's own phone shows it (lib/saints/waitingWorks.ts).
+process.env.NEXT_PUBLIC_TEST_BUILD = "1";
 const { SAINTS } = await import("../lib/saints/saints.ts");
 
 /** Mirrors lib/bible/readability.ts. stats.test.ts holds the two together. */

@@ -34,22 +34,22 @@ export function CampaignRules() {
   const pictures = useCampaignPart("pictures");
   const rules: string[] = pictures ? [...RULES.slice(0, PICTURES_RULE_AFTER), PICTURES_RULE, ...RULES.slice(PICTURES_RULE_AFTER)] : [...RULES];
   return (
-    <section data-campaign-rules="" className="bg-night px-5 pb-12 pt-6 md:px-8 md:py-14">
+    <section data-campaign-rules="" className="bg-page px-5 pb-12 pt-6 md:px-8 md:py-14">
       <div className="mx-auto w-full max-w-[640px]">
-        <h1 id={RULES_TITLE} className="text-title leading-[1.1] text-paper">
+        <h1 id={RULES_TITLE} className="text-title leading-[1.1] text-ink">
           {t("campaigns.rules.title")}
         </h1>
         <ol className="mt-6 space-y-4">
           {rules.map((key, i) => (
             <li key={key} className="flex gap-3.5">
-              <span aria-hidden className="w-5 shrink-0 font-serif text-body font-semibold tabular-nums leading-[1.6] text-paper/70">
+              <span aria-hidden className="w-5 shrink-0 font-serif text-body font-semibold tabular-nums leading-[1.6] text-quiet">
                 {i + 1}
               </span>
-              <p className="min-w-0 flex-1 font-serif text-body leading-[1.6] text-paper/90">{t(key)}</p>
+              <p className="min-w-0 flex-1 font-serif text-body leading-[1.6] text-ink">{t(key)}</p>
             </li>
           ))}
         </ol>
-        <div className="mt-9 border-t border-paper/10 pt-5 font-sans text-caption leading-[1.6] text-paper/70">
+        <div className="mt-9 border-t border-line pt-5 font-sans text-caption leading-[1.6] text-quiet">
           {/* Always there, for a reader in danger or one who fears for someone (./SafetyLine.tsx). */}
           <SafetyLine className="leading-[1.6]" />
           <p className="mt-3">{t("shop.campaignsAreThePrayersOf")}</p>

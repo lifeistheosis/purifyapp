@@ -29,7 +29,7 @@ export function CouncilShelf({ council, books, others }: { council: ShelfCouncil
   const minutes = books.reduce((n, b) => n + b.minutes, 0);
 
   return (
-    <article data-council-shelf={council.slug} className="relative bg-night pb-24">
+    <article data-council-shelf={council.slug} className="relative bg-page pb-24">
       {council.picture ? <Backdrop src={council.picture.src} focus={council.picture.focus} /> : null}
 
       <div className="relative mx-auto w-full max-w-[1100px] px-5 pt-5 md:px-8 md:pt-14">
@@ -42,18 +42,18 @@ export function CouncilShelf({ council, books, others }: { council: ShelfCouncil
               icon was drawn with no signal too, and at 90 and 80 still 4.14
               under the First of Constantinople and 4.31 under the Second of
               Nicaea (the gate's final run of 2026-11-12). */}
-          <p className="words-halo font-sans text-caption font-semibold text-paper">
+          <p className="words-halo font-sans text-caption font-semibold text-ink">
             {t(council.ordinalKey)} · {council.year}
           </p>
           <h1
             id="shelf-title"
             lang="en"
             dir="ltr"
-            className="mt-1.5 text-title leading-[1.1] text-balance text-paper md:text-display-sm"
+            className="mt-1.5 text-title leading-[1.1] text-balance text-ink md:text-display-sm"
           >
             {council.byname}
           </h1>
-          <p className="words-halo mt-1.5 font-sans text-caption text-paper/90">
+          <p className="words-halo mt-1.5 font-sans text-caption text-ink">
             {tn("councils.books", books.length)} · {readingTime(minutes, t)}
           </p>
         </header>
@@ -83,7 +83,7 @@ export function CouncilShelf({ council, books, others }: { council: ShelfCouncil
                   eager
                   hold="self"
                 />
-                <span className="mt-2 block text-center font-sans text-caption text-paper/55">
+                <span className="mt-2 block text-center font-sans text-caption text-quiet">
                   {cardMeta(b, t)}
                 </span>
               </Link>
@@ -94,7 +94,7 @@ export function CouncilShelf({ council, books, others }: { council: ShelfCouncil
         <p className="mt-6 text-center">
           <Link
             href={`/councils/${council.slug}`}
-            className="tap-press hit-44 inline-flex items-center gap-0.5 font-sans text-detail font-semibold text-paper/70 hover:text-paper"
+            className="tap-press hit-44 inline-flex items-center gap-0.5 font-sans text-detail font-semibold text-quiet hover:text-ink"
           >
             {t("councils.shelf.page")}
             <ChevronRight size={14} className="rtl:-scale-x-100" />
@@ -110,7 +110,7 @@ export function CouncilShelf({ council, books, others }: { council: ShelfCouncil
         ) : null}
 
         {council.picture ? (
-          <p data-council-credit="" className="mt-10 font-sans text-detail leading-snug text-paper/45">
+          <p data-council-credit="" className="mt-10 font-sans text-detail leading-snug text-quiet">
             {council.picture.credit}
           </p>
         ) : null}

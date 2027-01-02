@@ -39,7 +39,7 @@ describe("the translation beside the chapter", () => {
     const line = code("components/bible/TitleTranslation.tsx");
     expect(line).toContain('onClick={() => openBooks("versions")}');
     expect(line).toContain("useTranslationChoice(currentSlug, configuredLicensed)");
-    for (const f of ["components/bible/MobileChapterSheet.tsx", "components/bible/ReaderMoreSheet.tsx", "components/bible/TranslationSwitcher.tsx"]) {
+    for (const f of ["components/bible/picker/BookPicker.tsx", "components/bible/ReaderMoreSheet.tsx", "components/bible/TranslationSwitcher.tsx"]) {
       expect(code(f), f).toContain("<TranslationList");
     }
   });
@@ -76,14 +76,5 @@ describe("the 1.9 tour's stop for the new Bibles", () => {
     expect(en["tour.step.bibles.title"]).toBe("Seven more Bibles");
     expect(en["tour.story.bibles"]).toContain("Portuguese");
     expect(en["tour.story.bibles"]).toContain("English");
-  });
-});
-
-describe("a book chosen from the title", () => {
-  it("opens the book's chapters, and a chapter opens it", () => {
-    const sheet = code("components/bible/MobileChapterSheet.tsx");
-    expect(sheet).toMatch(/onClick=\{\(e\) => onToggle\(book\.slug, e\.currentTarget\)\}/);
-    expect(sheet).toMatch(/onClick=\{\(\) => onPick\(book\.slug, n\)\}/);
-    expect(sheet).toContain("router.push(`/bible/${slug}/${chapter}`);");
   });
 });

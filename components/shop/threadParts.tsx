@@ -28,7 +28,7 @@ export function DayRule({ iso }: { iso: string }) {
     day: "numeric",
   });
   return (
-    <li aria-hidden className="pb-2.5 pt-4 text-center font-sans text-detail font-semibold text-paper/50">
+    <li aria-hidden className="pb-2.5 pt-4 text-center font-sans text-detail font-semibold text-quiet">
       {label}
     </li>
   );
@@ -104,7 +104,7 @@ export function Composer({
       <form
         ref={formRef}
         onSubmit={send}
-        className={cn(fixed ? "shop-composer" : "sticky bottom-0 z-10 mt-6 bg-night/95 pb-2 pt-3 backdrop-blur safe-pb")}
+        className={cn(fixed ? "shop-composer" : "sticky bottom-0 z-10 mt-6 bg-page pb-2 pt-3 safe-pb")}
       >
         <div className="bg-fill flex items-end gap-2 rounded-[26px] py-[7px] pe-[7px] ps-4">
           <label className="min-w-0 flex-1">
@@ -116,7 +116,7 @@ export function Composer({
               rows={1}
               maxLength={4000}
               placeholder={placeholder}
-              className="block max-h-[132px] min-h-[38px] w-full resize-none bg-transparent py-[9px] font-sans text-ui leading-[20px] text-paper placeholder:text-paper/55 focus:outline-none"
+              className="block max-h-[132px] min-h-[38px] w-full resize-none bg-transparent py-[9px] font-sans text-ui leading-[20px] text-ink placeholder:text-quiet focus:outline-none"
             />
           </label>
           <button
@@ -129,7 +129,7 @@ export function Composer({
           </button>
         </div>
         {error ? (
-          <p role="alert" className="mt-2 px-2 font-sans text-detail text-crimson-soft">
+          <p role="alert" className="mt-2 px-2 font-sans text-detail text-red">
             {error}
           </p>
         ) : null}

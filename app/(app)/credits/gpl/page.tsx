@@ -9,7 +9,7 @@ export const metadata = {
 };
 
 const SECTION = "px-5 md:px-8 py-16 md:py-24";
-const LINK = "inline-flex min-h-11 items-center break-all underline underline-offset-2 decoration-paper/30 hover:text-paper hover:decoration-paper";
+const LINK = "inline-flex min-h-11 items-center break-all underline underline-offset-2 decoration-quiet hover:text-ink hover:decoration-ink";
 
 /**
  * The GNU General Public License, version 3, in its own words, and where
@@ -26,21 +26,21 @@ export default function GplPage() {
   return (
     <>
       <MobileTopBar titleKey="credits.gpl.title" back />
-      <section className={`${SECTION} bg-night`}>
+      <section className={`${SECTION} bg-page`}>
         <article className="mx-auto w-full max-w-[760px]">
-          <h1 className="text-display-sm leading-[1.05] text-paper md:text-display">
+          <h1 className="text-display-sm leading-[1.05] text-ink md:text-display">
             <T k="credits.gpl.title" />
           </h1>
-          <p className="mt-6 font-serif text-body leading-[1.7] text-paper/75">
+          <p className="mt-6 font-serif text-body leading-[1.7] text-quiet">
             <T k="credits.gpl.intro" />
           </p>
-          <p className="mt-4 font-serif text-body leading-[1.7] text-paper/75">
+          <p className="mt-4 font-serif text-body leading-[1.7] text-quiet">
             <T k="credits.gpl.changes" />
           </p>
-          <p className="mt-4 font-serif text-body leading-[1.7] text-paper/75">
+          <p className="mt-4 font-serif text-body leading-[1.7] text-quiet">
             <T k="credits.gpl.copy" />
           </p>
-          <ul className="mt-2 space-y-1 font-sans text-detail text-paper/75" lang="en" dir="ltr">
+          <ul className="mt-2 space-y-1 font-sans text-detail text-quiet" lang="en" dir="ltr">
             <li>
               <a href={ALMEIDA_COPY.files} target="_blank" rel="noopener noreferrer" className={LINK} data-gpl-copy="files">
                 {ALMEIDA_COPY.files.replace("https://", "")}
@@ -52,7 +52,7 @@ export default function GplPage() {
               </a>
             </li>
           </ul>
-          <div lang="en" dir="ltr" data-gpl-text="" className="mt-12 space-y-4 font-serif text-detail leading-[1.7] text-paper/80">
+          <div lang="en" dir="ltr" data-gpl-text="" className="mt-12 space-y-4 font-serif text-detail leading-[1.7] text-ink">
             {paragraphs.map((p, i) => (
               <p key={i}>{p}</p>
             ))}

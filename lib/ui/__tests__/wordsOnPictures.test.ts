@@ -117,7 +117,7 @@ describe("the words that wear it, at the ink they were measured at", () => {
       const classes = [...read(file).matchAll(/"([^"]*\bwords-halo\b[^"]*)"/g)].map((m) => m[1]);
       expect(classes, "each line that stands on the picture").toHaveLength(at.length);
       classes.forEach((cls, i) => {
-        const share = /(?:^|\s)text-paper(?:\/(\d+))?(?:\s|$)/.exec(cls);
+        const share = /(?:^|\s)(?:text-ink|text-paper(?:\/(\d+))?)(?:\s|$)/.exec(cls);
         expect(share, `${what[i]}: its ink`).not.toBeNull();
         const got = share?.[1] ? Number(share[1]) : 100;
         expect(got, `${what[i]}: measured at ${at[i]} percent of the ink`).toBeGreaterThanOrEqual(at[i]);

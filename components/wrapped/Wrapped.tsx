@@ -5,7 +5,7 @@
 // (lib/wrapped/madeUp.ts).
 //
 // The first stone falls while the year is put together, on the phone (lib/wrapped/gather.ts): nobody waits before an empty
-// screen. Without a connection, the first time, the stone says so and tries again.
+// screen. Where the phone cannot reach it, the first time, Purify's own year is played, and their own is asked for again.
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
@@ -24,24 +24,27 @@ import { gather } from "@/lib/wrapped/gather";
 import { MADE_UP, madeUp, type MadeUp } from "@/lib/wrapped/madeUp";
 import { sayIn } from "@/lib/wrapped/say";
 import { picturesOf } from "@/lib/wrapped/show";
-import { away, storyOf, waiting, type InPurify, type Telling } from "@/lib/wrapped/story";
-import { readWho, type Who } from "@/lib/wrapped/who";
-import { yearOf, type ReaderYear } from "@/lib/wrapped/year";
+import { storyOf, waiting, type InPurify, type Telling } from "@/lib/wrapped/story";
+import { readWho } from "@/lib/wrapped/who";
+import { yearOf } from "@/lib/wrapped/year";
 
 type Whose = "you" | MadeUp;
 
 const never = () => () => {};
 
-async function own(t: (key: string) => string): Promise<{ year: ReaderYear | null; who: Who } | null> {
+type Told = Omit<Telling, "purify">;
+
+async function own(t: (key: string) => string): Promise<Omit<Told, "pictures">> {
   const found = await gather(t);
-  if (found === "away") return null;
-  return { year: found && yearOf(found, { style: readCalendarStyleDefault(), pascha: readPaschaReckoning() }), who: readWho() };
+  const who = readWho();
+  if (found === "away") return { year: null, away: true, who };
+  return { year: found && yearOf(found, { style: readCalendarStyleDefault(), pascha: readPaschaReckoning() }), who };
 }
 
 /** A reader's year, whole, with its pictures at hand. */
-async function put(whose: Whose, t: (key: string) => string): Promise<Omit<Telling, "purify"> | "away"> {
+async function put(whose: Whose, t: (key: string) => string): Promise<Told> {
   const one = whose === "you" ? await own(t) : madeUp[whose];
-  return one ? { ...one, pictures: await picturesOf(one.year, isNativeClient()) } : "away";
+  return { ...one, pictures: await picturesOf(one.year, isNativeClient()) };
 }
 
 export function Wrapped({ purify }: { purify: InPurify }) {
@@ -50,7 +53,7 @@ export function Wrapped({ purify }: { purify: InPurify }) {
   // The day is the reader's own, and the page was made on another: not known until it is on their screen.
   const open = useSyncExternalStore(never, () => isOpen(todayKey()), () => null);
   const [whose, setWhose] = useState<Whose | null>(TEST_BUILD ? null : "you");
-  const [told, setTold] = useState<Omit<Telling, "purify"> | "away" | null>(null);
+  const [told, setTold] = useState<Told | null>(null);
   const [round, setRound] = useState(0);
   const [turn, setTurn] = useState(0);
   useEffect(() => {
@@ -66,7 +69,7 @@ export function Wrapped({ purify }: { purify: InPurify }) {
   }, [whose, open, turn, t]);
   const story = useMemo(() => {
     const say = sayIn({ t, tn, locale });
-    return told === "away" ? away(say) : told ? storyOf({ ...told, purify }, say) : waiting(say);
+    return told ? storyOf({ ...told, purify }, say) : waiting(say);
   }, [told, purify, t, tn, locale]);
 
   return (
@@ -103,7 +106,7 @@ export function Wrapped({ purify }: { purify: InPurify }) {
           round={round}
           onClose={() => (TEST_BUILD ? setWhose(null) : goBack(router, "/account"))}
           end={
-            told === "away" ? (
+            told?.away ? (
               <button type="button" className="ui-full wrapped-end" onClick={() => setTurn((n) => n + 1)}>
                 {t("error.tryAgain")}
               </button>

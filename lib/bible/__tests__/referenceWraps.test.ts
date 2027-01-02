@@ -99,8 +99,10 @@ describe("the screens that draw a reading's reference", () => {
     const source = readFileSync(join(root, "components/bible/front/BibleFront.tsx"), "utf8");
     // A Gospel out of several places is divided first, and each place keeps its line.
     expect(source).toContain("<Reference>{n < all.length - 1 ? `${place};` : place}</Reference>");
-    expect(source.match(/referenceIn\(/g)).toHaveLength(1);
     expect(source).toContain("{placesIn(item, books).map((place, n, all) => (");
+    expect(source).not.toMatch(/referenceIn\(/);
+    // Divided in one place for this page and for the picker's foot, which shows only how long the list is (2.1).
+    expect(readFileSync(join(root, "lib/readings/placesIn.ts"), "utf8").match(/referenceIn\(/g)).toHaveLength(1);
   });
 
   it("draw a track's title through Reference in Now Playing", () => {

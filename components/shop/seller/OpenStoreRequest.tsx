@@ -49,7 +49,7 @@ export function OpenStoreRequest() {
 
   if (sent) {
     return (
-      <p role="status" className="mt-3 font-serif text-body text-paper/70 leading-[1.6]">
+      <p role="status" className="mt-3 font-serif text-body text-quiet leading-[1.6]">
         {t("shop.storeAskToOpenSent")}
       </p>
     );
@@ -57,11 +57,11 @@ export function OpenStoreRequest() {
 
   return (
     <div className="mt-3 space-y-3">
-      <p className="font-serif text-body text-paper/70 leading-[1.6]">
+      <p className="font-serif text-body text-quiet leading-[1.6]">
         {t("shop.storeAskToOpenHint")}
       </p>
       <label className="block space-y-1.5">
-        <span className="font-sans text-caption font-semibold text-paper/60">
+        <span className="font-sans text-caption font-semibold text-quiet">
           {t("shop.storeAskNote")}
         </span>
         <textarea dir="auto"
@@ -73,7 +73,7 @@ export function OpenStoreRequest() {
         />
       </label>
       {error ? (
-        <p role="alert" className="font-sans text-detail text-crimson-soft">
+        <p role="alert" className="font-sans text-detail text-red">
           {error}
         </p>
       ) : null}

@@ -55,15 +55,15 @@ export default async function SellerOrdersPage() {
 
   return (
     <div className="pb-16">
-      <h1 className="text-heading text-paper">Orders</h1>
+      <h1 className="text-heading text-ink">Orders</h1>
 
       {openRefunds.length > 0 ? (
         <section
           id="refunds"
           aria-label="Open refund requests"
-          className="mt-6 rounded-lg border border-crimson-soft/40 bg-crimson-soft/[0.06] p-5"
+          className="mt-6 rounded-lg border border-red bg-fill p-5"
         >
-          <h2 className="text-ui text-paper">
+          <h2 className="text-ui text-ink">
             Refund requests waiting on you
           </h2>
           <ul className="mt-3 space-y-2">
@@ -73,10 +73,10 @@ export default async function SellerOrdersPage() {
                   href={`/shop/seller/orders/${r.order.id}`}
                   className="ui-card flex items-center justify-between gap-4 px-4 py-3"
                 >
-                  <span className="min-w-0 truncate font-sans text-detail text-paper">
+                  <span className="min-w-0 truncate font-sans text-detail text-ink">
                     {r.order.items.map((i) => i.title).join(", ")}
                   </span>
-                  <span className="shrink-0 font-sans text-caption font-semibold text-paper/70">
+                  <span className="shrink-0 font-sans text-caption font-semibold text-quiet">
                     {REFUND_STATUS_LABELS[r.status]} ·{" "}
                     {formatPrice(r.order.total_cents, r.order.currency)}
                   </span>
@@ -136,14 +136,14 @@ function OrderSection({
 }) {
   return (
     <section aria-label={title} className="mt-8">
-      <h2 className="text-title text-paper">
+      <h2 className="text-title text-ink">
         {title}
-        <span className="ml-2 font-sans text-detail text-paper/50">
+        <span className="ml-2 font-sans text-detail text-quiet">
           {orders.length}
         </span>
       </h2>
       {orders.length === 0 ? (
-        <p className="mt-3 font-serif text-body text-paper/60 leading-[1.6]">
+        <p className="mt-3 font-serif text-body text-quiet leading-[1.6]">
           {emptyCopy}
         </p>
       ) : (
@@ -155,20 +155,20 @@ function OrderSection({
                 className={cn(
                   "press-card flex items-center justify-between gap-4 rounded-lg border p-4",
                   highlight
-                    ? "border-paper/35 bg-paper/[0.05]"
-                    : "border-paper/10 bg-night-soft/60",
+                    ? "border-quiet bg-fill"
+                    : "border-line bg-card",
                   muted && "opacity-80",
                 )}
               >
                 <div className="min-w-0">
-                  <p className="truncate font-sans text-ui font-semibold text-paper">
+                  <p className="truncate font-sans text-ui font-semibold text-ink">
                     {o.items.map((i) => i.title).join(", ") || "Order"}
                   </p>
-                  <p className="mt-1 font-sans text-caption text-paper/60">
+                  <p className="mt-1 font-sans text-caption text-quiet">
                     <span
                       className={cn(
-                        "mr-2 inline-flex rounded-pill border border-paper/20 px-2 py-0.5 font-semibold",
-                        highlight ? "text-paper" : "text-paper/70",
+                        "mr-2 inline-flex rounded-pill border border-line px-2 py-0.5 font-semibold",
+                        highlight ? "text-ink" : "text-quiet",
                       )}
                     >
                       {statusLabels[o.fulfillment_status]}
@@ -182,7 +182,7 @@ function OrderSection({
                     {o.email ? <> · {o.email}</> : null}
                   </p>
                 </div>
-                <p className="shrink-0 font-sans text-ui font-semibold text-paper">
+                <p className="shrink-0 font-sans text-ui font-semibold text-ink">
                   {formatPrice(o.total_cents, o.currency)}
                 </p>
               </Link>

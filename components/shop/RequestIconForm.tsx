@@ -19,7 +19,7 @@ import { movePage } from "@/lib/ui/inPageMove";
 
 const field =
   "ui-field";
-const labelCls = "font-sans text-detail font-semibold text-paper/60";
+const labelCls = "font-sans text-detail font-semibold text-quiet";
 
 type Kind = ShopIconRequest["request_type"];
 const KINDS: { id: Kind; key: string }[] = [
@@ -151,9 +151,9 @@ export function RequestIconForm({
   if (state === "done") {
     return (
       <div className="ui-card">
-        <p className="font-heading text-title-sm font-semibold text-paper">{t("shop.yourRequestIsWithUs")}</p>
-        <p className="mt-3 font-serif text-body leading-[1.65] text-paper/70">{t("shop.weReadEveryRequestAnd")}</p>
-        <Link href="/shop" className="mt-5 inline-flex min-h-11 items-center gap-1 font-sans text-detail font-medium text-paper">
+        <p className="font-heading text-title-sm font-semibold text-ink">{t("shop.yourRequestIsWithUs")}</p>
+        <p className="mt-3 font-serif text-body leading-[1.65] text-quiet">{t("shop.weReadEveryRequestAnd")}</p>
+        <Link href="/shop" className="mt-5 inline-flex min-h-11 items-center gap-1 font-sans text-detail font-medium text-ink">
           <ChevronLeft size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
           {t("shop.backToTheShopX")}
         </Link>
@@ -167,9 +167,9 @@ export function RequestIconForm({
         <div className="ui-card shop-arrive flex items-center gap-3.5 p-3.5" data-chosen>
           <RequestIcon src={chosen.saint?.icon ?? null} width={66} height={88} className="rounded-[10px]" />
           <div className="min-w-0 flex-1">
-            <p className="font-sans text-detail text-paper/60">{t("shop.saintOrSubject")}</p>
-            <p className="mt-0.5 font-heading text-body font-semibold leading-[1.25] text-paper">{chosen.subject}</p>
-            {chosen.saint?.line ? <p className="mt-0.5 font-sans text-detail text-paper/60">{chosen.saint.line}</p> : null}
+            <p className="font-sans text-detail text-quiet">{t("shop.saintOrSubject")}</p>
+            <p className="mt-0.5 font-heading text-body font-semibold leading-[1.25] text-ink">{chosen.subject}</p>
+            {chosen.saint?.line ? <p className="mt-0.5 font-sans text-detail text-quiet">{chosen.saint.line}</p> : null}
           </div>
           <button
             type="button"
@@ -178,7 +178,7 @@ export function RequestIconForm({
               setChosen(null);
               requestAnimationFrame(() => inputRef.current?.focus());
             }}
-            className="tap-press inline-flex min-h-11 shrink-0 items-center px-1 font-sans text-detail font-semibold text-paper/80 hover:text-paper"
+            className="tap-press inline-flex min-h-11 shrink-0 items-center px-1 font-sans text-detail font-semibold text-ink hover:text-ink"
           >
             {t("shop.requestChange")}
           </button>
@@ -189,7 +189,7 @@ export function RequestIconForm({
             {t("shop.saintOrSubject")}
           </label>
           <div className="shop-well flex items-center gap-2.5 rounded-[14px] px-3.5">
-            <Search size={18} className="shrink-0 text-paper/50" />
+            <Search size={18} className="shrink-0 text-quiet" />
             <input dir="auto"
               ref={inputRef}
               id={`${listId}-field`}
@@ -207,7 +207,7 @@ export function RequestIconForm({
               onKeyDown={onKeyDown}
               maxLength={200}
               placeholder={t("shop.stMosesTheBlackChrist")}
-              className="min-h-12 w-full min-w-0 bg-transparent py-3 font-sans text-ui text-paper placeholder:text-paper/55 focus:outline-none"
+              className="min-h-12 w-full min-w-0 bg-transparent py-3 font-sans text-ui text-ink placeholder:text-quiet focus:outline-none"
             />
           </div>
           {open ? (
@@ -223,20 +223,20 @@ export function RequestIconForm({
                   onMouseDown={(e) => e.preventDefault()}
                   onPointerMove={() => setActive(i)}
                   onClick={() => choose(o)}
-                  className={cn("flex min-h-[64px] cursor-pointer items-center gap-3 px-3.5 py-2.5", i === active && "bg-paper/[0.05]")}
+                  className={cn("flex min-h-[64px] cursor-pointer items-center gap-3 px-3.5 py-2.5", i === active && "bg-fill")}
                 >
                   {o.saint ? (
                     <RequestIcon src={o.saint.icon} width={36} height={48} className="rounded-[7px]" />
                   ) : (
-                    <span aria-hidden className="shop-well grid h-12 w-9 shrink-0 place-items-center rounded-[7px] text-paper/60">
+                    <span aria-hidden className="shop-well grid h-12 w-9 shrink-0 place-items-center rounded-[7px] text-quiet">
                       <Pen size={16} />
                     </span>
                   )}
                   <span className="min-w-0 flex-1">
-                    <span className="block font-sans text-ui font-semibold text-paper">
+                    <span className="block font-sans text-ui font-semibold text-ink">
                       {o.saint ? o.saint.name : t("shop.requestAskAsWritten", { text: o.subject })}
                     </span>
-                    <span className="block font-sans text-caption text-paper/60">
+                    <span className="block font-sans text-caption text-quiet">
                       {o.saint ? o.saint.line : t("shop.requestAnySubject")}
                     </span>
                   </span>
@@ -277,13 +277,13 @@ export function RequestIconForm({
           className="ui-row"
         >
           <span className="min-w-0 flex-1">
-            <span className="block font-sans text-body font-semibold text-paper">{t("shop.requestMoreDetails")}</span>
+            <span className="block font-sans text-body font-semibold text-ink">{t("shop.requestMoreDetails")}</span>
             <span className="block font-sans text-ui text-quiet">{t("shop.requestMoreDetailsLine")}</span>
           </span>
           <ChevronDown size={18} className={cn("shrink-0 text-quiet", more && "rotate-180")} />
         </button>
         {/* Folded, not gone: what was written under it is still sent. */}
-        <div id={moreId} hidden={!more} className="space-y-4 border-t border-paper/[0.09] px-3.5 pb-4 pt-3.5">
+        <div id={moreId} hidden={!more} className="space-y-4 border-t border-line px-3.5 pb-4 pt-3.5">
           <label className="block space-y-1.5">
             <span className={labelCls}>{t("shop.preferredSize")}</span>
             <input dir="auto" name="preferredSize" maxLength={100} placeholder='e.g. around 6&times;8"' className={field} />
@@ -312,8 +312,8 @@ export function RequestIconForm({
             <textarea dir="auto" name="notes" rows={4} maxLength={2000} placeholder={t("shop.anythingThatHelpsTheOccasion")} className={field} />
           </label>
         </div>
-        <div className="flex items-center gap-3 border-t border-paper/[0.09] px-3.5 py-3">
-          <span aria-hidden className="min-w-0 flex-1 font-sans text-ui leading-snug text-paper/90">
+        <div className="flex items-center gap-3 border-t border-line px-3.5 py-3">
+          <span aria-hidden className="min-w-0 flex-1 font-sans text-ui leading-snug text-ink">
             {t("shop.emailMeIfThisIcon")}
           </span>
           {/* White when on, never the old gold checkbox (Settings' own switch). */}
@@ -322,7 +322,7 @@ export function RequestIconForm({
       </div>
 
       {error ? (
-        <p role="alert" className="mt-4 font-sans text-detail text-crimson-soft">
+        <p role="alert" className="mt-4 font-sans text-detail text-red">
           {error}
         </p>
       ) : null}
@@ -334,7 +334,7 @@ export function RequestIconForm({
       >
         {state === "busy" ? t("clergy.sending") : t("clergy.send")}
       </button>
-      <p className="mt-2.5 font-sans text-caption text-paper/60">{t("shop.requestsGoToThePurify")}</p>
+      <p className="mt-2.5 font-sans text-caption text-quiet">{t("shop.requestsGoToThePurify")}</p>
     </form>
   );
 }

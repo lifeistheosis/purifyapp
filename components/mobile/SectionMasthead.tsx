@@ -114,7 +114,7 @@ export function SectionMasthead({
         {/* The wash's own colour, the page's ground, under the picture. A
             layer, not the plate's own background, so the plate's inset
             hairline stays under it as it stayed under the picture. */}
-        <span aria-hidden className="absolute inset-0 bg-night" />
+        <span aria-hidden className="absolute inset-0 bg-night pointer-events-none" />
         {/* The picture stands above the credit, and the credit at the
             plate's foot on the ground alone (the gate's sweep of words over
             pictures, 2026-11-11). Over the foot of the picture, faded but

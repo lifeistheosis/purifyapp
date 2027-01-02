@@ -157,7 +157,7 @@ describe("a council's page (C, at a glance)", () => {
 
   it("draws the line between its facts as a divider allowed by name, on its logical side, never reversed in Arabic", () => {
     expect(page).toContain(`data-mock-allow="stripe"\n  data-mock-why="the line between a council's facts, side by side"`);
-    expect(page).toContain('sideBySide ? "grid-cols-2 divide-x divide-paper/8" : "grid-cols-1 divide-y divide-paper/8"');
+    expect(page).toContain('sideBySide ? "grid-cols-2 divide-x divide-line" : "grid-cols-1 divide-y divide-line"');
     expect(page).not.toContain("divide-x-reverse");
   });
 });

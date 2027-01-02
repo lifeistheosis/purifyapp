@@ -290,3 +290,11 @@ width of a word is reckoned by its script and its wide letters, since "Commencez
 All 630 names a card can have, on a wide picture and a narrow one: of 1,260, 50 were cut at 434 and 160 at 360 with letters at
 130; none now, at 100, 130 and 200 (`walks/weekletters.mjs`, `walks/word-widths.mjs`). At normal letters the longest
 few names are smaller than they were, by a pixel at most. Tests: `lib/onboarding/__tests__/weekPicture.test.ts`.
+
+**Morning and Evening on Your rule answered no finger on their upper half** (the checker of 124). Cause: the picture at the
+page's head and the shade over it reach below the head's words, where both have melted away and nothing of them is seen, and
+there they lay over the tabs. Neither takes a touch now, and no shade or preview that only tints what it covers does, on any
+screen: 28 of them did. Touched down the middle of Evening every 3 px, on Android 124's own export: 7 of 15 changed the page
+before, 15 of 15 with the picture let go; with the shade alone let go it was still 7 (`walks/ruletap.mjs`). Every control of
+166 pages as a guest and 16 as a reader, 390 wide, at thirteen points each: no other lies under a shade
+(`walks/touch.mjs`). Test: `lib/ui/__tests__/shadesTakeNoTouch.test.ts`, which reads every screen and finds the next one.

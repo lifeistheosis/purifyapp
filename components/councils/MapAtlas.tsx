@@ -166,7 +166,7 @@ export function MapAtlas({
   return createPortal(
     <div
       ref={root}
-      className="atlas dark-island fixed inset-0 z-[60] font-sans text-paper"
+      className="atlas dark-island fixed inset-0 z-[60] font-sans text-ink"
       data-closing={closing ? "" : undefined}
       role="dialog"
       aria-modal="true"

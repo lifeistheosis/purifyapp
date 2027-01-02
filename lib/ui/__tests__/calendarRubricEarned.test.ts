@@ -78,7 +78,7 @@ describe("the wide calendar's feast red on the palettes earned by reading", () =
   }
 
   it("draws a feast's name in the red whole, in every look", () => {
-    expect(CELL).toContain('cell.hasFeast ? "rubric" : "text-paper/60"');
+    expect(CELL).toContain('cell.hasFeast ? "rubric" : "text-quiet"');
   });
 
   it("keeps Cappadocian's red its own hue, a hair lighter, not a new colour", () => {

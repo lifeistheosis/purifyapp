@@ -44,21 +44,21 @@ async function WhatsNewContent() {
   const headline = headlineKey(release);
 
   return (
-    <section className="bg-night px-5 pb-16 pt-6 md:px-8 md:py-20">
+    <section className="bg-page px-5 pb-16 pt-6 md:px-8 md:py-20">
       <article className="mx-auto w-full max-w-[960px]">
         <WhatsNewDisclaimer />
         <header className="md:grid md:grid-cols-2 md:items-center md:gap-10">
           {/* The release's own picture (2.0, docs/plans/v2.0/update-images.md): the one the bell's pinned update carries in. */}
           {banner ? (
-            <figure data-release-banner="" className="dark-island relative w-full overflow-hidden rounded-[22px] bg-night-soft">
+            <figure data-release-banner="" className="dark-island relative w-full overflow-hidden rounded-[22px] bg-card">
               <ReleaseBannerPicture banner={banner} carry={{ into: BANNER_CARRY }} label />
             </figure>
           ) : null}
           <div className="mt-5 md:mt-0">
-            <h1 id="whats-new-title" className="text-title leading-[1.15] text-paper md:text-heading">
+            <h1 id="whats-new-title" className="text-title leading-[1.15] text-ink md:text-heading">
               <T k="whatsnew.isHere" replacements={{ name: "Purify " + release }} />
             </h1>
-            <p className="mt-1.5 max-w-[34ch] text-balance font-sans text-ui leading-[1.45] text-paper/65 md:text-body">
+            <p className="mt-1.5 max-w-[34ch] text-balance font-sans text-ui leading-[1.45] text-quiet md:text-body">
               {headline ? (
                 <T k={headline} />
               ) : (
@@ -67,7 +67,7 @@ async function WhatsNewContent() {
                 </span>
               )}
             </p>
-            <p className="mt-1.5 font-sans text-caption text-paper/55">
+            <p className="mt-1.5 font-sans text-caption text-quiet">
               <span lang="en" dir="ltr">
                 {newest?.date ?? ""}
               </span>
@@ -86,13 +86,13 @@ async function WhatsNewContent() {
           <Link
             href="/whats-new/earlier"
             data-earlier-updates=""
-            className="ui-card tap-press mt-10 flex min-h-[52px] items-center justify-between gap-3 px-4 font-sans text-ui font-semibold text-paper transition-colors"
+            className="ui-card tap-press mt-10 flex min-h-[52px] items-center justify-between gap-3 px-4 font-sans text-ui font-semibold text-ink transition-colors"
           >
             <T k="whatsnew.earlier" />
-            <ChevronRight size={15} className="shrink-0 text-paper/55 rtl:-scale-x-100" />
+            <ChevronRight size={15} className="shrink-0 text-quiet rtl:-scale-x-100" />
           </Link>
         ) : null}
-        <p className="mt-6 text-center font-sans text-caption text-paper/55">
+        <p className="mt-6 text-center font-sans text-caption text-quiet">
           <WhatsNewWord k="signature">
             <span lang="en" dir="ltr">
               {SIGNATURE}

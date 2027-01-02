@@ -54,9 +54,9 @@ import { handleBeside } from "@/lib/profile/readerName";
  * and a box is the ink at four percent, never a black typed in.
  */
 
-const QUIET = "border-paper/25 text-paper/75";
-const STRONG = "border-paper/60 text-paper";
-const BOX = "ui-card mt-3 space-y-1.5 p-3 font-sans text-detail text-paper/85";
+const QUIET = "border-line text-quiet";
+const STRONG = "border-quiet text-ink";
+const BOX = "ui-card mt-3 space-y-1.5 p-3 font-sans text-detail text-ink";
 
 const WHY: Record<HeldWhy, { label: string; tone: string }> = {
   crisis: { label: "mod.campaignCrisis", tone: STRONG },
@@ -81,7 +81,7 @@ function ActionButton({ label, onClick, busy, primary = false }: { label: string
       disabled={busy}
       className={cn(
         "tap-press inline-flex min-h-11 items-center rounded-pill px-4 font-sans text-detail font-semibold transition-colors disabled:opacity-50",
-        primary ? "bg-accent text-on" : "border border-paper/25 text-paper/85 hover:border-paper/45",
+        primary ? "bg-accent text-on" : "border border-line text-ink hover:border-quiet",
       )}
     >
       {label}
@@ -212,18 +212,18 @@ function WaitingCard({
             {t(WHY[w].label)}
           </Chip>
         ))}
-        <span className="font-sans text-caption text-paper/70">
+        <span className="font-sans text-caption text-quiet">
           {c.creator_name ?? t("mod.unknown")}
           {handleBeside(c.creator_name ?? "", c.creator_handle) ? ` @${c.creator_handle}` : ""} · {timeAgo(c.created_at)}
         </span>
       </div>
-      <p className="mt-2 font-sans text-caption text-paper/70">
+      <p className="mt-2 font-sans text-caption text-quiet">
         {t(kind)}
         {length ? ` · ${length}` : ""}
       </p>
       {/* Kept to one circle: who will see it once it is approved. Where its name could not be read, that it is kept to one is still said. */}
       {c.circle != null ? (
-        <p data-mod-campaign-circle="" className="mt-1 flex items-center gap-1.5 font-sans text-caption text-paper/70">
+        <p data-mod-campaign-circle="" className="mt-1 flex items-center gap-1.5 font-sans text-caption text-quiet">
           <Lock size={13} className="shrink-0" />
           <span className="min-w-0 break-words">{c.circle ? t("campaigns.onlyCircle", { circle: c.circle }) : t("campaigns.audience.note")}</span>
         </p>
@@ -232,7 +232,7 @@ function WaitingCard({
         <p dir="auto" className="break-words font-semibold">{c.title}</p>
         {c.subject_name ? (
           <p className="break-words">
-            <span className="text-paper/75">{t("prayers.diptychs.name")}: </span>
+            <span className="text-quiet">{t("prayers.diptychs.name")}: </span>
             {c.subject_name}
           </p>
         ) : null}
@@ -240,7 +240,7 @@ function WaitingCard({
         {/* Its place, if it has one: every reader will see it, so the moderator reads it with the rest. */}
         {place ? (
           <p data-mod-campaign-place="" className="break-words">
-            <span className="text-paper/75">{t("campaigns.new.place")}: </span>
+            <span className="text-quiet">{t("campaigns.new.place")}: </span>
             {place}
           </p>
         ) : null}
@@ -282,26 +282,26 @@ function ReportedCard({
         <Chip className={QUIET}>{t("mod.campaign")}</Chip>
         {removed ? <Chip className={QUIET}>{t("mod.alreadyRemoved")}</Chip> : null}
         {hidden ? <Chip className={QUIET}>{t("mod.hidden")}</Chip> : null}
-        <span className="font-sans text-caption text-paper/70">
+        <span className="font-sans text-caption text-quiet">
           {c?.creator_name ?? t("mod.unknown")} · {timeAgo(r.created_at)}
         </span>
       </div>
       {/* A reader's own words, set in as written (the catalogs' interpolation reads "$&" as a pattern). */}
-      {reason ? <p className="mt-2 break-words font-sans text-caption text-paper/70">{t("mod.reasonGiven").replace("{reason}", () => reason)}</p> : null}
+      {reason ? <p className="mt-2 break-words font-sans text-caption text-quiet">{t("mod.reasonGiven").replace("{reason}", () => reason)}</p> : null}
       <div className={BOX}>
         {c ? (
           <>
             <p dir="auto" className="break-words font-semibold">{c.title}</p>
             {c.subject_name ? (
               <p className="break-words">
-                <span className="text-paper/75">{t("prayers.diptychs.name")}: </span>
+                <span className="text-quiet">{t("prayers.diptychs.name")}: </span>
                 {c.subject_name}
               </p>
             ) : null}
             {c.details ? <p dir="auto" className="line-clamp-6 whitespace-pre-wrap break-words">{c.details}</p> : null}
           </>
         ) : (
-          <p className="text-paper/75">{t("mod.noText")}</p>
+          <p className="text-quiet">{t("mod.noText")}</p>
         )}
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
@@ -338,7 +338,7 @@ function PictureCard({
       <div className="flex flex-wrap items-center gap-2">
         <Chip className={reported ? STRONG : QUIET}>{t(p.shown ? "mod.reported" : reported ? "mod.hidden" : "mod.pictureWaiting")}</Chip>
         <Chip className={QUIET}>{t("mod.picture")}</Chip>
-        <span className="font-sans text-caption text-paper/70">
+        <span className="font-sans text-caption text-quiet">
           {p.campaign.creator_name ?? t("mod.unknown")} · {timeAgo(p.created_at)}
         </span>
       </div>
@@ -346,7 +346,7 @@ function PictureCard({
         const reason = [isPictureReason(r.reason_code) ? t(PICTURE_REPORT_REASON_LABEL[r.reason_code]) : null, r.reason].filter(Boolean).join(" ");
         // A reader's own words, set in as written (the catalogs' interpolation reads "$&" as a pattern).
         return reason ? (
-          <p key={i} className="mt-2 break-words font-sans text-caption text-paper/70">
+          <p key={i} className="mt-2 break-words font-sans text-caption text-quiet">
             {t("mod.reasonGiven").replace("{reason}", () => reason)}
           </p>
         ) : null;
@@ -354,11 +354,11 @@ function PictureCard({
       <div className={BOX}>
         <p dir="auto" className="break-words font-semibold">{p.campaign.title}</p>
         {p.alt ? <p className="break-words">{t("mod.pictureShows").replace("{alt}", () => p.alt ?? "")}</p> : null}
-        {p.check_result ? <p className="break-words text-paper/75">{t("mod.pictureCheck").replace("{result}", () => p.check_result ?? "")}</p> : null}
+        {p.check_result ? <p className="break-words text-quiet">{t("mod.pictureCheck").replace("{result}", () => p.check_result ?? "")}</p> : null}
       </div>
       <div className="mt-3">
         {!p.url ? (
-          <p className="font-sans text-detail text-paper/75">{t("mod.pictureGone")}</p>
+          <p className="font-sans text-detail text-quiet">{t("mod.pictureGone")}</p>
         ) : seen ? (
           <ArrivingImage src={p.url} alt={p.alt ?? t("campaigns.pictureAlt")} decoding="async" className="max-h-72 w-auto max-w-full rounded-lg" />
         ) : (

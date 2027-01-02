@@ -14,7 +14,7 @@ import type { CSSProperties } from "react";
  * had already been made neutral, so the same avatar looked different one tab
  * apart. The owner asked for "not yellow and minimal".
  *
- * So: the Today tab's neutral fill, a hairline instead of a ring, no glow,
+ * So: the look's own fill, a hairline instead of a ring, no glow,
  * and the letters in the reader's own text colour. The saint icon fallback
  * (components/saints/SaintIcon.tsx) is NOT this: it stands in for an icon,
  * a framed dark panel. It kept its gilding until 1.8, when it went grey too
@@ -36,10 +36,6 @@ export function avatarInitials(name: string | null | undefined): string {
   return (first + last).toUpperCase();
 }
 
-/** The neutral fill, the Today tab's since before this component existed.
- * On Light, .lm-avatar in globals.css swaps it for paper. */
-const FILL = "linear-gradient(155deg, #2a2a2f 0%, #1f1f22 50%, #18181b 100%)";
-
 export function InitialsAvatar({
   name,
   size,
@@ -57,7 +53,7 @@ export function InitialsAvatar({
     <span
       aria-hidden="true"
       className={
-        "lm-avatar inline-flex shrink-0 select-none items-center justify-center rounded-full border border-paper/15 font-heading font-semibold leading-none text-paper/90" +
+        "inline-flex shrink-0 select-none items-center justify-center rounded-full border border-line bg-fill font-heading font-semibold leading-none text-ink" +
         (className ? ` ${className}` : "")
       }
       style={{
@@ -65,7 +61,6 @@ export function InitialsAvatar({
         height: size,
         // One letter can stand larger than two in the same disc.
         fontSize: Math.round(size * (letters.length === 1 ? 0.44 : 0.36)),
-        background: FILL,
         ...style,
       }}
     >

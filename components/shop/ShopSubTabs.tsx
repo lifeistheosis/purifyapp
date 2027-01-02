@@ -62,8 +62,8 @@ export function ShopSubTabs() {
       aria-label={t("shop.shopSections")}
       // Solid background, not a translucent frosted one: in the native
       // Android WebView the shop's product imagery bled through a
-      // bg-night/92 + backdrop-blur bar as it scrolled, which read as a
-      // see-through top bar. A flat bg-night keeps the row legible.
+      // bg-page + bar as it scrolled, which read as a
+      // see-through top bar. A flat bg-page keeps the row legible.
       //
       // The offset lives in .sticky-safe-top (globals.css), NOT a `top-*`
       // utility: the shop renders no MobileTopBar, so what sits above this row
@@ -80,7 +80,7 @@ export function ShopSubTabs() {
       // cannot drift out of step with it.
       data-under-bar=""
       className={cn(
-        "md:hidden native-md-block sticky sticky-safe-top z-20 bg-night border-b border-white/8",
+        "md:hidden native-md-block sticky sticky-safe-top z-20 bg-page border-b border-line",
         shouldShowBack(pathname) && "under-back-bar",
       )}
     >
@@ -96,7 +96,7 @@ export function ShopSubTabs() {
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "tap-press relative inline-flex h-12 items-center px-3 font-sans text-detail transition-colors",
-                    active ? "font-semibold text-paper" : "font-medium text-paper/60 hover:text-paper",
+                    active ? "font-semibold text-ink" : "font-medium text-quiet hover:text-ink",
                   )}
                 >
                   {t(tab.labelKey)}
@@ -106,7 +106,7 @@ export function ShopSubTabs() {
                   <span
                     aria-hidden
                     className={cn(
-                      "absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-paper transition-opacity duration-200",
+                      "absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-ink transition-opacity duration-200",
                       active ? "opacity-100" : "opacity-0",
                     )}
                   />
@@ -124,7 +124,7 @@ export function ShopSubTabs() {
           onClick={openCartDrawer}
           aria-label={count > 0 ? tn("shop.openCartCount", count) : t("shop.openCart")}
           data-mock-allow="stripe" data-mock-why="the line between the shop's tabs and the cart"
-          className="tap-press relative inline-flex h-12 w-14 shrink-0 items-center justify-center border-s border-white/8 text-paper/85 transition-colors hover:text-paper"
+          className="tap-press relative inline-flex h-12 w-14 shrink-0 items-center justify-center border-s border-line text-ink transition-colors hover:text-ink"
         >
           <Cart size={21} />
           {count > 0 ? (

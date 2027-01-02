@@ -29,7 +29,7 @@ const HERESY_SOURCE = "heresy-source-";
 const ROW = "ui-row";
 
 /** Where a council's words stand, as the line under every quotation is drawn (components/citations/SourceLine.tsx). */
-const PLACE = "tap-press hit-44 inline-flex max-w-full items-start gap-1.5 font-sans text-detail leading-[1.45] text-paper/60 hover:text-paper";
+const PLACE = "tap-press hit-44 inline-flex max-w-full items-start gap-1.5 font-sans text-detail leading-[1.45] text-quiet hover:text-ink";
 
 /** A source's edition after its name, as the line under a quotation joins them. */
 const afterName = (source: string) => `, ${source}`;
@@ -137,10 +137,10 @@ export default async function HeresyProfilePage({
         <dl data-heresy-facts="" className="ui-group mt-6 grid grid-cols-1 divide-y divide-line font-sans">
           {facts.map((f) => (
             <div key={f.key} className="min-w-0 px-3.5 py-2.5">
-              <dt className="text-detail font-semibold text-paper/55">
+              <dt className="text-detail font-semibold text-quiet">
                 <T k={f.key} />
               </dt>
-              <dd lang="en" dir="ltr" className="mt-0.5 text-detail font-semibold leading-snug text-paper">
+              <dd lang="en" dir="ltr" className="mt-0.5 text-detail font-semibold leading-snug text-ink">
                 {f.value}
               </dd>
             </div>
@@ -160,7 +160,7 @@ export default async function HeresyProfilePage({
         </LeafPart>
         <SourceList id="heresy-sources" idPrefix={HERESY_SOURCE} sources={sources} lang="en" className="mt-7" />
         {ours ? (
-          <p className="mt-4 font-sans text-caption leading-[1.5] text-paper/55">
+          <p className="mt-4 font-sans text-caption leading-[1.5] text-quiet">
             <T k="study.heresies.oursAwaitingReview" />
           </p>
         ) : null}
@@ -183,11 +183,11 @@ export default async function HeresyProfilePage({
                   <p className="mt-2.5">
                     {c.kind === "council" ? (
                       <Place href={`/councils/${c.council}/${c.document}#s${c.section}`}>
-                        <span className="font-medium text-paper/80">{c.label}</span>
+                        <span className="font-medium text-ink">{c.label}</span>
                       </Place>
                     ) : (
                       <Place href={`/history/${c.event}`}>
-                        <span className="font-medium text-paper/80">{c.label}</span>
+                        <span className="font-medium text-ink">{c.label}</span>
                         {afterName(c.source)}
                       </Place>
                     )}
@@ -212,14 +212,14 @@ export default async function HeresyProfilePage({
                   <Link href={`/councils/${c.slug}`} className={ROW}>
                     <CouncilMark slug={c.slug} />
                     <span className="min-w-0 flex-1">
-                      <span lang="en" dir="ltr" className="block font-heading text-ui font-semibold leading-[1.26] text-paper/92 rtl:text-right">
+                      <span lang="en" dir="ltr" className="block font-heading text-ui font-semibold leading-[1.26] text-ink rtl:text-right">
                         {c.byname}
                       </span>
-                      <span lang="en" dir="ltr" className="mt-0.5 block font-sans text-caption leading-[1.4] text-paper/55 rtl:text-right">
+                      <span lang="en" dir="ltr" className="mt-0.5 block font-sans text-caption leading-[1.4] text-quiet rtl:text-right">
                         {c.year} &middot; {c.location}
                       </span>
                     </span>
-                    <ChevronRight size={14} className="shrink-0 text-paper/45 rtl:-scale-x-100" />
+                    <ChevronRight size={14} className="shrink-0 text-quiet rtl:-scale-x-100" />
                   </Link>
                 </li>
               ))}
@@ -228,14 +228,14 @@ export default async function HeresyProfilePage({
                   <Link href={c.href ?? `/history/${c.history}`} className={ROW}>
                     <CouncilMark />
                     <span className="min-w-0 flex-1">
-                      <span lang="en" dir="ltr" className="block font-heading text-ui font-semibold leading-[1.26] text-paper/92 rtl:text-right">
+                      <span lang="en" dir="ltr" className="block font-heading text-ui font-semibold leading-[1.26] text-ink rtl:text-right">
                         {c.name}
                       </span>
-                      <span lang="en" dir="ltr" className="mt-0.5 block font-sans text-caption leading-[1.4] text-paper/55 rtl:text-right">
+                      <span lang="en" dir="ltr" className="mt-0.5 block font-sans text-caption leading-[1.4] text-quiet rtl:text-right">
                         {c.year}
                       </span>
                     </span>
-                    <ChevronRight size={14} className="shrink-0 text-paper/45 rtl:-scale-x-100" />
+                    <ChevronRight size={14} className="shrink-0 text-quiet rtl:-scale-x-100" />
                   </Link>
                 </li>
               ))}

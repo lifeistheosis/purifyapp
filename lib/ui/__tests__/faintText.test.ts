@@ -130,7 +130,7 @@ describe("the quiet, on the grounds that are none of a look's three", () => {
 
 // Settings' quiet words: the hint under a section's title, the line under a row's name, what a chosen answer means, and the verse's number over the size. The rest of its words are the pieces' (.ui-line, .ui-words).
 describe("Settings' quiet words", () => {
-  it.each([".set-hint", ".set-desc", ".set-sub", ".set-vn"])("%s is the quiet, in every look", (selector) => {
+  it.each([".set-hint", ".set-desc", ".set-vn"])("%s is the quiet, in every look", (selector) => {
     const at = CSS.indexOf(`\n${selector} {`);
     expect(at).toBeGreaterThan(0);
     expect(CSS.slice(at, CSS.indexOf("\n}", at))).toMatch(/\n\s*color: var\(--quiet\);/);

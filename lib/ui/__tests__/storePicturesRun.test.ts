@@ -112,7 +112,7 @@ describe("c. the wide calendar", () => {
   it("draws a fast's name toward the page's ink on Light and the light looks, 4.5:1 on every ground it stands on there", () => {
     // The chosen day names its fast in the page's own ink (FastFact), its drawing in the tone; the
     // month's line of marks names each fast in its words, the icon keeping the pure tone.
-    expect(page).toContain('<p className="font-sans text-ui font-semibold leading-snug text-paper">');
+    expect(page).toContain('<p className="font-sans text-ui font-semibold leading-snug text-ink">');
     expect(grid).toContain('className="fast-words inline-flex items-center gap-1.5"');
     expect(grid).toContain("<Icon size={14} style={{ color: `rgb(${FAST_META[kind].rgb})` }} />");
 
@@ -168,7 +168,7 @@ describe("c. the wide calendar", () => {
   });
 
   it("draws the month's feast names in the red whole, which the light looks' darker grounds need", () => {
-    expect(cell).toContain('cell.hasFeast ? "rubric" : "text-paper/60"');
+    expect(cell).toContain('cell.hasFeast ? "rubric" : "text-quiet"');
   });
 });
 

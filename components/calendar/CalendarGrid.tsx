@@ -96,7 +96,7 @@ export function CalendarGrid({
 
   return (
     <div>
-      <div className="grid grid-cols-7 border-t border-l border-paper/12">
+      <div className="grid grid-cols-7 border-t border-l border-line">
         {/* These names come from Intl, not from our message files, so their
             length is not something translation can control. At 360px a column
             is 44.7px, and the 1.8px tracking alone adds 10.8px to a six-letter
@@ -108,14 +108,14 @@ export function CalendarGrid({
         {weekdayNames(locale).map((d) => (
           <div
             key={d}
-            className="min-w-0 truncate border-r border-b border-paper/8 py-1.5 font-sans text-caption font-semibold tracking-normal text-gold/70 text-center"
+            className="min-w-0 truncate border-r border-b border-line py-1.5 font-sans text-caption font-semibold tracking-normal text-accent text-center"
           >
             {d}
           </div>
         ))}
       </div>
 
-      <div ref={days} data-mock-allow="stripe" data-mock-why="the month grid's lines" className="grid grid-cols-7 border-l border-paper/12" onPointerOver={askAhead} onFocus={askAhead}>
+      <div ref={days} data-mock-allow="stripe" data-mock-why="the month grid's lines" className="grid grid-cols-7 border-l border-line" onPointerOver={askAhead} onFocus={askAhead}>
         {cells.map((cell) => {
           const isSelected = cell.inMonth && cell.iso === selectedIso;
           return (
