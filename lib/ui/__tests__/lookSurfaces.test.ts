@@ -101,22 +101,11 @@ const NAMED: Named = {
   "components/desktop/DiscordPreviewCard.tsx: bg-[#1b1c1f]": "Discord's own colours: a picture of a message in Discord, on the website",
   "components/desktop/DiscordPreviewCard.tsx: bg-[#111214]": "Discord's own colours: a picture of a message in Discord, on the website",
   "components/desktop/DiscordPreviewCard.tsx: bg-[#4e5058]": "Discord's own colours: a picture of a message in Discord, on the website",
-  "components/mobile/BookSpine.tsx: bg-[#c4c4c9]": "a book's spine band in its group's own colour: " + PICTURE,
-  "components/mobile/BookSpine.tsx: bg-[#eaeaec]": "a book's spine band in its group's own colour: " + PICTURE,
-  "components/mobile/BookSpine.tsx: bg-[#6b85b5]": "a book's spine band in its group's own colour: " + PICTURE,
-  "components/mobile/BookSpine.tsx: bg-[#4f6b8c]": "a book's spine band in its group's own colour: " + PICTURE,
-  "components/mobile/BookSpine.tsx: bg-[#a86c6c]": "a book's spine band in its group's own colour: " + PICTURE,
-  "components/mobile/BookSpine.tsx: bg-[#9b9ba3]": "a book's spine band in its group's own colour: " + PICTURE,
-  "components/mobile/BookSpine.tsx: bg-[#7a7a82]": "a book's spine band in its group's own colour: " + PICTURE,
-  "components/mobile/BookSpine.tsx: bg-[#6b6470]": "a book's spine band in its group's own colour: " + PICTURE,
-  "components/mobile/BookSpine.tsx: bg-[#7400bb]": "a book's spine band in its group's own colour: " + PICTURE,
   "components/prayers/PrayerIcon.tsx: bg-[#1a1219]": "the ground of an icon's frame, under the icon itself, which covers it",
   "components/prayers/PrayerSlideshow.tsx: bg-[#1a1219]": "the ground of an icon's frame, under the icons themselves, which cover it",
-  "components/ui/PurifyBadge.tsx: #0a0a0a": "Purify's own mark, white on black, the same everywhere it stands",
   "components/bible/VerseRow.tsx: rgba(183,176,163,0.45)": "a matched word's pill in the verse: a warm grey that reads on every palette, with the palette's own ink on it (its own note)",
   "components/bible/GreekLine.tsx: rgba(183,176,163,0.45)": "a matched Greek word's pill beside the verse (VerseRow's own, taken out with the Greek line in 2.0): a warm grey that reads on every palette, with the palette's own ink on it",
   "components/calendar/PhoneCalendar.tsx: rgb(${meta.rgb} / 0.13)": "the fast's own tone, the Church's register, laid thin over the page",
-  "components/community/ActionMenu.tsx: bg-black/20": WELL,
   "components/profile/ImageCropSheet.tsx: bg-black": "the ground a photograph is cropped on: " + DIM,
   "components/councils/DocumentsDoor.tsx: to-black/75": "a picture's scrim, so the words over the picture are read",
   "components/whats-new/ReleaseBannerPicture.tsx: bg-black/25": "a veil over the update's picture, a shade under the words that follow it (his note 56 again, 2026-12-25: \"its too bright\")",
@@ -135,7 +124,6 @@ const NAMED: Named = {
  * rest"). Taken off when mended.
  */
 const WAITING: Named = {
-  "components/marketing/ComingSoonLink.tsx: rgba(22, 18, 25, 0.92)": "the Coming soon plate over a sign-in button that is not ready, shown for a moment on a tap: dark on every palette and look",
 };
 
 describe("the pages and components draw no surface in a fixed colour that is not named", () => {

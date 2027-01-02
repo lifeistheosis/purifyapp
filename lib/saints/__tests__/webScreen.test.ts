@@ -208,9 +208,10 @@ describe("the saint web's rules (app/globals.css)", () => {
     expect(web).toContain("const bandTop = Math.max(barFoot, Math.round(top));");
   });
 
-  it("greys the middle icon's light, white on the dark grounds and ink on Parchment", () => {
+  it("greys the middle icon's light, white in a dark look and an ink shade in a light one, by the look's own word", () => {
     expect(rule(".saint-web-light")).toContain("grayscale(1)");
-    expect(rule('html[data-reading-mode="parchment"] .saint-web-light')).toContain("grayscale(1)");
+    expect(rule(".saint-web-light")).toContain("brightness(calc(1.15 - 0.45 * var(--light)))");
+    expect(css).not.toContain("] .saint-web-light");
   });
 
   it("never eases the card's height: the spring moves it, with the web, and nothing trails it under a finger", () => {

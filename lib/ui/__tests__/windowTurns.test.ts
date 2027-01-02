@@ -42,8 +42,8 @@ describe("the windows that open by themselves", () => {
     expect(takeTurn("clergy")).toBe(true);
   });
 
-  it("come in order when several are due: the tour, a priest's welcome, a saved day, Keep Plus, then the gift", () => {
-    const due = (["gift", "keep", "saved", "clergy", "tour"] as const).map((which) => [which, waitForTurn(which)] as const);
+  it("come in order when several are due: the tour, a priest's welcome, a saved day, their year, Keep Plus, then the gift", () => {
+    const due = (["gift", "keep", "wrapped", "saved", "clergy", "tour"] as const).map((which) => [which, waitForTurn(which)] as const);
     const came: string[] = [];
     for (let i = 0; i < due.length; i++) {
       const next = due.filter(([which]) => mayTakeTurn(which)).map(([which]) => which);
@@ -55,7 +55,7 @@ describe("the windows that open by themselves", () => {
       due.splice(due.findIndex(([which]) => which === next[0]), 1);
       i--;
     }
-    expect(came).toEqual(["tour", "clergy", "saved", "keep", "gift"]);
+    expect(came).toEqual(["tour", "clergy", "saved", "wrapped", "keep", "gift"]);
   });
 
   it("do not come over the first week's card on Today, which waits for any of them that is due", () => {
@@ -124,6 +124,7 @@ describe("who takes turns", () => {
     "components/streak/StreakSavedHost.tsx": "saved",
     "components/billing/KeepPlusHost.tsx": "keep",
     "components/gifts/GiftBridge.tsx": "gift",
+    "components/wrapped/WrappedByItself.tsx": "wrapped",
   };
 
   it("each takes the screen before it opens, and says when it is put away", () => {

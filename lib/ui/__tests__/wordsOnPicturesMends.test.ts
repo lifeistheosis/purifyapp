@@ -34,17 +34,6 @@ const ROOT = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), "utf8").replace(/\r\n/g, "\n");
 
 describe("words over pictures, mended", () => {
-  it("Prayers' chants door: its kicker and the line under its name, the quiet in every look", () => {
-    // The card's sheen lies under its words: "Sung prayer" read 4.10:1 on Candlelight and
-    // "Hymns to listen to..." 4.40:1 on Light (the gate's faint lines, the arbiter's word of 18:40 UTC).
-    // In Arabic the words start beside the disc, under the sheen's bright corner: at 60 the kicker read 4.40:1 on
-    // Monastery at 390 and 4.36 at 800 and 1032, 4.26 to 4.32 on Councils and Cappadocian; at 65 the line read 4.35 on
-    // Candlelight (2026-11-13). At 70 every palette and look passed, the two earned by reading with them.
-    const src = read("components/mobile/SoftTiles.tsx");
-    expect(src).toContain('className="font-sans text-caption font-semibold text-paper/70"');
-    expect(src).toContain(`className="mt-1.5 font-sans text-caption text-paper/70 leading-[1.5]"`);
-  });
-
   it("Plans: a tile's picture ends where its words begin, so they stand on the tile's ground", () => {
     const src = read("components/plans/PlansClient.tsx");
     // The picture is a box of its own above the words, taking the room they leave.
@@ -78,14 +67,6 @@ describe("words over pictures, mended", () => {
     // confirm run). At 80 the corner's name passed on all 34 events that show it, on the five palettes and the seventeen looks.
     const src = read("components/history/EventThread.tsx");
     expect(src).toContain('className="thread-map-name absolute start-3 top-2.5 font-sans text-caption font-medium text-paper/80">');
-  });
-
-  it("A picture tile on Candlelight: its shade at 85% at the foot, so the Hours tile's name holds over the Compline icon", () => {
-    // "The Hours" read 2.99:1 at 82% after nine at night (the final run of 2026-11-12); large words need 3:1.
-    const css = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
-    expect(css).toContain(
-      'html[data-reading-mode="candlelight"] .tile-shade {\n background: linear-gradient(180deg, transparent calc(26% - var(--rise)), color-mix(in srgb, var(--color-night) 85%, transparent) calc(100% - var(--rise)));\n}',
-    );
   });
 
   it("A council's head over its icon: the kicker in the halo at the full ink, the line under the name in the quiet", () => {

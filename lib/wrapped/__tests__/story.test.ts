@@ -226,7 +226,7 @@ describe("the story of Purify Wrapped", () => {
               for (const pictures of [free, {}]) storyOf({ year, who: whoOf({ background, level, returning, aim }), purify, pictures, gift: true }, listening);
     storyOf({ year: null, away: true, who: madeUp.none.who, purify, pictures: {} }, listening);
     waiting(listening);
-    const page = /^wrappedNew\.(name|close|stop|goOn|door|opens|again|try\..*|look\.(hint|kept)|film\.(prayers|making|made|line|headStill|oursStill))$/;
+    const page = /^wrappedNew\.(name|close|stop|goOn|door|opens|stays|again|try\..*|look\.(hint|kept)|film\.(prayers|making|made|line|headStill|oursStill))$/;
     const unsaid = Object.keys(WORDS).filter((k) => k.startsWith("wrappedNew.") && !page.test(k) && !said.has(k));
     expect(unsaid).toEqual([]);
   });

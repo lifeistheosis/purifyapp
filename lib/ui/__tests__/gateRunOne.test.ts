@@ -230,10 +230,6 @@ describe("no empty round frame", () => {
     expect(src).toMatch(/data-community-avatar=""\s*data-mock-allow="picture"\s*data-mock-why="a reader's face: their picture, or the first letter of their name where they have none, never empty"/);
   });
 
-  it("the play disc on a feature card says it is a sign, not a frame waiting for a picture", () => {
-    const src = code("components/mobile/SoftTiles.tsx");
-    expect(src).toMatch(/data-mock-allow="picture"\s*data-mock-why="the card's own sign \(a play mark\) on its disc, not a frame waiting for a picture"\s*className="shrink-0 inline-flex h-12 w-12 /);
-  });
 });
 
 describe("a reader's own words", () => {

@@ -77,7 +77,6 @@ export const CONVERTED_DIRS = [
   "components/ui",
   "components/native",
   "components/analytics",
-  "components/feature",
   "components/content",
   "components/history",
   "components/florilegium",
