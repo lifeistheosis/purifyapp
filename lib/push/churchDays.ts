@@ -13,6 +13,7 @@ import { TEST_BUILD } from "@/lib/build/testBuild";
 import { CHURCH_EVENT, readPaschaReckoning } from "@/lib/calendar/churchChoice";
 import { CALENDAR_STYLE_EVENT, readCalendarStyleDefault } from "@/lib/calendar/styleDefault";
 import { churchDays, saidAt, type ChurchDay } from "@/lib/notifications/churchDays";
+import { CHURCH_DAYS_KEPT, churchDaysKept } from "@/lib/notifications/churchDaysKept";
 import { isNativeClient } from "@/lib/platform/native";
 import { nativePlugin } from "@/lib/platform/nativePlugin";
 import { calendarDayHref } from "@/lib/search/day";
@@ -24,9 +25,6 @@ import { openFromPush } from "./open";
 
 /** Whether this build has it at all. A test build is never the website (next.config.ts), so no page there shows it. */
 export const CHURCH_DAYS_HERE: boolean = TEST_BUILD;
-
-/** "1" while the reader wants them. On the device alone, like the calendar they hang on. */
-export const KEPT_KEY = "purify:push.church-days";
 
 export type Notice = {
   id: number;
@@ -54,18 +52,10 @@ type Phone = {
 /** Null on the website and in a shell from before the plugin. */
 const phone = () => nativePlugin<Phone>("LocalNotifications");
 
-export function churchDaysKept(): boolean {
-  try {
-    return localStorage.getItem(KEPT_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
 function keep(on: boolean): void {
   try {
-    if (on) localStorage.setItem(KEPT_KEY, "1");
-    else localStorage.removeItem(KEPT_KEY);
+    if (on) localStorage.setItem(CHURCH_DAYS_KEPT, "1");
+    else localStorage.removeItem(CHURCH_DAYS_KEPT);
   } catch {
     /* kept for this visit alone */
   }
@@ -173,6 +163,22 @@ export async function phoneAllows(): Promise<boolean | null> {
   }
 }
 
+/**
+ * A build that has no such notices takes back the year a test build laid on the same phone: put on over it, it would go on
+ * speaking on the eve of every feast, and no page of its own could stop it. Once: the reader's wish goes with them.
+ */
+async function takeBack(): Promise<void> {
+  try {
+    const box = await phone();
+    if (!box || !churchDaysKept()) return;
+    const laid = (await box.api.getPending()).notifications.filter((n) => isDay(n.id)).map(({ id }) => ({ id }));
+    if (laid.length > 0) await box.api.cancel({ notifications: laid });
+    keep(false);
+  } catch {
+    /* asked again at the next start */
+  }
+}
+
 /** After the first screen is up, so it never competes with it (components/native/NativeBridge.tsx says the same of the tokens). */
 const AFTER_START_MS = 3000;
 
@@ -184,8 +190,9 @@ let started = false;
  * reader's calendar or Church, and a return to the app on another day or in another zone, by whose clock six is now.
  */
 export async function startChurchDays(): Promise<void> {
-  if (started || !CHURCH_DAYS_HERE || !isNativeClient()) return;
+  if (started || !isNativeClient()) return;
   started = true;
+  if (!CHURCH_DAYS_HERE) return takeBack();
   const place = () => `${new Date().toDateString()} ${new Date().getTimezoneOffset()}`;
   let laidAt = "";
   const lay = () => {

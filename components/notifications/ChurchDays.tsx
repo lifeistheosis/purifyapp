@@ -9,7 +9,8 @@ import { usePaschaReckoning } from "@/lib/calendar/useChurch";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 import { clockLine, endsOnce } from "@/lib/notifications/clock";
 import { SAID_AT } from "@/lib/notifications/churchDays";
-import { CHURCH_DAYS_HERE, churchDaysKept, nextSaid, phoneAllows, turnChurchDays } from "@/lib/push/churchDays";
+import { churchDaysKept } from "@/lib/notifications/churchDaysKept";
+import { CHURCH_DAYS_HERE, nextSaid, phoneAllows, turnChurchDays } from "@/lib/push/churchDays";
 import { CHURCH_DAY_NAMES } from "@/lib/push/copy";
 import { onDeviceChange } from "@/lib/push/onDeviceChange";
 
