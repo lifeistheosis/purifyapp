@@ -1,5 +1,5 @@
 diff --git a/data/seo/page-dates.json b/data/seo/page-dates.json
-index 1c4dd3c9f27002e3090758ca9cf0259644e5703c..3a6f06c9c4d51e539efcdc220c749e23a951d6d1 100644
+index 1c4dd3c9f27002e3090758ca9cf0259644e5703c..030aa3131679b14772d78bad99784d6c28b087a0 100644
 --- a/data/seo/page-dates.json
 +++ b/data/seo/page-dates.json
 @@ -125,9 +125,9 @@
@@ -7,10 +7,10 @@ index 1c4dd3c9f27002e3090758ca9cf0259644e5703c..3a6f06c9c4d51e539efcdc220c749e23
      "/history/first-council-of-nicaea": ["265a3846d51c", "2026-11-09"],
      "/history/first-iconoclasm": ["c7fc545a7bc0", "2026-11-09"],
 -    "/history/foundation-of-constantinople": ["fca03e6db4b1", "2026-11-09"],
-+    "/history/foundation-of-constantinople": ["dae39f216f96", "2027-01-01"],
++    "/history/foundation-of-constantinople": ["dae39f216f96", "2027-01-02"],
      "/history/great-persecution": ["b32cef057bd6", "2026-12-27"],
 -    "/history/great-schism-1054": ["773a5cc5c711", "2026-10-18"],
-+    "/history/great-schism-1054": ["2d451ddffd65", "2027-01-01"],
++    "/history/great-schism-1054": ["2d451ddffd65", "2027-01-02"],
      "/history/hesychast-councils": ["ebab02e643c5", "2026-10-18"],
      "/history/irenaeus-against-heresies": ["f24eaa0dc3c2", "2026-11-09"],
      "/history/martyrdom-of-ignatius": ["da7267fd7fa1", "2026-11-09"],
@@ -19,7 +19,7 @@ index 1c4dd3c9f27002e3090758ca9cf0259644e5703c..3a6f06c9c4d51e539efcdc220c749e23
      "/saints/anianus-of-alexandria": ["12257fcc77d9", "2026-11-11"],
      "/saints/anianus-of-alexandria/the-second-bishop": ["4101ab170e44", "2026-11-10"],
 -    "/saints/anthony-the-great": ["4551596b5ed9", "2027-01-01"],
-+    "/saints/anthony-the-great": ["3253591747d8", "2027-01-01"],
++    "/saints/anthony-the-great": ["3253591747d8", "2027-01-02"],
      "/saints/anthony-the-great/life-of-antony": ["ede0a19f5506", "2026-11-11"],
      "/saints/anthony-the-roman": ["f2f7d99b5107", "2026-11-11"],
      "/saints/antony-kauleas-of-constantinople": ["bd7a0d3cdde5", "2026-12-06"],
@@ -28,7 +28,7 @@ index 1c4dd3c9f27002e3090758ca9cf0259644e5703c..3a6f06c9c4d51e539efcdc220c749e23
      "/saints/prophet-joel": ["3233b2e65477", "2026-12-13"],
      "/saints/prophet-joel/life-of-joel": ["5be601179fad", "2026-12-12"],
 -    "/saints/prophet-malachi": ["51739a9107f4", "2027-01-01"],
-+    "/saints/prophet-malachi": ["551ac46768ba", "2027-01-01"],
++    "/saints/prophet-malachi": ["551ac46768ba", "2027-01-02"],
      "/saints/prophet-malachi/the-prophecy-of-malachi": ["418d7f90a368", "2026-12-12"],
      "/saints/prophet-micah": ["36174a9c20bc", "2026-11-11"],
      "/saints/prophet-micaiah": ["20142e0f7428", "2026-11-11"],
@@ -37,7 +37,7 @@ index 1c4dd3c9f27002e3090758ca9cf0259644e5703c..3a6f06c9c4d51e539efcdc220c749e23
      "/saints/wenceslas-of-bohemia": ["dfdee2fc77ea", "2026-12-13"],
      "/saints/xenia-of-petersburg": ["cb80559997b3", "2026-11-30"],
 -    "/saints/xenia-of-rome": ["dd7fbb05bd47", "2027-01-01"],
-+    "/saints/xenia-of-rome": ["560e489f3bc3", "2027-01-01"],
++    "/saints/xenia-of-rome": ["560e489f3bc3", "2027-01-02"],
      "/saints/xenophon-and-mary": ["bcfa2a5bfb5a", "2026-11-11"],
      "/saints/zacchaeus-and-alphaeus": ["d807ce509d27", "2026-11-11"],
      "/saints/zacchaeus-and-alphaeus/martyrdom-of-zacchaeus-and-alphaeus": ["2f8d6f155221", "2026-11-10"],
