@@ -7291,7 +7291,7 @@ await section(45, async () => {
     // In its language: the root says so, and the Saints tile wears its word.
     const saints = { ...en, ...words(code) }["discover.tile.saints"];
     const ready = await page
-      .waitForFunction(([c, w]) => document.documentElement.lang === c && document.querySelector('[data-door-tiles] > [data-door="/saints"] [data-tile-name]')?.textContent?.trim() === w, [code, saints], { timeout: 20000 })
+      .waitForFunction(([c, w]) => document.documentElement.lang === c && [...(document.querySelector('[data-door-tiles] > [data-door="/saints"] [data-tile-name] .door-last')?.childNodes ?? [])].find((n) => n.nodeType === Node.TEXT_NODE)?.data.trim() === w.split(" ").at(-1), [code, saints], { timeout: 20000 })
       .then(() => true, () => false);
     // A script's faces are asked for once its words are drawn.
     await page.evaluate(() => document.fonts.ready);
@@ -13103,7 +13103,9 @@ await section(92, async () => {
 // small one alone ("The / faith, explained"): components/discover/door-wall.css. Each name and the line under it, in 21
 // languages at three widths: no word is cut that fits its window whole, one that does not is parted where its language parts
 // it (the soft hyphen its catalog writes there, since a phone does not know every language), and none of three letters or
-// fewer stands alone on a first or last line that has room for its neighbor.
+// fewer stands alone on a first or last line that has room for its neighbor. The number of what is new stands beside the
+// name's last word, or over its end where the word fills its window, and whole inside the window (the check of Android 126,
+// find 10: on a name of two lines it stood at the picture's far edge).
 await section(93, async () => {
   const languages = fs.readdirSync("lib/i18n/messages").map((f) => f.replace(/\.json$/, ""));
   const widths = [360, 390, 434];
@@ -13111,18 +13113,23 @@ await section(93, async () => {
   const read = () => {
     const wrong = [];
     let read = 0;
+    let numbers = 0;
     for (const text of document.querySelectorAll(".door-wall > li :is([data-tile-name], .door-line)")) {
-      const node = document.createTreeWalker(text, NodeFilter.SHOW_TEXT).nextNode();
-      if (!node || !text.getClientRects().length) continue;
+      // Every letter of it, in whichever element it stands, and not the number's.
+      const walker = document.createTreeWalker(text, NodeFilter.SHOW_TEXT, (n) => (n.parentElement.closest("[data-new-count]") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
+      const letters = [];
+      while (walker.nextNode()) for (let i = 0; i < walker.currentNode.length; i++) letters.push([walker.currentNode, i]);
+      const data = letters.map(([n, i]) => n.data[i]).join("");
+      if (!letters.length || !text.getClientRects().length) continue;
       read++;
       const words = text.closest(".door-words");
       const { paddingLeft, paddingRight } = getComputedStyle(words);
       const room = words.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
       const range = document.createRange();
-      const at = (from, to) => { range.setStart(node, from); range.setEnd(node, to); return range; };
+      const at = (from, to) => { range.setStart(...letters[from]); range.setEnd(letters[to - 1][0], letters[to - 1][1] + 1); return range; };
       const lines = [];
       let y = null;
-      for (let i = 0; i < node.length; i++) {
+      for (let i = 0; i < letters.length; i++) {
         // The first letter of a line answers with the end of the line before it too: where it stands is its last box.
         const r = [...at(i, i + 1).getClientRects()].filter((box) => box.width).at(-1);
         if (!r) continue;
@@ -13130,26 +13137,40 @@ await section(93, async () => {
         y = r.top;
         lines.at(-1).to = i + 1;
       }
+      const number = text.querySelector("[data-new-count]");
+      const pill = number?.getBoundingClientRect();
+      if (pill?.width) {
+        numbers++;
+        const frame = text.closest(".door-frame").getBoundingClientRect();
+        const ends = [...at(data.search(/\S+\s*$/), letters.length).getClientRects()].filter((box) => box.width).at(-1);
+        const rtl = getComputedStyle(text).direction === "rtl";
+        const beside = rtl ? ends.left - pill.right : pill.left - ends.right;
+        const level = Math.abs((pill.top + pill.bottom) / 2 - (ends.top + ends.bottom) / 2);
+        const over = pill.bottom <= ends.top + 4 && pill.bottom >= ends.top - 24 && pill.left < ends.right + 24 && pill.right > ends.left - 24;
+        const whole = pill.left >= frame.left + 1 && pill.right <= frame.right - 1;
+        if (!whole || !((beside >= 2 && beside <= 12 && level <= 4) || over)) wrong.push(`the number away: ${data.replace(/\u00ad/g, "")} (${Math.round(beside)} beside, ${Math.round(level)} off its line${whole ? "" : ", cut by the window"})`);
+      }
       if (lines.length < 2) continue;
       // As wide as it is on one line of its own.
       const before = text.style.cssText;
       text.style.cssText += ";white-space:nowrap;hyphens:none";
       const wide = (from, to) => at(from, to).getBoundingClientRect().width;
-      const say = lines.map((l) => node.data.slice(l.from, l.to).replace(/\u00ad/g, "").trim()).join(" / ");
+      const say = lines.map((l) => data.slice(l.from, l.to).replace(/\u00ad/g, "").trim()).join(" / ");
       for (const [n, { from }] of lines.entries()) {
-        if (!n || /[\s\u200b\-\u2010-\u2014/]$/.test(node.data.slice(0, from))) continue;
-        const start = from - /\S*$/.exec(node.data.slice(0, from))[0].length;
-        const end = from + /^\S*/.exec(node.data.slice(from))[0].length;
+        if (!n || /[\s\u200b\-\u2010-\u2014/]$/.test(data.slice(0, from))) continue;
+        const start = from - /\S*$/.exec(data.slice(0, from))[0].length;
+        const end = from + /^\S*/.exec(data.slice(from))[0].length;
         if (wide(start, end) <= room) wrong.push(`cut: ${say}`);
-        else if (node.data[from - 1] !== "\u00ad") wrong.push(`parted by the letter: ${say}`);
+        else if (data[from - 1] !== "\u00ad") wrong.push(`parted by the letter: ${say}`);
       }
-      const small = (l) => node.data.slice(l.from, l.to).replace(/[^\p{L}\p{N}\s]/gu, "").trim().length <= 3;
-      const first = /^\s*\S+\s+\S+/.exec(node.data);
-      const last = /\S+\s+\S+\s*$/.exec(node.data);
-      if ((small(lines[0]) && first && wide(0, first[0].length) <= room) || (small(lines.at(-1)) && last && wide(last.index, node.length) <= room)) wrong.push(`alone: ${say}`);
+      const small = (l) => data.slice(l.from, l.to).replace(/[^\p{L}\p{N}\s]/gu, "").trim().length <= 3;
+      const first = /^\s*\S+\s+\S+/.exec(data);
+      const last = /\S+\s+\S+\s*$/.exec(data);
+      const beside = pill?.width ? pill.width + 4 : 0;
+      if ((small(lines[0]) && first && wide(0, first[0].length) <= room) || (small(lines.at(-1)) && last && wide(last.index, letters.length) + beside <= room)) wrong.push(`alone: ${say}`);
       text.style.cssText = before;
     }
-    return { wrong, read, lang: document.documentElement.lang };
+    return { wrong, read, numbers, lang: document.documentElement.lang };
   };
   const waiting = [...languages];
   await Promise.all(Array.from({ length: 3 }, async () => {
@@ -13162,7 +13183,7 @@ await section(93, async () => {
         await page.setViewportSize({ width, height: 780 });
         await page.waitForTimeout(150);
         const got = await page.evaluate(read);
-        must(got.lang === lang && got.read > 20 && got.wrong.length === 0, `${lang} at ${width}: ${got.read} names and lines${got.wrong.length ? `, ${got.wrong.length} of them wrong (${got.wrong.join("; ")})` : ""}${got.lang === lang ? "" : ` (the page said lang="${got.lang}")`}`);
+        must(got.lang === lang && got.read > 20 && got.numbers > 4 && got.wrong.length === 0, `${lang} at ${width}: ${got.read} names and lines, ${got.numbers} with a number${got.wrong.length ? `, ${got.wrong.length} of them wrong (${got.wrong.join("; ")})` : ""}${got.lang === lang ? "" : ` (the page said lang="${got.lang}")`}`);
       }
       must(errors.length === 0, `${lang}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
       await ctx.close();

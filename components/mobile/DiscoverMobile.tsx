@@ -143,12 +143,11 @@ export function discoverTiles(): TileDoor[] {
     const art = ART[DOOR_ART[e.href]];
     return {
       href: e.href,
-      title: <DoorName k={nameKeyOf(e.label)} />,
+      title: <DoorName k={nameKeyOf(e.label)} section={e.section} />,
       line: e.blurb,
       art,
       carry: carryKey(DOOR_ART[e.href]),
       badge: e.badge,
-      count: e.section ? <NewCount section={e.section} /> : undefined,
       // The picture's tiny preview, blurred, at once: never an empty box while it comes.
       preview: TILE_PREVIEWS[art.webp]?.src,
     };

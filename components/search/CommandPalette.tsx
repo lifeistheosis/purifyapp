@@ -464,9 +464,10 @@ export function CommandPalette() {
       ref={root}
       data-search-screen=""
       data-found={found ? "" : undefined}
-      role="dialog"
-      aria-modal="true"
-      aria-label={t("search.ariaLabel")}
+      // A dialog while it is open, and nothing while it waits: it is drawn ahead, so every page holds it.
+      role={shown ? "dialog" : undefined}
+      aria-modal={shown ? true : undefined}
+      aria-label={shown ? t("search.ariaLabel") : undefined}
       hidden={!shown}
       onKeyDown={onKeyDown}
       className="search-screen"

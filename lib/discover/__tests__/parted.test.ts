@@ -6,9 +6,15 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { isValidElement } from "react";
-import { describe, expect, it } from "vitest";
+import { createElement, isValidElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
 
+const fresh = { n: 0 };
+vi.mock("@/lib/library/newMarks", async (real) => ({ ...(await real<typeof import("@/lib/library/newMarks")>()), useNewMarks: () => ({ door: () => fresh.n, count: () => fresh.n, isNew: () => false, knew: false }) }));
+
+import { DoorName } from "@/components/discover/DoorName";
+import { MessagesProvider } from "@/components/i18n/MessagesProvider";
 import { discoverEntries, discoverTiles } from "@/components/mobile/DiscoverMobile";
 import { PARTED, parted } from "@/lib/discover/parted";
 
@@ -33,9 +39,20 @@ describe("the long words of Discover's names", () => {
     expect(parted("Library")).toBe("Library");
   });
 
+  it("has the number of what is new beside its last word, and is the plain name without one", () => {
+    const html = (n: number, k: string, section?: "history") => {
+      fresh.n = n;
+      return renderToStaticMarkup(createElement(MessagesProvider, { locale: "en", children: createElement(DoorName, { k, section }) })).replace(/<span role="img"[^>]*data-new-count="history"[^>]*>(\d+)<\/span>/, "[$1]");
+    };
+    // "On a name of two lines the red number stands at the picture's far edge, away from the name" (Android 126, find 10).
+    expect(html(3, "discover.tile.history", "history")).toBe('Orthodox <span class="door-last">History[3]</span>');
+    expect(html(0, "discover.tile.history", "history")).toBe('Orthodox <span class="door-last">History</span>');
+    expect(html(3, "discover.tile.history")).toBe("Orthodox History");
+  });
+
   it("is what every door says", () => {
     expect(discoverTiles().map((tile) => keyOf(tile.title))).toEqual(NAMES);
     const source = readFileSync(join(process.cwd(), "components", "mobile", "DiscoverMobile.tsx"), "utf8");
-    expect(source).toContain("title: <DoorName k={nameKeyOf(e.label)} />");
+    expect(source).toContain("title: <DoorName k={nameKeyOf(e.label)} section={e.section} />");
   });
 });

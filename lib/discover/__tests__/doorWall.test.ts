@@ -142,8 +142,11 @@ describe("the wall on the screen", () => {
     expect(CSS).not.toMatch(/hyphens: auto/);
   });
 
-  it("gives a name its whole window: the number of what is new stands on the picture, and not beside it", () => {
-    expect(CSS).toMatch(/\.door-wall > :is\(\[data-place="arch"\], \[data-place="small"\]\) \[data-new-count\] \{\s*position: absolute;/);
+  it("stands the number of what is new beside the name's last word, and over its end where the word fills its window", () => {
+    // Beside the whole name it stood at the picture's far edge once a name had two lines, and took a third of a window from the
+    // word, which broke in two (the check of Android 126, find 10). Measured: scripts/export-walk.mjs, section 93.
+    expect(CSS).toMatch(/\.door-last \{\s*display: inline-flex;\s*flex-wrap: wrap-reverse;/);
+    expect(WALL).not.toContain("NewCount");
   });
 
   it("moves one thing with the finger, the great picture, and nothing with motion off", () => {

@@ -106,13 +106,19 @@
 :is(:lang(ar), :lang(ur)) .door-name > [data-tile-name] {
  letter-spacing: normal;
 }
-/* The number of what is new there stands on the picture, at the window's edge, over the name. Beside the name it took a
-   third of a window's width, and broke the word in two ("Bibliothe / k", "Богослови / е"). */
-.door-wall > :is([data-place="arch"], [data-place="small"]) [data-new-count] {
- position: absolute;
- top: 0;
- inset-inline-end: 0.5rem;
- margin: 0;
+/* The name's last word, and beside it the number of what is new there. A word that fills its window has the number over its
+   end, and keeps its whole width: in one row with it the word was broken in two ("Bibliothe / k", "Богослови / е"). */
+.door-last {
+ display: inline-flex;
+ flex-wrap: wrap-reverse;
+ align-items: center;
+ justify-content: center;
+ column-gap: 0.25rem;
+ max-width: 100%;
+}
+.door-last > [data-new-count] {
+ margin-block: -0.125rem;
+ margin-inline-start: auto;
  transform: none;
 }
 /* A word longer than its window parts where its language parts it: at the soft hyphen written in it, a name's by
@@ -131,9 +137,15 @@
  text-wrap: balance;
 }
 
-/* Georgian's "Christian" is wider than the window on a phone under 380 wide, and parts there. On any other it is whole. */
+/* Two words are wider than their window on a narrower phone alone, and part there alone: Georgian's "Christian" under 380,
+   and Hungarian's "parish" under 420. */
 @media (min-width: 380px) {
  .door-wall > [data-door="/reading"] .door-line:lang(ka) {
+  hyphens: none;
+ }
+}
+@media (min-width: 420px) {
+ .door-wall > [data-door="/parishes"] [data-tile-name]:lang(hu) {
   hyphens: none;
  }
 }
@@ -166,6 +178,11 @@
 }
 [data-place="wide"] .door-name {
  justify-content: flex-start;
+ /* Two windows wide: every word of every name stands whole. */
+ hyphens: none;
+}
+[data-place="wide"] .door-name > [data-tile-name] {
+ hyphens: inherit;
 }
 [data-place="wide"] :is([data-tile-name], .door-line) {
  text-align: start;
