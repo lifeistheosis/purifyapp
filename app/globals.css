@@ -8645,24 +8645,21 @@ html[data-reading-mode="parchment"]:has(.tf) [data-appnav][data-bar-covers] {
 }
 
 /* ============================== History ==============================
-   The Orthodox History timeline and its event pages (1.7, the owner's note
-   20 of 2026-10-16: the coloured era backgrounds "need redoing", the red dot
-   reads as vibe coded). One quiet line in the page's own ink, a drawn mark
-   on each event (components/ui/icons/TimelineNode.tsx), and each era's name
-   pinned under the bar while its events pass. No colour per era, no glow
-   behind an era, no ornament. Motion is colour, transform and opacity only,
-   and only behind the app's motion switch. */
+   An event's page and the line of bishops (1.7, the owner's note 20 of
+   2026-10-16: no colour per era, no glow behind an era, no ornament). Motion
+   is colour, transform and opacity only, and only behind the app's motion
+   switch. The front and the ages' pages have a stylesheet of their own
+   (2.2, N16; components/history/ages.css). */
 
-/* How far down an era's name pins: under the phone's bar (3rem; on the web
+/* How far down a name or a row pins: under the phone's bar (3rem; on the web
    the bar also pads for the notch, .topbar-safe), under the website's header
-   from md. lib/history/scroll.ts reads this same number for the scroll spy
-   and the jumps, so one place says it. */
+   from md. One place says it, for what pins and for the jumps to a part. */
 .history-line {
  --history-sticky-top: 3rem;
 }
 /* In the apps the bar is 3rem and the status bar's inset, at every width
    (.topbar-safe), and what pins under it pins at its foot (.below-topbar).
-   At 3rem alone the era's name and the row of parts slid under the bar by
+   At 3rem alone a pinned name and the row of parts slid under the bar by
    the inset: 24px on an iPad, most of the row on an iPhone (1.7.1). */
 html.is-native .history-line {
  --history-sticky-top: calc(3rem + var(--inset-top));
@@ -8678,7 +8675,7 @@ html.is-native .history-line {
  }
 }
 /* The Thread's map on an event's page (1.9, components/history/EventThread.tsx)
-   pins where an era's name pins on the timeline, by the same numbers. */
+   pins where a name pins on the line of bishops, by the same numbers. */
 .event-thread {
  --history-sticky-top: 3rem;
 }
@@ -8713,7 +8710,7 @@ html.is-native .event-thread {
  animation: none;
 }
 
-/* An era's name, pinned. Solid night with a hairline, never a blur: a
+/* An era's name on the line of bishops, and an event's row of parts, pinned. Solid night with a hairline, never a blur: a
    blurred layer over moving text is repainted every frame on Android
    (Homebase reference "web perf traps"). */
 .history-era-head {
@@ -8742,25 +8739,6 @@ html.is-native .event-thread {
  }
 }
 
-/* Every row of the timeline is drawn at its own height (1.9, the gate's
-   final run of 2026-11-12). The rows were windowed (content-visibility:
-   auto), each undrawn row standing in at one height for its width; but a
-   row's height is one of four (at 390, a row of words 123 or 149px, a row
-   under its era's large picture 335 or 361px), so when a reader was taken to
-   a row the rows round it drew at their own heights and moved it: the tap
-   walk brought "The Estrangement of the Non-Chalcedonian Churches" to the
-   middle and watched it come to rest 333px lower, under the tab bar. Forty
-   rows drawn whole measured no slower to open, and the iPhone, where the
-   window was never on (it waited on scroll anchoring, which Safari lacks),
-   always drew them so. lib/history/__tests__/rowRoom.test.ts holds it. */
-.history-cv {
- /* A jump to a row lands it under the pinned era name (about 3.1rem). */
- scroll-margin-top: calc(var(--history-sticky-top) + 3.25rem);
-}
-/* A jump to an era lands its name where it pins. */
-.history-era {
- scroll-margin-top: var(--history-sticky-top);
-}
 /* A jump to a part of an event's page lands it under the row of parts. The
    row's own taps work their place out instead (lib/history/scroll.ts,
    partJumpTop): the page's scroll-padding-top adds to this margin. */
@@ -8797,13 +8775,11 @@ html.is-native .event-thread {
    because a card was as tall as its wrapped lines (from 314px at 320 wide to 249px at 767).
 
    The room an undrawn row is given has to be the row's own, or the page changes length as the rows draw in and the
-   scrollbar lies (lib/ui/returnPlace.ts returns a reader to the link they tapped whatever this number is). A row is
-   one height at every width: its icon is 64px and its padding 16px, and the name and the feast fit beside the icon
-   even when a long name takes two lines. Measured with every row drawn (2026-12-18, the branch, 342 saints, in
-   English), every row is 81px at 320, 360, 390, 412, 600, 768, 1024 and 1280 wide, but for one to three of 97px (a
-   name on three lines, or a row with its New mark). At the drawing's 68px the undrawn list was 15% short of itself
-   at every width, about 4,300px on a phone. The export walk's section 76 measures it on every export and fails past
-   5%.
+   scrollbar lies (lib/ui/returnPlace.ts returns a reader to the link they tapped whatever this number is). Measured
+   with every row drawn (January 2, 2027, 360 rows, in English), a row of the one design is 73px in the mean at 360
+   wide, 70 at 390 and 834, 67 at 434 and 964, and it grows with the phone's letters: 87 to 100 at 1.3 times, 130 to
+   139 at twice. The rows before it were 81, and with that number the undrawn list was 8 to 15% longer than itself.
+   The export walk's section 76 measures it on every export and fails past 5%.
 
    And the rows are windowed only where the browser holds the screen (1.9, the arbiter's word of 2026-11-11: "Window
    the cards only where the browser anchors the screen ... so a browser without anchoring (Safari, as far as we know)
@@ -8814,88 +8790,12 @@ html.is-native .event-thread {
    than 2px). So where the browser does not anchor every row is drawn.
    lib/ui/__tests__/windowedLists.test.ts holds every list that windows its rows to the same question. */
 .cv-row {
- contain-intrinsic-size: auto 81px;
+ contain-intrinsic-size: auto calc(70px * var(--letters, 1));
 }
 @supports (overflow-anchor: auto) {
  .cv-row {
   content-visibility: auto;
  }
-}
-
-/* The mark on the line. A ring in the page's ink; the events that define
-   their age carry a point at the centre and a firmer ink; the row the
-   reader is at (data-current, set by the scroll spy or the computer's
-   choice) fills its ring. */
-.history-node {
- color: color-mix(in srgb, var(--color-paper) 42%, transparent);
-}
-.history-node[data-major] {
- color: color-mix(in srgb, var(--color-paper) 78%, transparent);
-}
-[data-current] > .history-node,
-[aria-current="true"] > .history-node,
-.history-node[data-current] {
- color: color-mix(in srgb, var(--color-paper) 92%, transparent);
-}
-[data-current] > .history-node [data-node-ring],
-[aria-current="true"] > .history-node [data-node-ring],
-.history-node[data-current] [data-node-ring] {
- fill: currentColor;
-}
-:where([data-motion="full"]) .history-node,
-:where([data-motion="full"]) .history-node [data-node-ring] {
- transition-property: color, fill;
- transition-duration: 200ms;
- transition-timing-function: var(--ease-house);
-}
-/* The century slider in the Eras sheet and the computer's side column: a
-   styled native range input, draggable, steppable by arrow keys and
-   tappable on the track. The thumb firms in the page's ink while held. Its
-   box is 44 tall to a finger (it was 28); the track and the thumb are drawn
-   in its middle, as they were. */
-.history-scrubber {
- -webkit-appearance: none;
- appearance: none;
- width: 100%;
- height: 44px;
- background: transparent;
- cursor: pointer;
-}
-.history-scrubber::-webkit-slider-runnable-track {
- height: 3px;
- border-radius: 999px;
- background: color-mix(in srgb, var(--color-paper) 15%, transparent);
-}
-.history-scrubber::-webkit-slider-thumb {
- -webkit-appearance: none;
- appearance: none;
- margin-top: -8.5px;
- height: 20px;
- width: 20px;
- border-radius: 999px;
- border: 1px solid color-mix(in srgb, var(--color-paper) 35%, transparent);
- background: var(--color-night-soft);
- box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-night) 80%, transparent);
-}
-.history-scrubber:active::-webkit-slider-thumb {
- border-color: color-mix(in srgb, var(--color-paper) 75%, transparent);
-}
-.history-scrubber:focus-visible {
- outline: 2px solid var(--color-link);
- outline-offset: 4px;
- border-radius: 999px;
-}
-.history-scrubber::-moz-range-track {
- height: 3px;
- border-radius: 999px;
- background: color-mix(in srgb, var(--color-paper) 15%, transparent);
-}
-.history-scrubber::-moz-range-thumb {
- height: 20px;
- width: 20px;
- border-radius: 999px;
- border: 1px solid color-mix(in srgb, var(--color-paper) 35%, transparent);
- background: var(--color-night-soft);
 }
 
 /* Immersive History (Purify Plus): the event's picture moves, slowly. A
@@ -10173,8 +10073,10 @@ html.is-native :is(input, textarea, select, [contenteditable]:not([contenteditab
    the first version stopped at the words' own box and the ring ran along the
    first letter of every line. Six pixels stays inside a post card's padding,
    which matters because a card is content-visibility: auto and clips what is
-   drawn outside it. Set and cleared by PressToCopy; nothing else uses it. */
-[data-held] {
+   drawn outside it. Set and cleared by PressToCopy, under a name of its own:
+   as [data-held] it also ringed a prayer carried in Your rule, a day of
+   Today's that waits, and a Wrapped that stands still. */
+[data-press-held] {
  border-radius: 6px;
  background-color: color-mix(in srgb, var(--color-gold) 7%, transparent);
  box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-gold) 7%, transparent);
@@ -10742,6 +10644,11 @@ html.is-native .safe-pb:has(.rope-page) {
  .rope-words > [data-rope-controls] { gap: 0.25rem; padding-inline-end: 0; }
  .rope-number { font-size: 3.25rem; }
 }
+/* The same on a taller one whose words need it: German and Georgian with a chant playing on a phone of 360 by 780. The screen
+   says so itself (useRoomToSpare). */
+:where(.rope-page[data-rope-close]) .rope-words > [data-rope-prayer] { font-size: 1.1875rem; line-height: 1.4; }
+:where(.rope-page[data-rope-close]) .rope-words > [data-rope-controls] { gap: 0.25rem; padding-inline-end: 0; }
+:where(.rope-page[data-rope-close]) .rope-number { font-size: 3.25rem; }
 /* The smallest phones there are (320 by 568). */
 @container rope (max-height: 27rem) {
  .rope-words > [data-rope-prayer] { font-size: 1.0625rem; line-height: 1.35; }
@@ -11759,6 +11666,11 @@ html[data-look="linen"] {
 }
 html[data-keyboard="up"] .journal-add {
  bottom: 0.75rem;
+}
+/* The line being written comes up clear of the control and of the keys, with room under it: the browser brings it to the
+   very edge of what it may scroll into, and that is this. */
+html[data-keyboard="up"]:has(.journal-add) {
+ scroll-padding-bottom: calc(2.75rem + 0.75rem + 0.75rem);
 }
 /* Behind its own sheet it goes with the rest of the foot, and comes back as
    the sheet leaves ("What stands behind a sheet", above). */

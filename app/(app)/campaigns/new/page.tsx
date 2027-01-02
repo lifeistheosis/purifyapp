@@ -17,7 +17,7 @@ export default function NewCampaignPage() {
   // mounts no bar (components/campaigns/StartCampaign.tsx).
   if (!campaignsInBuild()) notFound();
   return (
-    <CampaignsGate>
+    <CampaignsGate bar={null}>
       <StartCampaign />
     </CampaignsGate>
   );

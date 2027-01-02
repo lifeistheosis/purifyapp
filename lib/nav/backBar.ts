@@ -58,7 +58,9 @@ export const OWN_HEADER_PATTERNS: RegExp[] = [
   // Start here and Your first Liturgy (1.7): phone pages with their own bar,
   // whose way back has a floor (Discover, and Start here).
   /^\/start$/,
-  /^\/start\/first-liturgy$/,
+  // The seven questions of Start here, and the guide's parts (2.1, N31 and N27): each the page before it, one step on.
+  /^\/start\/[^/]+$/,
+  /^\/start\/first-liturgy\/[^/]+$/,
   // "Come with me on Sunday" (N28): the friend's page and the page of the one who invites. The bar starts clear over the
   // church and takes the page's name as its heading goes up under it; back leads home, and to Find a parish.
   /^\/come$/,
@@ -129,12 +131,13 @@ export const OWN_HEADER_PATTERNS: RegExp[] = [
   /^\/reading\/collections\/[^/]+$/,
   // Your books (2.0): Your saved's frame, its own bar, Back to where the reader came from.
   /^\/reading\/books$/,
-  // Orthodox History (1.7, the owner's note 20): the timeline and each
-  // event are phone pages with their own bar, so the apps show one bar and
-  // not the back bar as well. The timeline's leads back to Discover, an
-  // event's to the timeline.
+  // Orthodox History (1.7, the owner's note 20): the front, each age (2.2,
+  // N16) and each event are phone pages with their own bar, so the apps show
+  // one bar and not the back bar as well. The front's leads back to
+  // Discover, an age's and an event's to the front.
   /^\/history$/,
   /^\/history\/[^/]+$/,
+  /^\/history\/ages\/[^/]+$/,
   // The calendar (1.7.1): a phone page with its own bar, whose way back
   // leads to Discover, where its tile is.
   /^\/calendar$/,

@@ -302,6 +302,12 @@ export const AUTHOR_META: Readonly<Record<string, MetaRow>> = {
   "olga-of-kiev": { traditions: ["russian"], era: "byzantine" },
   "vladimir-of-kiev": { traditions: ["russian"], era: "byzantine" },
   "andrew-of-crete": { traditions: ["greek"], era: "councils" },
+  // Saints of Spain and Portugal (docs/plans/update-notes/saints/hispanic-saints.md).
+  "vincent-of-zaragoza": { traditions: ["latin"], era: "early" },
+  "fructuosus-of-tarragona": { traditions: ["latin"], era: "early" },
+  "hermenegild": { traditions: ["latin"], era: "councils" },
+  "leander-of-seville": { traditions: ["latin"], era: "councils" },
+  "pacian-of-barcelona": { traditions: ["latin"], era: "councils" },
 };
 
 /**
@@ -1470,6 +1476,49 @@ export const ENTRIES: Readonly<Record<WorkKey, ReadingEntry>> = {
       t("lent", "The Great Canon is sung in the first week of Great Lent, and whole on Thursday of the fifth", { sections: [[1, 2]] }),
       t("repentance", "The Great Canon, a whole canon of repentance: its irmoi, and Ode 8 of its first part", { sections: [[1, 2]] }),
       t("nativity", "His four hymns at the Praises of Christmas Day", { sections: [[3, 3]] }),
+    ],
+    review: R,
+  },
+  // Saints of Spain and Portugal (docs/plans/update-notes/saints/hispanic-saints.md).
+  "vincent-of-zaragoza/martyrdom-of-vincent": {
+    by: null,
+    about: "vincent-of-zaragoza",
+    form: "life",
+    scope: "complete",
+    themes: [
+      t("suffering", "The deacon bears the rack, the fire and the tiles with a glad face, calling on Christ", { sections: [[4, 6]] }),
+    ],
+    review: R,
+  },
+  "fructuosus-of-tarragona/acts-of-fructuosus": { by: null, about: "fructuosus-of-tarragona", form: "life", scope: "complete", themes: [], review: R },
+  "hermenegild/gregory-on-hermenegild": { by: "gregory-the-dialogist", about: "hermenegild", form: "life", scope: "selections", themes: [], review: R },
+  "leander-of-seville/letters-of-gregory-to-leander": {
+    by: "gregory-the-dialogist",
+    about: "leander-of-seville",
+    form: "letters",
+    scope: "selections",
+    themes: [
+      t("prayer", "Letter I 43: in the storm of his new office he asks his friend to stretch out the hand of his prayer", { sections: [[1, 1]] }),
+      t("suffering", "Letter IX 121: their gout, seen as gifts and not scourges; the Epistle, part V: written in long sickness", { sections: [[3, 3], [8, 8]] }),
+    ],
+    review: R,
+  },
+  "pacian-of-barcelona/discourse-on-baptism": { by: "pacian-of-barcelona", form: "homilies", scope: "complete", themes: [], review: R },
+  "pacian-of-barcelona/exhortation-to-repentance": {
+    by: "pacian-of-barcelona",
+    form: "treatise",
+    scope: "complete",
+    themes: [
+      t("repentance", "The whole treatise calls the sinner to confess, to bear the cure, and to come home to the Father", { sections: [[1, 9]] }),
+    ],
+    review: R,
+  },
+  "pacian-of-barcelona/letters-to-sympronian": {
+    by: "pacian-of-barcelona",
+    form: "letters",
+    scope: "complete",
+    themes: [
+      t("repentance", "Against those who shut the door, he shows from both Testaments that the Church may loose the sins of all who repent", { sections: [[3, 4], [10, 15]] }),
     ],
     review: R,
   },

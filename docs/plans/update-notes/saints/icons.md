@@ -53,6 +53,16 @@ Since January 2, 2027. The saint keeps the picture he has until somebody who kno
 | St. Chrysogonus | December 22 | Dečani, the south choir, about 1350 | Slavonic: St. Chrysogonus | He is young here. The print shows an old man | [CX4K2657](https://www.blagofund.org/Archives/Decani/Church/Pictures/Frescoes/Nave/South_Choir/CX4K2657.html) |
 | St. Niphon of Cyprus | December 23 | Staro Nagoričane, the altar, about 1317 | Greek: St. Niphon, and no more | Nothing to ask | [SNAGORICANE_1_080A6234](https://www.blagofund.org/Archives/StaroNagorichane/Pictures/Interior/Altar_space/Altar_bay/SNAGORICANE_1_080A6234.html) |
 
+## First icons for new saints, in Ven's own test build: 1
+
+The saints of Spain and Portugal have pages since January 2, 2027 (N51), and no reader has seen a picture of them yet. The archive was searched for all fourteen by name.
+
+| Saint | Day | The wall | His name on it | For one who knows | Its page |
+|---|---|---|---|---|---|
+| St. Vincent of Zaragoza | November 11 | Poganovo Monastery, the south choir, finished October 24, 1499 | Slavonic: St. Vincent | He is a young deacon in white, with a cross and a red and gold case, and the top of his head is shaved. St. Victor, whose day is the same, stands beside him, outside the cut | [POGANOVO_1_080A4570](https://www.blagofund.org/Archives/Poganovo/Pictures/Church/Inside/Nave/Southern_choir/POGANOVO_1_080A4570.html) |
+
+He is painted in three more churches: Gračanica, before 1321, young and in the dress of the court ([GRACANICA_3_080A8392](https://www.blagofund.org/Archives/Gracanica/Pictures/Church_Interior/South_Bay/South/Saints_busts/GRACANICA_3_080A8392.html)), and twice at Kučevište, before 1330 and in 1501. None of the other thirteen was found. They stand on the list of what is looked for.
+
 **Found and not used:**
 
 - **St. Anastasius the Persian, January 22.** The painted calendar of Dečani has a saint on his day whose name begins with Anast, [CX4K3313](https://www.blagofund.org/Archives/Decani/Church/Pictures/Menologion_Calendar/January/CX4K3313.html). He is young and wears no monk's dress, and St. Anastasius died a monk. He keeps his print.

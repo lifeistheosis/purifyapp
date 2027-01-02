@@ -102,7 +102,8 @@ describe("what live asks, read from the branch", () => {
   it("asks for the redirects next.config.ts sets, the prayer rope's among them", async () => {
     const rules = (await nextConfig.redirects?.()) ?? [];
     const plain = rules
-      .filter((r) => /^\/[\w\-./]*$/.test(r.source))
+      // Not one that holds for some links to a page alone (`has`): the page itself answers, and that is what live asks.
+      .filter((r) => /^\/[\w\-./]*$/.test(r.source) && !("has" in r))
       .map((r) => ({ from: r.source, to: r.destination, permanent: "permanent" in r ? r.permanent : false }));
     expect(plan.redirects).toEqual(plain);
     // 2.1: the rope is back at a new address, and its old one goes there (his yes of 2026-12-19).

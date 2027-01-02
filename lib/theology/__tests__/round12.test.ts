@@ -31,13 +31,14 @@ describe("round 12, items 14 and 15: History and the Councils", () => {
     expect(councils).not.toContain('<T k="councils.h1" />');
     const history = code("app/(app)/history/page.tsx");
     expect(history).toMatch(/id="history-title"[\s\S]{0,200}<T k="nav.discoverMenu.history" \/>\s*<\/h1>/);
-    expect(history).not.toContain('<T k="study.history.lead" />');
+    // Since 2.2 (N16) its one line stands under the name, and no label over it.
+    expect(history.indexOf('<T k="study.history.lead" />')).toBeGreaterThan(history.indexOf('<T k="nav.discoverMenu.history" />'));
   });
 
   it("open on one quiet line, not a paragraph", () => {
     expect(code("app/(app)/councils/page.tsx")).not.toContain('<T k="study.beyondTheSevenTheEarly" />');
     const history = code("app/(app)/history/page.tsx");
-    expect(history).toContain("study.history.countLine");
+    expect(history.match(/<p[\s>]/g)).toHaveLength(1);
     expect(history).not.toContain('<T k="study.theHistoryTheSourcesAnd" />');
   });
 });

@@ -47,6 +47,13 @@ export const CREDITED_SAINT_PICTURES: Readonly<Record<string, SaintPictureCredit
     deed: "https://creativecommons.org/licenses/by/4.0/",
     source: "https://www.blagofund.org/Archives/StaroNagorichane/Pictures/Interior/Nave/East_columns/SNAGORICANE_1_080A5498.html",
   },
+  "/saints/icons/vincent-of-zaragoza.jpg": {
+    name: "Branko Jovanović, BLAGO Fund",
+    kind: "photograph",
+    licence: "CC BY 4.0",
+    deed: "https://creativecommons.org/licenses/by/4.0/",
+    source: "https://www.blagofund.org/Archives/Poganovo/Pictures/Church/Inside/Nave/Southern_choir/POGANOVO_1_080A4570.html",
+  },
   "/saints/icons/marina-the-great-martyr.v3.jpg": {
     name: "Nenad Vukićević, BLAGO Fund",
     kind: "photograph",

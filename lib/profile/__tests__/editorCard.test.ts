@@ -201,8 +201,8 @@ describe("the strip at the foot, over the choices", () => {
     expect(said(strip({ text: "No", tone: "error" }))[1]).not.toContain("sr-only");
   });
 
-  it("is never wider than itself: at the largest letters a button's words go over two lines", () => {
-    expect(strip({ text: "x", tone: "unsaved", brief: true })).toMatch(/<div class="[^"]*\bmin-w-0 max-w-full\b[^"]*"><button/);
+  it("is never wider than itself: at the largest letters its buttons stand one over the other", () => {
+    expect(strip({ text: "x", tone: "unsaved", brief: true })).toMatch(/<div class="[^"]*\bmin-w-0 max-w-full flex-wrap\b[^"]*"><button/);
   });
 });
 

@@ -53,9 +53,4 @@ with a real count belongs in the speaker map.
 | Label | Times seen |
 |---|---|
 | Thus | 1 |
-| Dionys | 1 |
 | Or | 1 |
-| Paschasius | 1 |
-| Lanfranc | 1 |
-| Dionysius | 1 |
-| Damasc | 1 |

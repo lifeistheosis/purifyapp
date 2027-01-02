@@ -10336,6 +10336,211 @@ export const SAINTS: Saint[] = [
     life: [],
     works: [],
   },
+  {
+    slug: "vincent-of-zaragoza",
+    iconUrl: waits("/saints/icons/vincent-of-zaragoza.jpg"),
+    name: "St. Vincent of Zaragoza",
+    epithet: "Deacon and Martyr · The voice of his bishop",
+    reposed: "304 (Valencia)",
+    feastDays: ["November 11"],
+    pronoun: "his",
+    shortBio:
+      "A deacon of Zaragoza in Spain. His bishop could not speak easily, and Vincent answered the judge for them both. He was tortured and shut in a dark cell. He sang there, and the guards came to believe in Christ.",
+    life: [
+      "Vincent was a deacon, a helper of the bishop at the altar, in the city of Zaragoza in Spain. His bishop, Valerius, had taught him. Valerius could not speak easily. So he gave Vincent the work of teaching the people, and he himself gave his time to prayer. This is told in an old account of Vincent’s death, called his Passion. The Spanish poet Prudentius sang of him too, in a long hymn of about the year 400. Valerius is also named, beside St. Hosius of Cordova, among the bishops of a council at Elvira, near Granada.",
+      "In the days of the Emperor Diocletian, who persecuted the Christians, a governor named Dacian came to Zaragoza. He had Valerius and Vincent led to Valencia in heavy chains, and left them hungry in prison. When he sent for them, he was startled to see how strong they were. He spoke to the bishop first, and Valerius was silent. Vincent asked his bishop if he might answer. Valerius said that he had long ago given him the care of God’s word, and that now he gave him the answer for their faith. Vincent told the judge that they were Christians, and the servants of the one true God.",
+      "Dacian sent the bishop into exile and kept Vincent to be tortured. He was stretched on a rack and torn, and he did not give way. Dacian grew so angry that he had his own men beaten. Then he changed his voice and asked Vincent to have pity on his own youth. Vincent said that he feared this false kindness more than the pain. An iron bed was set over a fire for him, and he went up to it by himself.",
+      "After that he was thrown into a cell where no light came. Broken pots were spread on the floor, so that he could not lie down without being hurt, and nobody was left there to talk to him. The Church tells that the cell filled with light, that the sharp pieces became like soft flowers, and that angels were with him. Vincent sang. The guards looked in through the cracks of the door, and they came to believe in Christ.",
+      "Dacian said that Vincent had won. He had him laid on a soft bed, so that he would heal and could be tortured again. The Christians of the city came in to him. They kissed his feet, dried his wounds, and caught his blood in cloths, to keep at home as something holy. On that bed he died. In another telling he died in the fire.",
+      "Dacian would not let him be buried. The Church tells that a raven kept the birds and a wolf away from his body. Dacian had it sunk in the sea with a millstone, and the sea brought it back. An old widow named Ionica was shown in a dream where it lay in the sand. Later it was laid under the altar of a church outside Valencia. Vincent died in 304. About a hundred years after, St. Augustine preached on his day in Africa, and asked what land of the Empire did not keep it with joy. The Church keeps his day on November 11. The Church of Greece names him on January 22 too.",
+    ],
+    works: [
+      {
+        slug: "martyrdom-of-vincent",
+        title: "The Martyrdom of St. Vincent",
+        subtitle: "Told by Ælfric of Eynsham",
+        year: "About 1000",
+        blurb:
+          "A young deacon of Spain answers the judge for his silent bishop, smiles on the rack, and sings psalms while light fills his dark prison. An English monk tells it about the year 1000. In the public-domain English of 1900.",
+        topics: ["Martyrdom", "Courage", "Persecution", "Diaconate"],
+      },
+    ],
+  },
+  {
+    slug: "fructuosus-of-tarragona",
+    name: "St. Fructuosus of Tarragona",
+    epithet: "Hieromartyr · Bishop of Tarragona · With his deacons Augurius and Eulogius",
+    reposed: "21 January 259 (Tarragona)",
+    feastDays: ["January 21"],
+    see: "Tarragona",
+    pronoun: "his",
+    shortBio:
+      "Bishop of Tarragona in Spain, burned for Christ in 259, and the deacons Augurius and Eulogius with him. When a friend asked to be remembered, he said that he had to keep in mind the whole Church, from East to West.",
+    life: [
+      "Fructuosus was Bishop of Tarragona, a city on the east coast of Spain. Augurius and Eulogius were his deacons, the helpers of a bishop at the altar. The Christians of the city wrote down what happened, with the names of the soldiers and the words of the trial. St. Augustine knew this account, and used it when he preached on their day in Africa.",
+      "In 259 Valerian and Gallienus were emperors, and they had ordered that the gods of Rome be worshiped. On Sunday, January 16, soldiers came to the bishop’s house. He had already gone to his bedroom. He heard their feet, got up and went out to meet them. They told him that the governor was calling him and his deacons. He asked only for leave to put on his shoes. The three were put in prison. The Christians came to comfort him, and begged him not to forget them. On the second day he baptized a man named Rogatian there.",
+      "On Friday they stood before the governor, Aemilian. Fructuosus said that he was a Christian, and that he worshiped the one God, the Maker of heaven and earth. Augurius said that he worshiped God the Almighty. The governor asked Eulogius if he worshiped Fructuosus. Eulogius said no, he worshiped the God of Fructuosus. Then the governor asked Fructuosus if he was a bishop. He said that he was. The governor answered that he had been one, and ordered the three to be burned alive.",
+      "They were led to the amphitheater, the open theater where people were put to death. Many were sad for Fructuosus on the way, since not only the Christians but the pagans of the city loved him. Friends held out to him a cup of spiced wine. He would not drink, for it was a day of fasting, and the hour to end the fast had not come. Augustalis, who read the Scriptures aloud in his church, was in tears and begged to take off his shoes for him. Fructuosus said that he would do it himself. Then a Christian named Felix took his right hand and begged to be remembered. Fructuosus answered in a loud voice, for all to hear, that he had to keep in mind the whole Church, spread from East to West.",
+      "At the gate he told his people that they would still have a shepherd, and that the love and the promise of the Lord could not fail them. What they saw now was only the weakness of one hour. The fire was lit. When it had burned through the ropes on their hands, the three knelt down, held out their arms like the Cross, and prayed until they died.",
+      "The Church tells that two Christians of the governor’s own house, Babylas and Mygdonius, saw the three go up to heaven with crowns on their heads. They called the governor, but he could not see it. That night the people came and put out the last of the fire with wine. They gathered the ashes, and each kept some out of love. Fructuosus appeared to them and told them to bring it all together and bury it in one place. Fructuosus and his deacons died on January 21, 259, and the Church keeps their day on January 21.",
+    ],
+    works: [
+      {
+        slug: "acts-of-fructuosus",
+        title: "The Acts of St. Fructuosus",
+        subtitle: "And of Augurius and Eulogius, his deacons",
+        year: "After 259",
+        blurb:
+          "How the bishop of Tarragona in Spain and his two deacons were arrested, questioned and burned for their faith in 259. A Christian whose name is not known wrote it down. St. Augustine knew these Acts. In the public-domain English of 1927.",
+        topics: ["Martyrdom", "Persecution", "Courage"],
+      },
+    ],
+  },
+  {
+    slug: "hermenegild",
+    name: "St. Hermenegild of Spain",
+    epithet: "Martyr · Prince of the Goths",
+    reposed: "585 or 586 (Spain)",
+    feastDays: ["November 1"],
+    pronoun: "his",
+    shortBio:
+      "The elder son of the king of the Goths in Spain. He left the Arian faith and rose against his father. In prison, on the night of Pascha, he refused communion from an Arian bishop, and he was killed.",
+    life: [
+      "In the sixth century the Goths ruled Spain, and Leovigild was their king. Hermenegild was the elder of his two sons. The king and his people were Arians. They believed that the Son of God was made, and that He is not God as the Father is.",
+      "Hermenegild married Ingund, the daughter of a king of the Franks. She was not an Arian. A bishop of that time, Gregory of Tours, in what is now France, tells that the queen of the Goths tried to have her baptized a second time, as an Arian. The queen was Hermenegild’s stepmother and Ingund’s own grandmother. Ingund said that one baptism was enough, and the queen beat her and had her thrown into a pool. Then the king gave the young couple a city to rule. There Hermenegild left the Arians and came to the Orthodox faith. Gregory of Tours says that Ingund led him to it. St. Gregory the Great says that it was St. Leander, Bishop of Seville.",
+      "Then came a war. Gregory of Tours says that the king looked for a way to destroy his son. Hermenegild saw this, rose against him, and joined the army of the Emperor in Constantinople, which was then at war in Spain. Two writers who lived in Spain, John of Biclaro and St. Isidore of Seville, blame him for it and call him a rebel. His father shut him up in Seville with an army around it. He also paid the Emperor’s general to give his son no help. When all was lost, Hermenegild fled into a church. His brother swore to him that nobody would shame him. Then the king came in, and Hermenegild fell at his feet. His father kissed him, led him to the camp, took away his royal clothes and sent him into exile.",
+      "St. Gregory the Great had the rest from people who came from Spain, and he wrote it down some years later. He does not speak of the war. He tells that Hermenegild lay in prison with irons on his neck and hands. He wore a shirt of rough hair and prayed to God to comfort him. On the night of Pascha his father sent an Arian bishop to give him communion. If he took it, he would have his father’s love again. Hermenegild would not take it, and he rebuked the bishop. In his anger the king sent men to the prison, and they killed his son with an axe.",
+      "St. Gregory tells that singing was heard in the night beside his body, and that some said they saw lamps burning there. The king was sorry. He knew that his son’s faith was true, but he feared his people. When he was dying, he asked St. Leander to do for his other son, Reccared, what he had done for Hermenegild. Reccared became king. He left the Arians, and the people of the Goths came with him. St. Gregory says that it would not have happened if Hermenegild had not died for the truth. One grain fell into the earth, and a great harvest came up.",
+      "John of Biclaro says only that a man named Sisbert killed him in Tarragona, and not why. Hermenegild died in 585 or 586. The Church keeps his day on November 1.",
+    ],
+    works: [
+      {
+        slug: "gregory-on-hermenegild",
+        title: "St. Gregory on St. Hermenegild",
+        subtitle: "A chapter of the Dialogues",
+        year: "593",
+        blurb:
+          "At Pascha a young king in Spain would not take communion from an Arian bishop, for the Arians said that the Son of God was created. He was killed for it, and his brother then led the whole people to the faith of the Church. In the English of 1608.",
+        topics: ["Martyrdom", "Arianism", "Conversion"],
+      },
+    ],
+  },
+  {
+    slug: "leander-of-seville",
+    name: "St. Leander of Seville",
+    epithet: "Bishop of Seville · Brother of St. Isidore · Friend of St. Gregory the Great",
+    reposed: "c. 600",
+    feastDays: ["February 27"],
+    see: "Seville",
+    pronoun: "his",
+    shortBio:
+      "Bishop of Seville and brother of St. Isidore. He was driven into exile for the faith, and became a close friend of St. Gregory the Great. Through him the Goths of Spain left the Arian faith for the Orthodox.",
+    life: [
+      "Leander was the son of a man named Severian, from the land of Cartagena in the southeast of Spain. He was a monk, and then he was made Bishop of Seville. His brother St. Isidore, who was bishop there after him, wrote a short chapter about him. He says that Leander spoke gently, had a fine mind, and was known to all for his life and his teaching.",
+      "The Goths who ruled Spain were Arians. They believed that the Son of God was made, and that He is not God as the Father is. St. Gregory the Great tells that the king’s son, Hermenegild, came to the Orthodox faith through Leander. The king, Leovigild, persecuted Leander. In exile Leander wrote two books against the teaching of the Arians.",
+      "He was once sent to Constantinople, which is Istanbul in Turkey today, on a matter that touched the faith of the Goths. There he met Gregory, who was not yet Pope, but the envoy of the Church of Rome. They became friends. Gregory told him all that troubled him about himself, and how long he had put off becoming a monk. Many of Gregory’s monks had come with him. They asked him to explain the Book of Job to them, and Leander pressed him to do it. So Gregory began his great work on Job, and later he wrote to Leander that he had written it for him.",
+      "St. Gregory tells that the king had Hermenegild killed in prison, because he would not take communion from an Arian bishop. Later the king was sorry. He knew that his son’s faith was true, but he feared his own people. When he was dying, he asked Leander to guide his other son, Reccared. Reccared became king and left the Arians, and his people came with him. In 589, at a council of bishops in Toledo, the Goths were joined to the Church. John of Biclaro, who lived in Spain then, says that most of the council’s work was done by Leander and an abbot named Eutropius. St. Isidore says that it was Leander’s faith and hard work that brought them back.",
+      "Three letters of St. Gregory to Leander are still read. In one of them Gregory has not been Pope for long, and he is weary. He says that he is steering an old and rotten ship through a storm, and asks Leander to hold out to him the hand of his prayer. In another he writes that both of them have gout, a sickness that gives great pain in the joints. With that letter he sent a pallium, a band that a bishop wears over his shoulders at the Liturgy. He said that he would not tell Leander how to live, because Leander’s life had gone ahead of his words.",
+      "Leander wrote a book for his sister Florentina on how a nun should live. He wrote prayers for all the Psalms and sweet music for the services, and a letter to a brother of his, saying that nobody should fear death. He died about the year 600, while Reccared was king. The Church keeps his day on February 27. The Orthodox bishops of Spain and Portugal keep him on March 13.",
+    ],
+    works: [
+      ...waitsForAWord({
+        slug: "letters-of-gregory-to-leander",
+        title: "Letters to St. Leander",
+        subtitle: "From St. Gregory the Great, his friend",
+        year: "591 to 599",
+        blurb:
+          "Three letters of St. Gregory the Great to his friend St. Leander, and the long one that opens his book on Job. He tells how they met in Constantinople, and asks for his prayers. In the public-domain English of 1844 to 1898.",
+        topics: ["Brotherhood", "Prayer", "Episcopate", "Scripture"],
+      }),
+    ],
+  },
+  {
+    slug: "eulalia-of-barcelona",
+    name: "St. Eulalia of Barcelona",
+    epithet: "Virgin Martyr · A girl of Barcelona",
+    reposed: "c. 304 (Barcelona)",
+    feastDays: ["August 22"],
+    pronoun: "her",
+    shortBio:
+      "A girl of Barcelona who left home at the first cockcrow, told nobody, and walked to the city to tell the judge that he was wrong to persecute the Christians. She died under torture, and snow fell and covered her.",
+    life: [
+      "Eulalia was a girl of Barcelona, in Spain. Her story stands in an old account kept in the monastery of Silos. Nobody knows who wrote it. It says that she lived with her parents on a small farm outside the city. She had gathered other girls around her, and every day they sang hymns to God in a little room apart. Her parents loved her dearly, for she was humble, and wise beyond her years.",
+      "In the days of the Emperor Diocletian a judge named Dacian came to the city. He offered sacrifice to the gods, and he had the Christians sought out so that they would do the same. When Eulalia heard of it she was glad, and thanked Christ that what she longed for was near. Her friends wondered at this, for she always told them what was in her heart. This time she told nobody, not even her parents. At the first cockcrow, when all were asleep, she left the house. She walked alone to the city.",
+      "Dacian was sitting on the judge’s seat in the open square. Eulalia pushed through the crowd. She told him that God is above him and above his emperors, and that he was wrong to force people to sacrifice to other gods. He was astonished, and asked who she was. She said that she was Eulalia, a servant of the Lord Jesus Christ. He had her beaten. Then he told her to say that she had not known how great a judge’s power was, and she would be forgiven. Eulalia said that she could not lie, that the power of any man ends, as the man himself does, and that only the power of Christ has no end.",
+      "She was tortured, and she prayed all the while. When burning torches were held to her, the fire turned back on the men who held them, and they fell down in fear. She asked Christ to take her to Himself, and she died. The Church tells that a white dove flew up from her mouth. Dacian left her body hanging on a cross, with guards around it. Then snow came down and covered her.",
+      "Many people came to see it. Her parents and her friends ran there too, weeping and glad at once. On the third night some Christians took her body away, and the guards did not notice. They wrapped it in linen with spices. One of them, Felix, had stood firm with her in the faith. He said to her that she had won the crown before him. The old account says that she smiled. Then they sang a psalm and buried her.",
+      "Little is sure about her. Mérida, in the west of Spain, has a martyr of the same name, kept on December 10, whose story is much like hers. Many scholars think that there was only one Eulalia. The Church honors both. About the year 656 a man named Quiricus, perhaps the Bishop of Barcelona, wrote a hymn about her and gave the place of her tomb to monks. In 877, after the people had fasted for three days, her body was found. Eulalia died about 304. The Church keeps her day on August 22. The Orthodox bishops of Spain and Portugal keep her on February 12.",
+    ],
+    works: [],
+  },
+  {
+    slug: "pacian-of-barcelona",
+    name: "St. Pacian of Barcelona",
+    epithet: "Bishop of Barcelona · Teacher of baptism and repentance",
+    reposed: "Between 379 and 392",
+    feastDays: ["March 9"],
+    see: "Barcelona",
+    pronoun: "his",
+    shortBio:
+      "Bishop of Barcelona in the fourth century. Against people who said that the Church could not forgive grave sins after baptism, he wrote that she can. He said that Christian was his name, and Catholic his surname.",
+    life: [
+      "Pacian was Bishop of Barcelona, in Spain, in the fourth century. St. Jerome wrote about him soon after his death, in a book on the writers of the Church. He says that Pacian’s speech was pure and that his life was as good as his speech. Pacian had been married. The Church of Greece tells that his wife died, and that he then gave himself to the Church. They had a son, Dexter, who rose to one of the highest posts in the Empire and was a Christian. It was Dexter who asked St. Jerome to write that book.",
+      "Three letters of Pacian are left, with a call to repentance and a sermon on baptism. The letters are to a man named Sympronian, who belonged to the followers of Novatian. These people said that the Church could not forgive someone who had sinned gravely after baptism. Sympronian also asked why Christians were called Catholic, since nobody had that name in the time of the Apostles.",
+      "Pacian answered him as a brother. He wrote that Christian was his name, and Catholic his surname. His name said what he was. His surname showed which people he belonged to, now that so many groups called themselves Christian. The word is Greek. Pacian wrote that it means one everywhere, or, as others say, obedient in all that God commands. It is the word of the Creed: one, holy, catholic, and apostolic Church. Many people use it now as the name of one Church, but Pacian meant the whole Church of Christ, one in every land.",
+      "On forgiveness he wrote that he wished nobody would ever need it after baptism. But medicine is for the sick, he said, and it was God Himself who gave this one. Nobody should be so hard as to forbid it. He also wrote a book against a wild pagan feast of the New Year. The feast was called The Deer, and so was the book. It is lost. He said himself that it had gone badly. It seemed to him that by blaming the feast he had taught people how to keep it.",
+      "His call to repentance ends with the sheep that was lost. The Shepherd carries it home on His shoulders, and it is not heavy to Him, and the angels are glad over one sinner who comes back. In his sermon on baptism he speaks above all to those who are about to be baptized. He tells them that he does not want to show off with fine words, but to be understood. Death came to all people from Adam, he says, and life comes from Christ to all who are born again in Him.",
+      "Pacian died very old, while Theodosius was emperor, by the year 392. The Church of Greece gives the year 390. The Church keeps his day on March 9.",
+    ],
+    works: [
+      ...waitsForAWord({
+        slug: "discourse-on-baptism",
+        title: "Discourse on Baptism",
+        subtitle: "To the faithful and the catechumens",
+        year: "Before 392",
+        blurb:
+          "St. Pacian, bishop of Barcelona, tells those about to be baptized what man was before, what Christ did for him, how we are born again of Christ and the Church, and why we are washed only once. In the public-domain English of 1844.",
+        topics: ["Baptism", "Christ", "The Church"],
+      }),
+      ...waitsForAWord({
+        slug: "exhortation-to-repentance",
+        title: "Exhortation to Repentance",
+        subtitle: "On confessing, and coming home to the Father",
+        year: "Before 392",
+        blurb:
+          "St. Pacian asks those who hide their sins to confess, as the sick show a wound to the doctor. He tells of David and Daniel, warns while there is time, and ends with heaven's joy over one who returns. In the public-domain English of 1844.",
+        topics: ["Repentance", "Forgiveness", "Mercy"],
+      }),
+      ...waitsForAWord({
+        slug: "letters-to-sympronian",
+        title: "Letters to Sympronian",
+        subtitle: "Three letters on the Church and on pardon",
+        year: "Before 392",
+        blurb:
+          "Three letters to a man who held that the Church may not forgive grave sins. St. Pacian answers that Christ gave her that power, and says what Catholic meant for the one undivided Church: \"Christian is my name, but Catholic my surname.\"",
+        topics: ["The Church", "Repentance", "Forgiveness", "Unity"],
+      }),
+    ],
+  },
+  {
+    slug: "eulogius-of-cordoba",
+    name: "St. Eulogius of Córdoba",
+    epithet: "Hieromartyr · Priest of Córdoba · With St. Leocritia",
+    reposed: "11 March 859 (Córdoba)",
+    feastDays: ["March 11"],
+    pronoun: "his",
+    shortBio:
+      "A priest of Córdoba under Muslim rule. He wrote down the lives of the martyrs of his city and defended them when other Christians did not. He hid Leocritia, a girl baptized in secret, and both were beheaded in 859.",
+    life: [
+      "Eulogius was a priest of Córdoba, in the south of Spain, in the ninth century. Muslim rulers held the city then, and the Christians kept their faith and paid a tax. He came from a noble Christian family and was a teacher. Once he traveled north to the monasteries near Pamplona, and brought home rare books, such as St. Augustine’s City of God. Alvar, his friend since their school days, wrote his life.",
+      "In 850 hard years began. By law, whoever spoke against Muhammad, the prophet of the Muslims, was put to death, and so was a Muslim who became a Christian. Some Christians were accused of this. Others went to the judge of their own will and broke that law. They were beheaded. A bishop named Reccafred took the side of the rulers and had many priests of Córdoba locked up. In 852 a council of bishops there forbade anyone to offer himself to death.",
+      "Eulogius stood by the martyrs. In 851 he was locked up too. Two young women, Flora and Mary, were prisoners then, and he wrote to give them courage. They were beheaded on November 24, and five days later he was set free. Some said that these were no true martyrs: they had gone to death by themselves, and the men who killed them also worshiped one God. Eulogius wrote down their lives and defended them.",
+      "Later the bishops near Toledo chose Eulogius as their archbishop, but he was kept from going. In Córdoba lived Leocritia, a girl from a noble Muslim family. A woman of her family had taught her about Christ when she was small, and she was baptized in secret. When she began to show her faith, her parents beat her day and night. She dressed as if for a family wedding and fled to Eulogius and his sister Anulo. He hid her in one house after another, and at night he prayed for her on the floor of his church. One night she came to see Anulo, whom she loved, and could not leave before it was light. Somebody told the judge.",
+      "Soldiers took them both. The judge asked Eulogius in anger why he had kept the girl. He said that a priest may not turn away anyone who asks for the light of faith, and that he would gladly teach the judge too. The judge called for the whip, and Eulogius then spoke against Islam. At the king’s council a man who knew him well begged him to say one word to save his life, and to keep his faith afterward where he liked. Eulogius smiled. He said that if the man knew what waits for the faithful, he would give up his own high place. Then he began to tell them of the Gospel, and they ordered his death.",
+      "On the way a servant of the palace struck him on the cheek. Eulogius turned the other one, and the man struck that too. Eulogius knelt, made the sign of the cross and was beheaded, on March 11, 859. Leocritia was promised many things if she would turn back. She would not, and four days later she was beheaded. The Church keeps their day on March 11. The Orthodox bishops of Spain and Portugal keep Leocritia on March 15.",
+    ],
+    works: [],
+  },
 ];
 
 export function getSaint(slug: string): Saint | null {

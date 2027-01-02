@@ -8,6 +8,8 @@ Small scripts made on the way and not cited in the record. Kept as they were; th
 | The same of another tree, such as the short line's | `TREE=<folder> expl.sh <name>` |
 | Run a walk on one of the exports | `fx <export> <walk> [what it takes]` |
 | Commit with the trailer; stage only the hunks of one note | `ci.sh`, `hunks.py` |
+| Lay a walk's pictures side by side on one sheet, each with its name | `sheet.py <out> <width> <how many in a row> <pictures>` |
+| See that the profile editor's last button ends above its Save bar | `editor-end.mjs` |
 | Push from a tree of its own while the work goes on, and again if another chat pushed meanwhile | `push.sh` |
 | Look at the mended pages at 390, 800 and 1032, in Arabic and in Light | `wide.mjs`, `widetoday.mjs` |
 | Picture one page, or say what it holds | `see.mjs`, `what.mjs` |
