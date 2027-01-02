@@ -53,12 +53,15 @@ describe("the reminders", () => {
 
   it("say today and tomorrow in one line for his phone, or nothing when nothing is due", () => {
     expect(todayPush({ needs: [], tomorrow: [] })).toBeNull();
-    expect(todayPush({ needs: [{ text: "The board message", when: "today" }], tomorrow: [] })).toBe("Today: The board message.");
-    expect(todayPush({ needs: [], tomorrow: ["2.0 sent to the stores"] })).toBe("Tomorrow: 2.0 sent to the stores.");
+    expect(todayPush({ needs: [{ text: "The board message", when: "today" }], tomorrow: [] })).toBe("Today: the board message.");
+    // A release's step is said as its own page says it, with the release named (lib/admin/needWords.ts).
+    expect(todayPush({ needs: [], tomorrow: [{ text: "2.1 drop: with the store submissions", when: null, rule: "drop:2.1:m:submit" }] })).toBe(
+      "Tomorrow: Purify 2.1 (store texts, then submit both builds).",
+    );
     expect(
       todayPush({
         needs: ["A", "B", "C"].map((text) => ({ text, when: null })),
-        tomorrow: ["D"],
+        tomorrow: [{ text: "D", when: null }],
       }),
     ).toBe("Today: A; B, and 1 more. Tomorrow: D.");
   });

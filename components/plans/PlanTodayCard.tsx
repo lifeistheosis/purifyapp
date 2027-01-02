@@ -22,6 +22,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { PREMIUM_CHIP } from "@/components/premium/PremiumUI";
 import { ChevronDown } from "@/components/ui/icons/ChevronDown";
 import { cn } from "@/lib/cn";
+import { textDir } from "@/lib/i18n/textDir";
 import type { DayGuide } from "@/lib/plans/guide";
 
 /** Where a mark in the day's intro leads: its verse, under the card. */
@@ -65,6 +66,8 @@ export function PlanTodayCard({
         </h2>
         {guide?.intro ? (
           <p
+            lang={guide.introLang}
+            dir={textDir(guide.introLang)}
             className="mt-3 max-w-[60ch] font-sans text-ui leading-[1.65] text-quiet"
             // A number in the intro leads to its line, which is folded under
             // the card: it is opened before the browser goes to it.

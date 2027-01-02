@@ -9,7 +9,8 @@
 //
 // Sourcing was its own view of this page; its old bookmark (#tab=sourcing)
 // lands here and opens it (lib/admin/pages.ts RETIRED_VIEWS,
-// lib/admin/handoff.ts).
+// lib/admin/handoff.ts). #tab=marketplace opens the Marketplace: the email of
+// a store that asks to open leads there (lib/email/ownerLetters.ts).
 
 import { useState } from "react";
 
@@ -34,7 +35,7 @@ const ALSO: { id: Exclude<Part, "list">; name: string; line: string }[] = [
 ];
 
 export function ShopHubTab() {
-  const [part, setPart] = useState<Part>(() => (takeInitialTab(["sourcing"]) === "sourcing" ? "sourcing" : "list"));
+  const [part, setPart] = useState<Part>(() => (takeInitialTab(["sourcing", "marketplace"]) as "sourcing" | "marketplace" | null) ?? "list");
   if (part === "list") return <ProductsPanel also={ALSO.map((a) => ({ name: a.name, line: a.line, onOpen: () => setPart(a.id) }))} />;
   return (
     <div className="space-y-5">

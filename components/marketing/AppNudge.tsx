@@ -83,6 +83,8 @@ const TASK_PATHS = [
   // pop-up in front of that would stand between a reader and their gift. Once
   // it is claimed, the page itself offers the store.
   "/gift",
+  // A friend's invitation (N28): the page offers the app itself, at its end.
+  "/come",
   "/admin",
   "/owner",
 ];

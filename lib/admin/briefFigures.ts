@@ -14,6 +14,7 @@ import { litNow } from "@/lib/onboarding/flags";
 import { getAkathist } from "@/lib/prayers/akathists";
 import { getHour } from "@/lib/prayers/hours";
 import { RULES } from "@/lib/prayers/rules";
+import { saintCardOf } from "@/lib/email/saintCard";
 import { getSaint } from "@/lib/saints/saints";
 import { groupMisses, type MissRow } from "@/lib/search/missGroups";
 import { paidTotals, refundsByOrder } from "@/lib/shop/partialRefunds";
@@ -154,13 +155,16 @@ async function readMoney(admin: SupabaseClient, span: BriefSpan, plus: PlusRead)
 // ── What readers opened ────────────────────────────────────────────────
 
 /** A path as a saint, a prayer or a chapter, with its title; null for anything else. */
-export function openedTitle(path: string): { group: keyof Opened; label: string } | null {
+export function openedTitle(path: string): { group: keyof Opened; label: string; picture?: string } | null {
   const clean = screenPath(path);
   const segs = clean.split("/").filter(Boolean);
   switch (screenOf(clean)) {
     case "saint": {
       const saint = getSaint(segs[1] ?? "");
-      return saint ? { group: "saints", label: saint.name } : null;
+      if (!saint) return null;
+      // Its own picture beside it, where that may stand in an email without a line naming its maker.
+      const picture = saintCardOf(saint.slug).picture;
+      return { group: "saints", label: saint.name, ...(picture ? { picture } : {}) };
     }
     case "bible-chapter": {
       const book = getBook(segs[1] ?? "");
@@ -200,14 +204,16 @@ export function topOpened(rows: readonly { session_id: string; path: string }[],
     set.add(r.session_id);
   }
   const groups: Record<keyof Opened, Map<string, number>> = { saints: new Map(), prayers: new Map(), chapters: new Map() };
+  const pictures = new Map<string, string>();
   for (const [path, set] of readers) {
     const t = openedTitle(path);
     if (!t) continue;
     groups[t.group].set(t.label, (groups[t.group].get(t.label) ?? 0) + set.size);
+    if (t.picture) pictures.set(t.label, t.picture);
   }
   const top = (m: Map<string, number>): Ranked[] =>
     [...m.entries()]
-      .map(([label, count]) => ({ label, count }))
+      .map(([label, count]): Ranked => (pictures.has(label) ? { label, count, picture: pictures.get(label) } : { label, count }))
       .sort((a, b) => b.count - a.count || (a.label < b.label ? -1 : 1))
       .slice(0, each);
   return { saints: top(groups.saints), prayers: top(groups.prayers), chapters: top(groups.chapters) };
@@ -323,10 +329,8 @@ async function readErrors(admin: SupabaseClient, span: BriefSpan): Promise<Got<E
   const top = groupErrors(res.data, 3).map((g) => {
     const where = g.route ?? g.page;
     const message = scrubLine(g.message, 90);
-    return {
-      label: `${SOURCE_WORD[g.source] ?? g.source}${where ? ` (${where})` : ""}${message ? `: ${message}` : ""}`,
-      count: g.count,
-    };
+    const seen = `${SOURCE_WORD[g.source] ?? g.source}${where ? `, ${where}` : ""}`;
+    return message ? { label: message, under: seen, count: g.count } : { label: seen, count: g.count };
   });
   return { total: res.data.length, top };
 }

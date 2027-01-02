@@ -146,6 +146,8 @@ describe("admin pages", () => {
     expect(pageOf("sourcing")).toBeNull();
     expect(landingOf("fulfillment")).toEqual({ tab: "orders" });
     expect(landingOf("sourcing")).toEqual({ tab: "shop" });
+    // The Catalogue's Marketplace, which an email to him opens (lib/email/ownerLetters.ts).
+    expect(landingOf("marketplace")).toEqual({ tab: "shop" });
     // One list of orders (r3-16 pick B); since 2026-11-10 the carts' two
     // views sit beside it (A12.5), and Fulfillment still lands on the list.
     expect(pageOf("orders")?.views.map((v) => v.tab)).toEqual(["orders", "carts", "abandoned"]);

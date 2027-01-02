@@ -127,7 +127,7 @@ export default async function HeresyProfilePage({
       <LeafPage
         kind="heresy"
         up={{ href: "/heresies", label: "discover.tile.heresies" }}
-        mark={<LeafGlyph icon={Scroll} carry={`heresy:${h.slug}`} />}
+        mark={<LeafGlyph icon={Scroll} />}
         name={h.name}
         nameLang="en"
         line={h.era}

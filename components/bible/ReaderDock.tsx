@@ -31,7 +31,7 @@
 // controls, so the two never disagree about whether the reader is away.
 
 import Link from "next/link";
-import { useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { AmbienceButton } from "@/components/player/AmbienceButton";
@@ -50,9 +50,10 @@ import { textDir } from "@/lib/i18n/textDir";
 import { noteCarryFrom } from "@/lib/player/carry";
 import { openNowPlaying } from "@/lib/player/sheet";
 import { minutesLeft, useSleepTimer } from "@/lib/player/sleep";
-import { nextSpeed, saveSpeed, speedText } from "@/lib/player/speed";
+import { SPEEDS, nextSpeed, saveSpeed, speedText } from "@/lib/player/speed";
 import { playingOf } from "@/lib/player/steps";
 import { pause, play, setRate, usePersistentAudio } from "@/lib/prayers/persistentAudioStore";
+import { emWidth } from "@/lib/reading/coverText";
 import { noteFootMoved } from "@/lib/ui/scrollAway";
 
 /**
@@ -64,10 +65,9 @@ export type DockStep = { href: string } | { onGo: () => void } | null;
 
 /** The class on <html> while the dock stands at the reader's foot (app/globals.css). */
 export const DOCK_CLASS = "has-reader-dock";
-/** The card at rest, its two rows (globals.css, .reader-dock), and its chapter's row on one line. */
+/** The card at rest, its two rows, and the least it is (globals.css, .reader-dock). */
 const CARD_PX = 112;
-const CHAPTER_ROW_PX = 32;
-/** The card's height when a long name makes it taller (globals.css, registered as not inherited). */
+/** The card's height where its rows make it taller (globals.css, registered as not inherited). */
 const CARD_H = "--reader-dock-card-h";
 /** The pill's height (globals.css, .reader-dock). */
 const PILL_PX = 52;
@@ -139,7 +139,7 @@ export function ReaderDock({
   const [busy, setBusy] = useState(false);
   const surfaceRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLDivElement>(null);
-  const chapterRowRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
 
   // The page makes room for the card at its foot, the way out of focus
   // stands over the pill, and the reader's plates stay while it plays
@@ -156,22 +156,23 @@ export function ReaderDock({
     };
   }, []);
 
-  // The card's height: its two rows at rest (CARD_PX), and as much again as
-  // the chapter's row grows past its one line (its own min-height, which is
-  // in rem and follows the app's type size: 34px at 17) when a long name
-  // sends its controls down a line. Written only then, and only on the two
-  // that read it: the card, and the page's foot, which keeps the card's room
-  // (globals.css, --reader-dock-room). Never on <html>: a value there is
-  // every element's, and writing it restyled the whole page as the dock
-  // arrived (Updates 98l, a work's Listen tap).
+  // The card is as tall as its own rows, and never less than CARD_PX: a long
+  // name sends the chapter's controls down a line, and larger letters make
+  // each row taller. So nothing in it can fall out of it, whatever is known
+  // here. The two that stand for it are told its height: its box, whose
+  // ground takes it from there, and the page's foot, which keeps the card's
+  // room (globals.css, --reader-dock-room). Written only past CARD_PX, and
+  // never on <html>: a value there is every element's, and writing it
+  // restyled the whole page as the dock arrived (Updates 98l, a work's
+  // Listen tap).
   useLayoutEffect(() => {
-    const row = chapterRowRef.current;
+    const card = cardRef.current;
     const surface = surfaceRef.current;
-    if (!row || !surface) return;
+    if (!card || !surface) return;
     let held: HTMLElement[] = [];
     const measure = () => {
-      const oneLine = parseFloat(getComputedStyle(row).minHeight) || CHAPTER_ROW_PX;
-      const px = Math.ceil(CARD_PX + Math.max(0, row.getBoundingClientRect().height - oneLine - 0.5));
+      // As laid out: drawn in to its pill it is the same card, only drawn smaller, and a name that changes meanwhile counts.
+      const px = Math.max(CARD_PX, card.offsetHeight);
       // The card's ground shrinks onto the pill by this much in height (globals.css, .reader-dock).
       surface.style.setProperty("--reader-dock-sy", (PILL_PX / px).toFixed(4));
       const want = px === CARD_PX ? [] : [surface, ...document.querySelectorAll<HTMLElement>(FOOT_ROOM)];
@@ -186,7 +187,7 @@ export function ReaderDock({
     measure();
     if (typeof ResizeObserver === "undefined") return clear;
     const observer = new ResizeObserver(measure);
-    observer.observe(row);
+    observer.observe(card);
     return () => {
       observer.disconnect();
       clear();
@@ -212,6 +213,10 @@ export function ReaderDock({
     return () => observer.disconnect();
   }, []);
 
+  // The chapter's number, a word of the name's own run.
+  const after = number === undefined ? "" : ` ${number}`;
+  // The name's longest word, with the number that follows it: how large the name may be drawn and keep its words whole.
+  const widest = { "--word": (Math.max(...name.split(/\s+/).map((word) => emWidth(word, "sans"))) * 1.06 + emWidth(after, "sans")).toFixed(2) } as CSSProperties;
   const played = audio.duration > 0 ? Math.min(1, Math.max(0, audio.currentTime / audio.duration)) : 0;
   const trackName = audio.title ?? t("prayers.nowPlaying");
   const openLabel = `${t("prayers.nowPlaying")}: ${audio.title ?? ""}`;
@@ -225,6 +230,7 @@ export function ReaderDock({
   // Speed is a chapter read aloud's alone, as in Now Playing (lib/player/speed.ts).
   const speedShown = playingOf(audio.src)?.kind === "chapter";
   const speed = speedText(audio.rate, locale);
+  const longestSpeed = SPEEDS.map((s) => speedText(s, locale)).reduce((a, b) => (b.length > a.length ? b : a));
   const total = audio.duration > 0 ? `/ ${clock(audio.duration)}` : null;
   const timerMinutes = sleep.kind === "minutes" ? minutesLeft(sleep) : null;
   const timerLabel =
@@ -269,16 +275,16 @@ export function ReaderDock({
               ground, the card and the pill on its own ground stand at its foot. */}
           <div ref={surfaceRef} data-covered={covered ? "" : undefined} className="reader-dock pointer-events-none relative">
             <div aria-hidden className={cn("reader-dock-ground absolute inset-x-0 bottom-0", DOCK_GROUND)} />
-            <div className="reader-dock-card absolute inset-x-0 bottom-0 flex h-[var(--reader-dock-card-h,112px)] flex-col overflow-hidden rounded-[24px] px-3.5 pb-[5px] pt-3">
+            <div ref={cardRef} className="reader-dock-card absolute inset-x-0 bottom-0 flex min-h-[112px] flex-col overflow-hidden rounded-[24px] px-3.5 pb-px pt-3">
               {/* The player: the cover, the title over how far it has
                   played, the sound's own button, where the pill had it a
                   moment ago, and Play or Pause. */}
-              <div className="flex h-[46px] shrink-0 items-center gap-3">
+              <div className="flex min-h-[46px] shrink-0 items-center gap-3">
                 <button
                   type="button"
                   onClick={openFromCover}
                   aria-label={openLabel}
-                  className="tap-press flex h-full min-w-0 flex-1 items-center gap-3 text-start"
+                  className="tap-press flex min-h-[46px] min-w-0 flex-1 items-center gap-3 self-stretch text-start"
                 >
                   <CoverArt src={audio.art} fallback={audio.artFallback} size={46} className="size-[46px] shrink-0 rounded-[11px]" />
                   <span className="min-w-0 flex-1">
@@ -308,8 +314,11 @@ export function ReaderDock({
                   2026-11-12: "1 Corinthians" and twelve more ended in an
                   ellipsis beside Listen). When it and the controls do not
                   fit on one line, the controls go down a line and the card
-                  grows with it (--reader-dock-card-h, measured below). */}
-              <div ref={chapterRowRef} className="mt-1.5 flex min-h-8 shrink-0 flex-wrap items-center justify-between gap-x-2 font-sans text-ui">
+                  grows with it. The two lines stand a finger apart (44px
+                  from one to the next), so neither's buttons reach into the
+                  other's. The first arrow and the timer stand under the
+                  cover's edge and Play's, each with its own 8px round it. */}
+              <div className="reader-dock-row -mx-2 mt-1.5 flex min-h-8 shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-2.5 font-sans text-ui">
                 <span className="flex min-w-0 max-w-full items-center">
                   {turns ? <DockArrow target={prev} label={prevLabel} back /> : null}
                   {onPick ? (
@@ -318,25 +327,29 @@ export function ReaderDock({
                       aria-haspopup="dialog"
                       onClick={onPick}
                       aria-label={pickLabel}
-                      className="tap-press hit-44 flex min-h-8 min-w-0 items-center px-1 text-start font-semibold leading-tight text-paper"
+                      className="reader-dock-name tap-press hit-44 flex min-h-8 min-w-0 items-center px-1 text-start font-semibold leading-tight text-paper"
+                      style={widest}
                     >
-                      <span lang={nameLang} dir={textDir(nameLang)} className="min-w-0 [overflow-wrap:anywhere]">{name}</span>
-                      {number !== undefined ? <span className="ms-1 shrink-0 tabular-nums">{number}</span> : null}
+                      {/* One run of words: the number follows the name's last word, on whichever line that stands. */}
+                      <span className="min-w-0">
+                        <span lang={nameLang} dir={textDir(nameLang)} className="min-w-0 [overflow-wrap:anywhere]">{name}</span>
+                        {number !== undefined ? <span className="tabular-nums">{after}</span> : null}
+                      </span>
                     </button>
                   ) : (
                     // A text with no parts to turn: its name alone, in the chapter's place.
-                    <span lang={nameLang} dir={textDir(nameLang)} className="flex min-h-8 min-w-0 items-center px-1 text-start font-semibold leading-tight text-paper [overflow-wrap:anywhere]">
+                    <span lang={nameLang} dir={textDir(nameLang)} className="reader-dock-name flex min-h-8 min-w-0 items-center px-1 text-start font-semibold leading-tight text-paper [overflow-wrap:anywhere]" style={widest}>
                       {name}
                     </span>
                   )}
                   {turns ? <DockArrow target={next} label={nextLabel} back={false} /> : null}
                 </span>
-                <span className="ms-auto flex shrink-0 items-center gap-2">
+                <span className="ms-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-x-2 gap-y-2.5">
                 {listenHere ? (
                   <button
                     type="button"
                     onClick={listenNow}
-                    className="tap-press hit-44 flex h-8 shrink-0 items-center gap-1.5 rounded-pill px-2 font-semibold text-paper"
+                    className="tap-press hit-44 flex min-h-8 shrink-0 items-center gap-1.5 rounded-pill px-2 font-semibold text-paper"
                   >
                     <Headphones size={16} className={cn("shrink-0", busy && "motion-safe:animate-pulse")} />
                     {t("readAloud.listen")}
@@ -351,11 +364,14 @@ export function ReaderDock({
                     }}
                     aria-label={`${t("player.speed")}: ${speed}`}
                     className={cn(
-                      "tap-press hit-44 h-8 shrink-0 rounded-pill px-2 tabular-nums",
-                      audio.rate === 1 ? "text-paper/60" : "font-semibold text-paper",
+                      "tap-press hit-44 grid min-h-8 shrink-0 place-items-center rounded-pill px-2 tabular-nums *:[grid-area:1/1]",
+                      audio.rate === 1 ? "text-paper/60" : "text-paper",
                     )}
                   >
-                    {speed}
+                    {/* The room of the longest speed, at every speed: as wide as "1×", the button went down a line at
+                        "1.25×" on a small phone, away from the thumb that had pressed it. */}
+                    <span aria-hidden className="invisible font-semibold">{longestSpeed}</span>
+                    <span className={cn(audio.rate !== 1 && "font-semibold")}>{speed}</span>
                   </button>
                 ) : null}
                 <button
@@ -364,7 +380,7 @@ export function ReaderDock({
                   aria-haspopup="dialog"
                   aria-label={timerLabel}
                   className={cn(
-                    "tap-press hit-44 flex h-8 shrink-0 items-center gap-1.5 rounded-pill px-2",
+                    "tap-press hit-44 flex min-h-8 shrink-0 items-center gap-1.5 rounded-pill px-2",
                     sleep.kind === "off" ? "text-paper/60" : "text-paper",
                   )}
                 >
@@ -429,10 +445,13 @@ export function ReaderDock({
             onClick={onPick}
             aria-label={pickLabel}
             className="reader-dock-title tap-press hit-44 pointer-events-auto flex min-h-10 min-w-0 items-center gap-1.5 rounded-pill px-3.5 py-1 text-center font-sans text-ui font-semibold leading-tight"
+            style={widest}
           >
             {/* Shown whole: a long name takes a second line (the gate's confirm run, 2026-11-12). */}
-            <span lang={nameLang} dir={textDir(nameLang)} className="min-w-0 [overflow-wrap:anywhere]">{name}</span>
-            {number !== undefined ? <span className="shrink-0 tabular-nums">{number}</span> : null}
+            <span className="min-w-0">
+              <span lang={nameLang} dir={textDir(nameLang)} className="min-w-0 [overflow-wrap:anywhere]">{name}</span>
+              {number !== undefined ? <span className="tabular-nums">{after}</span> : null}
+            </span>
             <ChevronDown size={14} className="shrink-0 text-paper/60" />
           </button>
         </div>

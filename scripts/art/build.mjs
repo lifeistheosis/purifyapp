@@ -42,6 +42,11 @@ export const SOURCES = {
   chat: ["mist/picked/discover-chat.jpg", 1024, 2],
   plus: ["mist/large/plus-library.webp", 1440, 2],
   bible: ["mist/large/email-left-off.webp", 1720, 2],
+  // Find a parish's church once more, for the page a friend is invited by (N28): there it is as wide as the screen and nearly
+  // as high, so it comes from the original at the size his phone draws.
+  come: ["ref/mist-reference.jpg", 1600, 2],
+  // And the open door it walks up to when the friend says yes, from the larger master.
+  door: ["mist/large/discover-start.webp", 1600, 2],
 };
 
 /**

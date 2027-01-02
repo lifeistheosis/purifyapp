@@ -3,9 +3,8 @@
 // the step's link at its head was 26px tall, the quiet label over the related
 // studies ("Doctrine") read 2.31:1 on every palette, and the part line inside
 // the Begin button ("Part 1 of 4") read 3.97:1 on Dark, Candlelight and
-// Monastery. The three are shared by every study, so they are mended in the
-// components and held here; scripts/mock-check.mjs measures them on the
-// export, on five palettes.
+// Monastery. The page's head was made anew in 2.1 (./heads.test.ts), and the
+// three still hold: scripts/mock-check.mjs measures them on the export.
 //
 // What a reader would notice if this broke: a link too small to hit at the
 // head of every study, and two lines too faint to read.
@@ -15,40 +14,27 @@ import fs from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const page = fs.readFileSync("components/theology/TopicReader.tsx", "utf8");
-const contents = fs.readFileSync("components/theology/StudyContents.tsx", "utf8");
-
-/** The ink's share in a Tailwind class such as text-paper/50. */
-const share = (cls: string) => Number(/text-paper\/(\d+)/.exec(cls)?.[1] ?? 100);
+const css = fs.readFileSync("components/theology/study.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 
 describe("a study's page", () => {
   it("the step's link at its head is 44 tall in its own box", () => {
-    const link = /data-study-step=""\s+className="([^"]+)"/.exec(page)?.[1] ?? "";
-    expect(link).toContain("min-h-11");
-    expect(link).toContain("inline-flex");
-    expect(link).toContain("items-center");
+    const link = /data-study-step="" className="([^"]+)"/.exec(page)?.[1] ?? "";
+    expect(link).toContain("study-step");
     // Not a small box with a larger place to tap laid over it: the gate measures the box.
     expect(link).not.toContain("hit-44");
+    expect(css).toMatch(/\n\.study-step \{\s*display: inline-flex;[^}]*min-height: 44px;\s*align-items: center;/);
   });
 
-  it("and the head stands where it stood: the room the link gained is taken from the space around it", () => {
-    // 44 where it was 26: nine pixels over it and nine under.
-    expect(page).toContain('className={`saint-head-in ${subject ? "mt-[19px]" : "mt-7"}`}');
-    expect(page).toContain('className={`${subject ? "mt-[3px]" : "mt-3"} text-title');
+  it("every part has the one heading of the design, and what a row is stands in the quiet of the look", () => {
+    const headings = [...page.matchAll(/<h2 [^>]*className="([^"]+)"|<h2 className="([^"]+)"/g)].map((m) => m[1] ?? m[2]);
+    expect(headings).toEqual(["ui-heading", "ui-heading"]);
+    expect(fs.readFileSync("components/theology/StudyContents.tsx", "utf8")).toMatch(/<h2 id="study-contents" className="ui-heading">/);
+    expect(page).toContain("<small>{children}</small>");
   });
 
-  it("every label over a part is the second voice, which reads at 4.5:1 and more in every look", () => {
-    // One small line for every part, in sentence case (1.9, the fifteen screens, rule 3): no quieter one.
-    const label = /function PartLabel[\s\S]*?<h2 className="([^"]+)"/.exec(page);
-    expect(label).not.toBeNull();
-    const cls = label![1];
-    expect(cls).toContain("text-caption");
-    expect(cls.split(" "), cls).toContain("text-quiet");
-  });
-
-  it("the part line inside the Begin button is dark enough on the button's own ground", () => {
-    const line = /<span className="font-medium opacity-(\d+)">\{t\("paths\.part", \{ n: resume, total \}\)\}<\/span>/.exec(contents);
-    expect(line).not.toBeNull();
-    // Night at 55% on paper read 3.97:1; at 70% it is past 6:1.
-    expect(Number(line![1])).toBeGreaterThanOrEqual(70);
+  it("the part the reader goes on at is written in the button's own ink", () => {
+    const begin = fs.readFileSync("components/theology/StudyBegin.tsx", "utf8");
+    expect(begin).toContain('className="ui-full tap-press prayer-begin"');
+    expect(begin).not.toMatch(/opacity|text-quiet/);
   });
 });

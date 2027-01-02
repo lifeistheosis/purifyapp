@@ -1,0 +1,7 @@
+{
+  "shots": [
+    {"say":"The invitation is a page: the day and the hour at a tap, the church once and for good","open":"/parishes/invite/","day":"2027-01-06","store":{"purify:invite":"{\"hour\":\"10:00\",\"church\":\"St. Nicholas Orthodox Church\",\"where\":\"12 Church Street, Springfield\",\"name\":\"Mary\",\"last\":\"\"}"},"old":{"open":"/parishes/","do":[["tap","^come with me"],["wait",1500]]}},
+    {"say":"What the friend opens: who asks, when, where, and one answer. Under it, what happens there","open":"/come/#1sxMjAyNzAxMTAKMTAwMApNYXJ5ClN0LiBOaWNob2xhcyBPcnRob2RveCBDaHVyY2gKMTIgQ2h1cmNoIFN0cmVldCwgU3ByaW5nZmllbGQ","day":"2027-01-06","old":null},
+    {"say":"At the yes the church comes near, until its door stands open","open":"/come/#1sxMjAyNzAxMTAKMTAwMApNYXJ5ClN0LiBOaWNob2xhcyBPcnRob2RveCBDaHVyY2gKMTIgQ2h1cmNoIFN0cmVldCwgU3ByaW5nZmllbGQ","day":"2027-01-06","do":[["wait",600],["touch","css:[data-come-yes]"]],"film":[5,350,600,1250],"slow":4,"old":null}
+  ]
+}
