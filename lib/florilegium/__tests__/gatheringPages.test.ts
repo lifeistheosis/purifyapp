@@ -2,17 +2,16 @@
 // the owner on 2026-11-11: "I want the Florigelium and the notebook system
 // like intertwined").
 //
-// Before, they met nowhere. Now a gathering's page shows the journal's pages
-// written in it and begins one; a gathered line begins a page with itself as
-// the card; a page's notebook choice offers the gatherings first; and the
-// journal's list knows a gathering's notebook and leads to it. The rules are
+// A gathering's page shows the journal's pages written in it and begins one; a
+// gathered line begins a page with itself as the card; a page's notebook
+// choice offers the gatherings first; and the journal's list knows a
+// gathering's notebook and leads to it. The rules are
 // lib/journal/gatherings.ts (lib/journal/__tests__/gatherings.test.ts); this
 // holds the screens to them.
 //
 // What a reader would notice if this broke: a gathering with no sign of what
-// they wrote about it; a way to write offered to a reader whose Plus has
-// lapsed; "Write a page" cut to a letter on a narrow phone; or a gathering
-// renamed and its pages left behind under the old name.
+// they wrote about it; a page begun from a line and the line not on it; or a
+// gathering renamed and its pages left behind under the old name.
 
 import fs from "node:fs";
 
@@ -32,68 +31,47 @@ const blocks = read("components/journal/PageBlocks.tsx");
 const store = read("lib/florilegium/florilegium.ts");
 
 describe("a gathering's page shows its journal pages, and begins one (build 93 note 19)", () => {
-  it("under its lines and over what is done with the whole of it, and not in the booklet", () => {
-    const at = detail.indexOf("<GatheringPages title={f.title} readOnly={readOnly} />");
+  it("under its lines, and not in the booklet", () => {
+    const at = detail.indexOf("<GatheringPages title={f.title} />");
     expect(at).toBeGreaterThan(detail.indexOf("data-gathering-lines"));
-    expect(at).toBeLessThan(detail.indexOf('data-gathering-tools=""'));
     // After the part the booklet prints has closed.
-    expect(at).toBeGreaterThan(detail.indexOf("</ul>\n        )}\n      </div>"));
+    expect(at).toBeGreaterThan(detail.indexOf("      </div>\n\n      {cards.length === 0"));
     expect(pages).toContain('data-gathering-pages="" data-print-hide=""');
   });
 
-  it("drawn as the Florilegium's first page draws the reader's gatherings: a part's name, one tray, a row for each", () => {
-    for (const part of ["FLOR_H2", "FLOR_TRAY", "FLOR_ROW", "FLOR_FACT"]) expect(pages, part).toContain(`{${part}}`.replace("{FLOR_TRAY}", "FLOR_TRAY"));
-    expect(pages).toContain('<li key={p.id}>');
+  it("only when there are some: one page begins at the head, and nothing says it again over an empty list", () => {
     expect(pages).toContain("const pages = useMemo(() => pagesIn(title, records, verseLabel), [title, records, verseLabel]);");
-    // A row is its name, with no icon tile (1.9, the fifteen screens, rule 4).
-    expect(pages).not.toContain("FLOR_PLATE");
+    expect(pages).toContain("if (pages.length === 0) return null;");
+    expect(pages).not.toMatch(/writeInGathering|data-gathering-write/);
+    expect(detail.match(/data-gathering-write=""/g)).toHaveLength(1);
   });
 
-  it("a row opens that page in the journal, and the last row begins one here", () => {
+  it("a row opens that page in the journal, for a reader whose Plus has lapsed too", () => {
     expect(pages).toMatch(/data-gathering-page-row=\{p\.id\}\s*onClick=\{\(\) => \{\s*askJournalPage\(p\.id\);\s*router\.push\("\/journal\/"\);/);
-    expect(pages).toMatch(/data-gathering-write=""\s*onClick=\{\(\) => \{\s*if \(writeInGathering\(title, null\)\) router\.push\("\/journal\/"\);/);
-    expect(pages).toContain('t("study.florilegium.writeHere")');
+    expect(pages).not.toContain("readOnly");
   });
 
-  it("a reader whose Plus has lapsed opens the pages they wrote and is offered no way to write; with no pages there is nothing", () => {
-    expect(pages).toContain("if (readOnly && pages.length === 0) return null;");
-    const write = pages.slice(pages.indexOf("{readOnly ? null : ("), pages.indexOf("</ul>"));
-    expect(write).toContain('data-gathering-write=""');
-    expect(pages.slice(0, pages.indexOf("{readOnly ? null : (")).includes("writeInGathering(title")).toBe(false);
-  });
-
-  it("a page's own title is the reader's words: read their own way, and cut to a line only by name", () => {
-    expect(pages).toMatch(/dir="auto"\s*data-mock-allow="cut"\s*data-mock-why="[^"]+"/);
+  it("a page's own title is the reader's words: read their own way, and cut after two lines only by name", () => {
+    expect(pages).toMatch(/dir="auto"\s*data-mock-allow="cut"\s*data-mock-why="[^"]+"\s*className="line-clamp-2"/);
   });
 });
 
 describe("a gathered line begins a page", () => {
-  const card = detail.slice(detail.indexOf("export function ItemCard"));
+  const sheet = read("components/florilegium/LineSheet.tsx");
 
-  it("Write a page, after the note's button and before Remove, absent for a lapsed reader and in the Plus page's preview", () => {
-    const tools = card.slice(card.indexOf("{!editing && !readOnly && ("), card.indexOf("{editing ? ("));
-    const note = tools.indexOf('t("bible.addNote")');
-    const write = tools.indexOf('t("study.florilegium.writePage")');
-    const remove = tools.indexOf('t("prayers.diptychs.remove")');
-    expect(note).toBeGreaterThan(-1);
-    expect(write).toBeGreaterThan(note);
-    expect(remove).toBeGreaterThan(write);
-    expect(tools).toContain("{onWrite ? (");
-    expect(tools).toContain('data-gathered-write=""');
-    // Outside that part there is no way to begin one.
-    expect(card.replace(tools, "")).not.toContain("study.florilegium.writePage");
+  it("from its own sheet: after the note, before sharing, and Remove last, in red", () => {
+    const rows = ["data-line-source", "data-line-note", "data-line-write", "data-line-share", "data-line-remove"].map((mark) => sheet.indexOf(`${mark}=""`));
+    for (const at of rows) expect(at).toBeGreaterThan(-1);
+    expect(rows).toEqual([...rows].sort((a, b) => a - b));
+    expect(sheet).toMatch(/className="ui-quiet tap-press mt-3 w-full text-red" data-line-remove=""/);
+    // No row where the page cannot do it: the preview on the page of Purify Plus writes, shares and removes nothing.
+    for (const row of ["onWrite", "onShare", "onRemove"]) expect(sheet).toContain(`{${row} ? (`);
   });
 
-  it("the page it begins is in this gathering, with the line as its card", () => {
-    expect(detail).toContain("if (writeInGathering(f.title, lineBlock(item))) router.push(\"/journal/\");");
-  });
-
-  it("three things to do fit a narrow phone: they wrap before any name is cut, and each is 44px to the finger", () => {
-    expect(card).toContain('<span className="ms-auto flex max-w-full flex-wrap items-center justify-end" data-gathered-tools="" data-print-hide="">');
-    expect(card).not.toContain('"ms-auto flex shrink-0 items-center"');
-    const quiet = read("components/florilegium/florStyle.ts");
-    expect(quiet.slice(quiet.indexOf("export const FLOR_QUIET"))).toContain("min-h-11");
-    expect(quiet.slice(quiet.indexOf("export const FLOR_QUIET"), quiet.indexOf("export const FLOR_FIELD"))).not.toMatch(/truncate|overflow-hidden/);
+  it("the page it begins is in this gathering, with the line as its card, and with none from the head's button", () => {
+    expect(detail).toContain('if (writeInGathering(f.title, item ? lineBlock(item) : null)) router.push("/journal/");');
+    expect(detail).toMatch(/onClick=\{\(\) => write\(null\)\} data-gathering-write=""/);
+    expect(detail).toContain("onWrite={write}");
   });
 });
 

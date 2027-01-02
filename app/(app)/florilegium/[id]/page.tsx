@@ -23,7 +23,7 @@ export default async function FlorilegiumDetailPage({
           device, so the gathering says it as it is drawn (lib/florilegium/gatheringNow.ts); until then the bar
           names the Florilegium. */}
       <GatheringBar />
-      <section data-florilegium-page="gathering" className="bg-night px-5 pb-12 pt-6 md:px-8 md:py-14">
+      <section data-florilegium-page="gathering" className="px-5 pb-12 pt-4 md:px-8 md:py-14">
         <div className="mx-auto w-full max-w-[640px]">
           <FlorilegiumGate detailId={id} />
         </div>
