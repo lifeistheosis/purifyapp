@@ -95,7 +95,7 @@ describe("every frame a saint's face is drawn in", () => {
   // Drawn on a plate of its own make: the same cross, flat, under the picture. Its words in the code, and its look.
   const OWN_PLATE: Record<string, { cross: RegExp; css: string; plate: RegExp }> = {
     "components/today/FirstScreen.tsx": {
-      cross: /<Cross size=\{44\} aria-hidden className="tf-cross" \/>\s*\{picture \? <SaintFace /,
+      cross: /<Cross size=\{44\} aria-hidden className="tf-cross" \/>\s*<SaintFace /,
       css: "components/today/first-screen.css",
       plate: /\n\.tf-icon \{[^}]*background: var\(--fill\);/,
     },
