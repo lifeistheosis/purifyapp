@@ -104,7 +104,9 @@ describe("the door on the pricing page", () => {
     const paywall = read("components/billing/PlusPaywall.tsx");
     const doors = paywall.match(/<GiftDoor\b/g) ?? [];
     expect(doors).toHaveLength(1);
-    expect(paywall).toMatch(/\{place === "web" && tier === "plus" \? \(\s*<GiftDoor\b/);
+    expect(paywall).toMatch(/\{place === "web" && tier === "plus" \? <GiftDoor\b/);
+    expect(paywall.indexOf("<GiftDoor")).toBeGreaterThan(paywall.indexOf("<PlusHead\n"));
+    expect(paywall.indexOf("<GiftDoor")).toBeLessThan(paywall.indexOf("<PlusParts onTry"));
     // Nowhere else in the app draws it.
     for (const f of ["components/billing/KeptPaywall.tsx", "components/billing/PlusParts.tsx"]) {
       expect(read(f)).not.toContain("GiftDoor");

@@ -126,6 +126,61 @@ What Android 124 did on Today in one frame, and what it does since (build 128). 
 
 The walk's own questions on Today asked for the page before this one. They are written anew (`scripts/export-walk.mjs`, sections 13, 23 and 78): one for each thing a reader must be able to do here, asked by the tap itself. On Android 123's page nineteen of them say NO, and on this one none does. They found one fault: in the Nativity Fast the page named the fast twice, in the day's line and on the card under it. The card says it now only where the line has not. `lib/today/__tests__/walkAsksToday.test.ts` fails when the walk looks for a part that Today no longer draws. Four more questions of the gate looked for the white button that the one design took away, among them the whole of the first week's last day; they ask for the lit one now.
 
+### After Android 128, five smaller things
+
+- **The door at the end of a story** opens the Gospel that the calendar names for that saint or feast, and the day's own where it names none (the builds' checker, January 2). On January 7 the story of St. John the Forerunner ended at Luke 18; now it ends at "Behold the Lamb of God". The list is the calendar's, nothing is chosen here: `gospelAfterStory`, `lib/today/firstScreen.ts`. `lib/today/__tests__/storyGospel.test.ts` asks every day that has a story, over five years, on both calendars and in each Church's order.
+- **January 6 has an icon of its own**: the Baptism of Christ from a Gospel book of Constantinople, 12th century, found by Saint Additions (`../../saints/theophany/README.md`). It stands in Ven's test build alone until a priest has looked at it once. It is set at 36% of its height, not at 50%: on a phone on its side the top of His head was cut.
+- **The words "Tap to go on" answer a tap.** They did not, since Android 124: a tap on them was lost, one a finger's width higher went on. Found while a line was added beside them.
+- **The maker of a picture is named on a story's first card**, in one quiet line, where the picture's license asks for it (Saint Additions' painted icons, CC BY 4.0). It opens the page of credits. The list is the saint's page's own: `saintPictureCredit`, `lib/credits/saintPictures.ts`.
+- **A day without a saint's page can tell a story.** January 30, the Three Holy Hierarchs, is a feast with no page of its own. Its story goes by a name of its own, `three-holy-hierarchs` (`DAY_ICONS`, `lib/today/firstScreen.ts`). Saint Additions writes it. Until then the day stands as it did.
+
+## "What will you learn?", the sheet (N32)
+
+**Built, and on the branch since January 2, 2027.** The first build that has it is the one after Android 130. Before, in Android 123, and after:
+
+![The card, the sheet and the practice, before and after](learn.webp)
+
+| What | Why | What it does for the reader |
+|---|---|---|
+| **One field in place of four pills.** "A verse, a quote or your own words". A reference shows its verse at once, in the words of the reader's own Bible. A longer line can be looked up in the Fathers. Anything can be kept as it is | The pills asked what kind of thing it is, before a word could be written | They write what they have in mind, and see what it is |
+| **What they are learning stands as cards**, each with the face of who wrote it, the first of its words and the three marks of where they are | It was a plain list of lines under a box: "could look way better" | How far each one is, at a glance |
+| **The four sets each have their icon** and a line with a part for each of their lines | They were four rows of text | The Creed looks like a way to go. A part of the line lights for each line begun |
+| **A line of a Father stands beside his face** | It stood without one | They see who is speaking |
+| **One sheet with two views.** The card that is tapped opens, and its picture grows into the practice. Change folds it back into its card | One sheet opened over another | One place. The phone's Back undoes one step, and never throws them out |
+| **The words are read whole first, and then hidden.** They stand large, and as large as their number allows | It began with holes in words nobody had read yet | It is how a verse is learned from a book |
+| **One thing to do, always at the foot:** Hide. Then Show the words. Then Not yet, or I know it. Then Done | Three buttons and two links stood in a row | The thumb stays where it is |
+| **Each word comes and goes in its turn**, from the first to the last, as the eye reads | They all changed at once | It is a calm thing to look at, and the eye knows where to be |
+| **The answer is a moment of its own.** The plates leave the words one after another, the check is drawn, and a line says when it comes again | It was one more line of gray text | Something is finished |
+| **A reader's own words** stand in the middle of the sheet, with no picture and no name over them | They are nobody's but the reader's | Quiet, and theirs |
+
+**Two things changed on Today's card with it.** An answer there folds the card gently; before, all that stood under it jumped up 239 px in one frame. And the card under the sheet changes only as the sheet changes, never in front of the reader's eyes.
+
+**What is not new:** choosing is open to everybody, and checking the words is Plus, with its lock shown, as it was. What a reader learns is kept as it was kept, on the device and in the account. No line is the app's own: a verse is the Bible's, a Father's line is the book's, with its place under it.
+
+### How it is built
+
+- **Where:** `components/learn/`. `LearnSheet` is the sheet and the way between its views, `Choose` the list, `Ask` the field, `Practise` the practice, `Blanks` the plates (Today's card has the same), `LearnSheets` what a page mounts. `learn.css` beside them.
+- **The faces:** `lib/remember/faces.ts`. A verse has the Evangelist, the Apostle or the prophet of its book; a Father his own face, the one his works wear in the Florilegium; a set its icon. Nothing here is a new picture.
+- **New words:** three, `learnNew.` in `en.json`, with `lib/i18n/waiting/learnNew`. Admin's chat writes the other twenty languages.
+- **Undo:** a card taken off comes back to the place it stood at, and is brought into sight.
+
+### What was checked
+
+On the app's own export as a test build, January 2, with one made-up reader:
+
+| Looked at | Result |
+|---|---|
+| The whole way of a new reader (`scripts/learn-walk.mjs`) | All 90 promises kept, with motion and without. Its 23 pictures pass the house's rules (`--stills`) |
+| Every tap in it, photographed frame by frame (`../checks/turns.mjs`): 25 taps, with motion and without | No cut, no empty frame, nothing jumps |
+| The list, the hidden words and the finish in 22 looks; every state in Light | Right |
+| 360 by 640, 740 and 800, 390, 412, 434; 768 and 834; a phone on its side | Right. On its side there is no picture, and the button stands beside its line |
+| The largest letters, Arabic, German and Russian | Right |
+| Without Plus, with no connection, on an older phone | The lock stands where it stood. A line says that a search needs the internet. With the machine six times slower, the sheet opens with 3 frames lost of 40 and scrolls with none; a card opens into its practice with 5 of 31; Hide and Show lose 1 of 27 each. Android 123's sheet lost 3 of 29 as it opened |
+
+**Not looked at:** a real iPhone, a real Android phone, a real tablet.
+
+**For who measures a sheet next:** `../checks/sheets.mjs` opens both (`learn`, `practice`).
+
 ## Found on the way, for others
 
 - **Theology:** today's app says "commemorated today" of the excommunications of 1054, the sack of 1204 and the fall of Constantinople too. Sent; they stand with their date alone until its new words come.
@@ -140,6 +195,7 @@ The walk's own questions on Today asked for the page before this one. They are w
 - Done: the last card's button goes by what the reader answered in the first steps.
 - Done, January 2, after Android 124: no day shows a large empty plate. Android 124 did on more than half the days of the year, and January 1 was one of them.
 - Done, January 2, after Android 127: the stories of January 2 to 5 and 7 to 17 are in, as Saint Additions writes them (two of them wait for a priest). Each opens on Today on the day its first card names, by the reader's own calendar. Several saints are kept more than once in a year: on seven other days of this one the card would have said a wrong date. On the saint's own page his story opens on any day.
+- Done, January 2, after Android 128: a story ends at the saint's own Gospel, where the calendar names one.
 - Open: the next stories, by Saint Additions.
 - Asked later, by the Overseer: whether the whole day is told so, or the saint alone.
 
@@ -164,5 +220,6 @@ The walk's own questions on Today asked for the page before this one. They are w
 **N32, "the verse remember design system could look way better and so does the widget".**
 
 - Done: the card. The words first, a blank opens where it is touched, one button, then two answers, and a line that says when the verse comes again.
-- Next, here: the sheet "What will you learn?".
-- The widget goes with N71, in the fixes' chat.
+- Done, January 2, after Android 128: the sheet "What will you learn?" and the practice it opens, made new. One field in place of four pills, what is being learned as cards with a face, the four sets each with their icon, and one thing to do at a time.
+- Done: an answer on Today's card folds it gently. In one frame it threw all that stands under it 239 px up.
+- Not here: the widget on the home screen goes with N71, in the fixes' chat.

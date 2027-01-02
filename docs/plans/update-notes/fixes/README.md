@@ -311,6 +311,24 @@ before, 15 of 15 with the picture let go; with the shade alone let go it was sti
 (`walks/touch.mjs`). Test: `lib/ui/__tests__/shadesTakeNoTouch.test.ts`, which reads every screen and finds the next one. It
 looked at shades alone; a picture did the same on the saints' pages, below.
 
+**A look's name cut at its tile's edge** ("Candleligh", "Cappadoci") on Reading mode, with the phone's larger letters, and the
+page's sample words with it (find 8 of `test-builds/gate-123.md`; landed January 2, at the design's builder's word). Cause: the
+name grew with the letters and a word of one piece cannot turn, so it stood wider than its tile and made the tile's inside as
+wide. The name grows now as far as its longest word stands whole, beside the check where there is one, and is never smaller
+than at ordinary letters (`.look-name` in `app/pieces.css`, `--longest` from `LookTile`); where the phone cannot measure a
+tile it keeps its plain size. At ordinary letters nothing changed. Walked on a test build's own export: 22 looks in 21
+languages, 434 and 360 wide, letters at 100, 130, 150 and 200, each with and without the check: none cut (`walks/looks.mjs`,
+`walks/hand/checks.js`, `frames/look-names.webp`, before and after at 150). Two tests in
+`lib/settings/__tests__/readingModeGallery.test.ts` fail on the code before. "Каппадокийская" itself is a shorter word since
+`7d31262b83`.
+
+**The foot of a letter cut off in Arabic and Urdu**, in every tab's title ("اليوم"), every page's name in its bar and the names
+under the tabs (found beside the looks, January 2). Cause: `truncate` hides what stands outside a line, and these letters hang
+lower than a tight line. In these two languages a shortened line is cut at its side alone now (`app/globals.css`). Sixteen
+pages in both languages, 360 wide: no box moved, a long name still ends in dots (`walks/hand/artail.mjs`), and of the cut
+lines on eleven pages one is left that is seen, a caption of two lines on Theology's front page, by a pixel
+(`walks/hand/arink.mjs`). Test: `lib/ui/__tests__/rtlOwnSide.test.ts`.
+
 ## Two for 127, found on Android 126
 
 **Life, Writings, Web and Hymns answered only on their lower edge** on the page of every saint who has a wide picture, twelve
@@ -380,7 +398,9 @@ From the gate's run on 124: where "Continue with Google" cannot answer, its line
 
 **Found beside them, and mended:** in the large week's list a long name had no room and was left out in silence, so on a card 300 by 300 fifteen days of the year had no name, the Exaltation of the Cross and Saints Peter and Paul among them, and on a sharp screen December 25 too (the Nativity's name has 73 letters): a long name takes the room that shorter ones leave. A countdown to a feast on a tall narrow card had its number on the icon itself. "Equal-to-the-Apostles" was broken inside "Equal" on the narrowest card: a line may turn after a hyphen there. Thursday ended in dots in the Arabic week.
 
-**The large card of a day without an icon said its date twice** (found January 2 in the Mac's own pictures of the iPhone's cards): a calendar's leaf with "Tue 14" stood in the icon's place, and "14 Tuesday September" beside it. More than half the days of the table have no icon. Now the number stands there once, large, with the weekday and the month beneath it, on both phones. Tried: the large card on each of the table's 400 days at four sizes, in English at ordinary letters and at 1.3, Russian, Arabic and German, 8,000 cards by Android's own engine, and 2,856 of the iPhone's in 21 languages at both letter sizes: nothing cut, every saint named. The two tests named "never cuts a number" fail on the code before.
+**The large card of a day without an icon said its date twice** (found January 2 in the Mac's own pictures of the iPhone's cards): a calendar's leaf with "Tue 14" stood in the icon's place, and "14 Tuesday September" beside it. More than half the days of the table have no icon. Now the number stands there once, large, with the weekday and the month beneath it, on both phones. Tried: the large card on each of the table's 400 days at four sizes, in English at ordinary letters and at 1.3, Russian, Arabic and German, 8,000 cards by Android's own engine, and 2,856 of the iPhone's in 21 languages at both letter sizes: nothing cut, every saint named. The two tests named "never cuts a number" fail on the code before. Before and after in Apple's own simulator: `frames/n71-large-before.webp`, `frames/n71-large.webp`.
+
+**On GitHub's Mac** (January 2, runs 53251351404 and 53256672984): the changed Swift builds into the app, and every two-digit day is whole at four sizes, each calendar has its own date, and with the phone's larger letters nothing on a small or a medium card is smaller or gone. Both runs ended red at the same card, the first whose file's name differs from another's by a capital alone (`today-day-x`, `today-day-X`), which a Mac's disk takes for one: the camera's fault by all signs, mended in `walks/widgets/iphone/photo.mjs`, and it tells now where it stops and why. **Not photographed yet:** the two sizes of a small iPad with larger letters, and My saint with six wide icons.
 
 **Tried** by Android's own engine (`walks/widgets/whole/`): all eight in 21 languages at 14 sizes, on December 21 at ordinary letters and at 1.3, 7,644 cards: no word and no number cut, where January 20 had 63 of 2,184. Today's two faces on each of the table's 400 days at 12 sizes, 9,600 cards: nothing cut, the day card names its saint on every one, and the week's list names all seven at every size. Only the week's strip leaves out the day's name where a card is too small for both, as it is meant to. By eye: narrow and tall cards in Dark, Parchment and Arabic, both calendars on January 19 and August 28, and six saints whose icons are wide. Tests that fail on the code before: `lib/widget/__tests__/androidContract.test.ts`, `iosFaces.test.ts`, `labels.test.ts`, `dayTable.test.ts`. **Left:** the iPhone's faces were drawn here from their own code, and the part that shows them was read by Swift's compiler without Apple's own frameworks: not yet built on a Mac. Not seen on a real launcher.
 

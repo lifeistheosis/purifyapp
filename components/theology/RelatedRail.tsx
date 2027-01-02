@@ -11,13 +11,16 @@
 // 1.9: at the foot of a topic, a heresy and an answer (components/theology/
 // LeafPage.tsx) it is one part named in Lora over one raised tray, each row
 // with its kind under its name, as the hub's own rows are drawn: a council's
-// picture or a Father's face where it has one, and no icon tile.
-// A doctrine's page keeps the rows it was approved with (`bare`).
+// picture or a Father's face where it has one, and no icon tile. Since 2.1 a
+// doctrine's page (./TopicReader.tsx) lists its own the same way, with the
+// studies it leads to and its account in Orthodox History before these.
 
 import Link from "next/link";
 
 import { T } from "@/components/i18n/T";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
+import { councilPicture } from "@/lib/councils/page";
+import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
 import { getSaint } from "@/lib/saints/saints";
 import { hasAnyRelated, type RelatedGroups, type RelatedLink } from "@/lib/theology/relations";
 
@@ -26,7 +29,8 @@ import { FatherFace } from "./FatherFace";
 import { LeafPart } from "./LeafPage";
 import { WAY_TRAY } from "./wayStyle";
 
-const GROUP_LABEL: Record<keyof RelatedGroups, string> = {
+/** What kind of thing a related row is, under its name. */
+export const GROUP_LABEL: Record<keyof RelatedGroups, string> = {
   doctrine: "study.doctrine",
   apologetics: "discover.tile.apologetics",
   heresies: "discover.tile.heresies",
@@ -44,83 +48,41 @@ const ORDER: (keyof RelatedGroups)[] = [
   "saints",
 ];
 
-export function RelatedRail({
-  groups,
-  title = <T k="study.related" />,
-  bare = false,
-}: {
-  groups: RelatedGroups;
-  title?: React.ReactNode;
-  /** Inside a part already named Related (a doctrine's Related door): the rows alone, with no rule or title over them. */
-  bare?: boolean;
-}) {
+export function RelatedRail({ groups, title = <T k="study.related" /> }: { groups: RelatedGroups; title?: React.ReactNode }) {
   if (!hasAnyRelated(groups)) return null;
-
-  if (!bare) {
-    const rows = ORDER.flatMap((g) => groups[g].map((link) => ({ g, link })));
-    return (
-      <LeafPart id="related-title" title={title} count={rows.length} data-related="">
-        <ul className={`${WAY_TRAY} mt-2.5`}>
-          {rows.map(({ g, link }) => (
-            <li key={link.href}>
-              <Link href={link.href} className="ui-row">
-                <RelatedMark group={g} link={link} />
-                <span className="min-w-0 flex-1">
-                  <span lang="en" dir="ltr" className="block font-heading text-body font-semibold leading-[1.3] text-ink rtl:text-right">
-                    {link.label}
-                  </span>
-                  <span className="mt-0.5 block font-sans text-ui text-quiet">
-                    <T k={GROUP_LABEL[g]} />
-                  </span>
-                </span>
-                <ChevronRight size={16} className="shrink-0 text-quiet rtl:-scale-x-100" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </LeafPart>
-    );
-  }
-
   return (
-    <aside className="mt-8">
-      <div className="space-y-5">
-        {ORDER.map((g) => {
-          const links = groups[g];
-          if (!links.length) return null;
-          return (
-            <div key={g}>
-              <p className="flex items-baseline justify-between px-1 font-sans text-caption font-semibold text-quiet">
-                <T k={GROUP_LABEL[g]} />
-                {/* At the label's own share: /40 read 2.31:1 on Light and under 4.5:1 on all five palettes (checkMock, 2026-11-10). */}
-                <span className="text-detail font-semibold normal-case tracking-normal tabular-nums text-quiet">{links.length}</span>
-              </p>
-              <ul className="ui-group mt-2 overflow-hidden py-1">
-                {links.map((l) => (
-                  <li key={l.href}>
-                    <Link
-                      href={l.href}
-                      className="ui-row"
-                    >
-                      {/* A related saint's, council's or study's name is English (build 90 note 4). */}
-                      <span lang="en" dir="ltr" className="min-w-0 flex-1 font-heading text-ui font-semibold leading-[1.25] text-ink rtl:text-right">
-                        {l.label}
-                      </span>
-                      <ChevronRight size={14} className="shrink-0 text-quiet rtl:-scale-x-100" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          );
-        })}
-      </div>
-    </aside>
+    <LeafPart id="related-title" title={title} count={relatedRows(groups).length} data-related="">
+      <ul className={`${WAY_TRAY} mt-2.5`}>
+        {relatedRows(groups).map(({ g, link }) => (
+          <li key={link.href}>
+            <Link href={link.href} className="ui-row">
+              <RelatedMark group={g} link={link} />
+              <span className="min-w-0 flex-1">
+                <span lang="en" dir="ltr" className="block font-heading text-body font-semibold leading-[1.3] text-ink rtl:text-right">
+                  {link.label}
+                </span>
+                <span className="mt-0.5 block font-sans text-ui text-quiet">
+                  <T k={GROUP_LABEL[g]} />
+                </span>
+              </span>
+              <ChevronRight size={16} className="shrink-0 text-quiet rtl:-scale-x-100" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </LeafPart>
   );
 }
 
+/** Everything related, each with its kind: by kind, and what has a picture after what has none, so the names stand in two even columns. */
+export function relatedRows(groups: RelatedGroups): { g: keyof RelatedGroups; link: RelatedLink }[] {
+  const rows = ORDER.flatMap((g) => groups[g].map((link) => ({ g, link })));
+  const pictured = ({ g, link }: (typeof rows)[number]) => g === "saints" || (g === "councils" && Boolean(councilPicture(link.slug, IS_STATIC_EXPORT)));
+  return [...rows.filter((r) => !pictured(r)), ...rows.filter(pictured)];
+}
+
 /** What a related row wears at its start: a Father's face or a council's picture, and nothing where it has none (no icon tile). */
-function RelatedMark({ group, link }: { group: keyof RelatedGroups; link: RelatedLink }) {
+export function RelatedMark({ group, link }: { group: keyof RelatedGroups; link: RelatedLink }) {
   if (group === "saints") {
     return <FatherFace father={{ slug: link.slug, name: link.label, iconUrl: getSaint(link.slug)?.iconUrl }} size={34} />;
   }

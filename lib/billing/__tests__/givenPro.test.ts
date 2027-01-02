@@ -59,11 +59,15 @@ class Query implements PromiseLike<{ data: unknown; error: { code?: string; mess
   select() { return this; }
   order(col: string, how?: { ascending?: boolean }) { this.first ??= (a, b) => String(a[col]).localeCompare(String(b[col])) * (how?.ascending === false ? -1 : 1); return this; }
   limit() { return this; }
+  range() { return this; }
+  returns() { return this; }
   eq(col: string, v: unknown) { this.where.push((r) => r[col] === v); return this; }
+  neq(col: string, v: unknown) { this.where.push((r) => r[col] !== v); return this; }
+  not(col: string, _is: "is", v: null) { this.where.push((r) => (r[col] ?? null) !== v); return this; }
   is(col: string, v: unknown) { this.where.push((r) => (r[col] ?? null) === v); return this; }
   in(col: string, vs: unknown[]) { this.where.push((r) => vs.includes(r[col])); return this; }
   contains(col: string, part: Row) { this.where.push((r) => Object.entries(part).every(([k, v]) => (r[col] as Row | undefined)?.[k] === v)); return this; }
-  private made = (row: Row): Row => ({ ...(this.name === "entitlements" ? NO_PLAN : {}), ...row });
+  private made = (row: Row): Row => ({ ...(this.name === "entitlements" ? NO_PLAN : { created_at: new Date().toISOString() }), ...row });
   private hits = (rows: Row[]) => rows.filter((r) => this.where.every((ok) => ok(r)));
   insert(row: Row) {
     this.write = (rows) => {
@@ -864,19 +868,26 @@ describe("Pro that is over, on top of a Plus they paid for", () => {
       told(0);
     });
 
-    it("nor with a Pro that was given to them before", async () => {
+    it("nor with a Pro that was given to them before: of that they have what is left, and not the year (F-53)", async () => {
       await GIVEN["a gift"]();
       const { bought } = await stepUp(false);
       await runsOut(bought);
-      over();
+      // It ran beside the Plus for ten days, and waited while they paid for Pro.
+      expect(row()).toMatchObject({ plus_source: "gift", plus_until: row()!.pro_until });
+      expect(Math.abs(Date.parse(row()!.pro_until!) - bought.expiration_at_ms - 355 * DAY)).toBeLessThan(5_000);
       told(0);
     });
 
-    it("the word of the change came last and RevenueCat cannot be reached: the day stands, and the owner is told", async () => {
+    it.each([
+      { now: "the year is not put back beneath Pro (F-73)", gifts: undefined, year: false },
+      { now: "with the gifts' switch off it is, and stands", gifts: "off", year: true },
+    ])("the word of the change came last and RevenueCat cannot be reached: $now, and the owner is told", async ({ gifts, year: back }) => {
+      if (gifts) process.env.GIFT_DAYS = gifts;
       const { year, bought } = await stepUp(true);
+      expect(row()).toMatchObject({ plus_until: iso(back ? year : bought.expiration_at_ms), pro_until: iso(bought.expiration_at_ms), plus_source: "apple", auto_renew: true });
       revenuecat.mode = "cannot be reached";
       await runsOut(bought);
-      expect(row()).toMatchObject({ plus_until: iso(year) });
+      expect(row()).toMatchObject({ plus_until: iso(back ? year : bought.expiration_at_ms) });
       told(1);
     });
   });
@@ -1017,6 +1028,7 @@ describe("a card that fails and is never mended", () => {
       const { bought, grace } = await fails(plan, shop, 16, week);
       vi.setSystemTime(Date.now() + 5 * DAY);
       await word(bought, "CANCELLATION", { cancel_reason: "UNSUBSCRIBE" });
+      vi.setSystemTime(Date.now() + 60_000);
       if (on) await word(bought, "UNCANCELLATION");
       expect(row()).toMatchObject({ plus_until: iso(grace), plus_source: shop.word, auto_renew: on });
       vi.setSystemTime(grace + 60_000);

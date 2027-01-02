@@ -44,6 +44,8 @@ export type RuleMeta = {
  fastRelated?: boolean;
  /** Surfaces in the curated "Popular prayer rules" rail. */
  popular?: boolean;
+ /** What the West calls an Hour, for the search alone: "None" on a page reads as the word none (2.1, N25). */
+ byname?: string;
  /** Not yet seeded with verbatim text — shown honestly as "planned". */
  planned?: boolean;
 };
@@ -132,10 +134,11 @@ export const RULES: RuleMeta[] = [
  id: "first-hour",
  title: "The First Hour",
  titleDe: "Die Erste Stunde",
- description: "Prime, at sunrise; Psalms 5, 89, and 100 with the troparion of the hour.",
- descriptionDe: "Prim, bei Sonnenaufgang; Psalmen 5, 89 und 100 mit dem Troparion der Stunde.",
+ description: "At sunrise; Psalms 5, 89, and 100 with the troparion of the hour.",
+ descriptionDe: "Bei Sonnenaufgang; Psalmen 5, 89 und 100 mit dem Troparion der Stunde.",
  category: "daily",
  href: "/prayers/hours/first-hour",
+ byname: "Prime",
  // 7 from build 90 note 7: its opening prayers, 188 words more, at its own pace.
  estimatedMinutes: 7,
  timeOfDay: "morning",
@@ -144,10 +147,11 @@ export const RULES: RuleMeta[] = [
  id: "third-hour",
  title: "The Third Hour",
  titleDe: "Die Dritte Stunde",
- description: "Terce, the hour of Pentecost; Psalms 16, 24, and 50.",
- descriptionDe: "Terz, die Stunde von Pfingsten; Psalmen 16, 24 und 50.",
+ description: "The hour of Pentecost; Psalms 16, 24, and 50.",
+ descriptionDe: "Die Stunde von Pfingsten; Psalmen 16, 24 und 50.",
  category: "daily",
  href: "/prayers/hours/third-hour",
+ byname: "Terce",
  // 6 from his yes to call 13 (2026-11-10): the First Hour's opening prayers, at its own pace.
  estimatedMinutes: 6,
  timeOfDay: "morning",
@@ -156,10 +160,11 @@ export const RULES: RuleMeta[] = [
  id: "sixth-hour",
  title: "The Sixth Hour",
  titleDe: "Die Sechste Stunde",
- description: "Sext, the hour of the Crucifixion; Psalms 53, 54, and 90.",
- descriptionDe: "Sext, die Stunde der Kreuzigung; Psalmen 53, 54 und 90.",
+ description: "The hour of the Crucifixion; Psalms 53, 54, and 90.",
+ descriptionDe: "Die Stunde der Kreuzigung; Psalmen 53, 54 und 90.",
  category: "daily",
  href: "/prayers/hours/sixth-hour",
+ byname: "Sext",
  // 6 from his yes to call 13 (2026-11-10): the First Hour's opening prayers, at its own pace.
  estimatedMinutes: 6,
  timeOfDay: "midday",
@@ -168,10 +173,11 @@ export const RULES: RuleMeta[] = [
  id: "ninth-hour",
  title: "The Ninth Hour",
  titleDe: "Die Neunte Stunde",
- description: "None, the hour of the death of Christ; Psalms 83, 84, and 85.",
- descriptionDe: "Non, die Todesstunde Christi; Psalmen 83, 84 und 85.",
+ description: "The hour of the death of Christ; Psalms 83, 84, and 85.",
+ descriptionDe: "Die Todesstunde Christi; Psalmen 83, 84 und 85.",
  category: "daily",
  href: "/prayers/hours/ninth-hour",
+ byname: "None",
  // 6 from his yes to call 13 (2026-11-10): the First Hour's opening prayers, at its own pace.
  estimatedMinutes: 6,
  timeOfDay: "any",

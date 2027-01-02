@@ -3,7 +3,7 @@
 
 import { arch, composed, lit, round, turned, type Figure } from "./figures";
 import { PART } from "./flight";
-import { dice, Pile, together, type Laid } from "./lay";
+import { dice, Pile, together, type Laid, type Steps } from "./lay";
 import { finer, type Hand, type Picture } from "./pictures";
 import { BOX, laying, lineLayers, MARBLE, sizeFor, type Layer } from "./shapes";
 
@@ -13,7 +13,7 @@ const TURN = Math.PI * 2;
 /** Layers out of a drawing, and with them stones that are set by a rule. */
 const both = (key: string, layers: (hand: Hand) => Layer[], by: (pile: Pile, hand: Hand) => void): Picture => ({
   key,
-  *steps(hand): Generator<void, Laid, void> {
+  *steps(hand): Steps<Laid> {
     const pile = new Pile();
     by(pile, hand);
     const drawn = yield* laying(layers(hand), hand.pitch, Math.max(200, hand.most - pile.n));

@@ -65,6 +65,13 @@ describe("the room the pictures have", () => {
     }
   });
 
+  it("leaves room over the last picture on a tablet and a computer, whose wave comes out of its box", () => {
+    const upright = at(820, 1180).room.raised, wide = roomOf({ width: 1280, height: 800 }, { left: 20, top: 64, width: 645, height: 716 }, 0, 2).raised;
+    expect(upright.y).toBeGreaterThanOrEqual(88 + 50 * upright.k - 0.001);
+    expect(wide.y).toBeGreaterThanOrEqual(64 + 50 * wide.k - 0.001);
+    for (const { k } of [upright, wide]) expect(k).toBeGreaterThan(1.3);
+  });
+
   it("lets words begin higher by no more than is free under the picture, so that none of it is covered", () => {
     for (const [w, h] of SIZES) {
       const { box, room } = at(w, h);

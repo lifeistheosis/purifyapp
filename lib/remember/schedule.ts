@@ -257,21 +257,40 @@ export function keepItem(item: LearnItem): void {
   save(store);
 }
 
+/** What taking one off took with it, so that Undo puts it back as it was. */
+export type TakenOff = { item: LearnItem; entry?: Entry; text?: string; chosen: boolean; answered: boolean };
+
 /**
  * Take an item off the list. Its mark stays, so another device does not
  * bring it back; a saved verse is taken off by taking off its bookmark, which
- * is not this function's to do.
+ * is not this function's to do. Returns what it took, for Undo (putItemBack).
  */
-export function dropItem(key: string): void {
+export function dropItem(key: string): TakenOff | null {
   const store = load();
   const item = store.items[key];
-  if (!item || isGone(item)) return;
+  if (!item || isGone(item)) return null;
   const now = Date.now();
+  const taken: TakenOff = { item, entry: store.entries[key], text: store.texts[key], chosen: store.chosen?.key === key, answered: store.answeredKey === key };
   store.items = cleanItems({ ...store.items, [key]: { gone: now } });
   delete store.entries[key];
   delete store.texts[key];
-  if (store.chosen?.key === key) store.chosen = { key: "", at: now };
-  if (store.answeredKey === key) store.answeredKey = undefined;
+  if (taken.chosen) store.chosen = { key: "", at: now };
+  if (taken.answered) store.answeredKey = undefined;
+  save(store);
+  return taken;
+}
+
+/** Undo of dropItem: the item, its place in the boxes and the choice, as they were. Added again now, so another device that heard it was taken off hears that it is back. */
+export function putItemBack({ item, entry, text, chosen, answered }: TakenOff): void {
+  const store = load();
+  const mark = store.items[item.key];
+  const now = Math.max(Date.now(), isGone(mark) ? mark.gone + 1 : 0);
+  store.items = cleanItems({ ...store.items, [item.key]: { ...item, addedAt: now } });
+  if (entry) store.entries[item.key] = entry;
+  if (text) store.texts[item.key] = text;
+  // A choice made since then is the reader's newer word.
+  if (chosen && !store.chosen?.key) store.chosen = { key: item.key, at: now };
+  if (answered) store.answeredKey = item.key;
   save(store);
 }
 

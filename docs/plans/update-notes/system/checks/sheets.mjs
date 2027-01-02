@@ -8,6 +8,7 @@ export const SHEETS = [
   ["church", "/settings/calendar/", "Orthodox Church in America"], ["patron", "/settings/calendar/", "St. Catherine"], ["language", "/settings/language/", "^English$"], ["delete", "/settings/data/", "^Delete account$"], ["signout", "/settings/account/", "^Sign out$"],
   ["rope", "/prayers/prayer-rope/", "^Your rope$"], ["ambience", "/prayers/prayer-rope/", "^Ambience$"], ["gathering", "/florilegium/", "^Begin a new gathering$"], ["write", "/journal/", "^Write$"], ["post", "/community/", "^more|options"], ["filter", "/community/", "[role=tablist] ~ button, [role=tablist] + * button"], ["compose", "/community/", "Start a discussion"],
   ["era", "/history/", "^Filter$"], ["about", "/prayers/", "^about|^what|^info"], ["day", "/calendar/", "^(Friday, )?December 25|^25"], ["saint", "/saints/amphilochius-of-iconium/web/", "^St. Cyril|Cyril of Jerusalem"], ["search", "/", "^search"], ["edit", "/account/profile/edit/", "Favorite verse|^John$"],
+  ["learn", "/", "[data-learn-card] [data-learn-change]"], ["practice", "/", "[data-learn-card] [data-learn-change]", "[data-learn-row]"],
 ];
 const [tag, looks, size = "434x964", cols = "6", ids] = process.argv.slice(2); const [wh, lang = "en", letters] = size.split(":"); const [w, h] = wh.split("x").map(Number);
 const q = []; for (const s of SHEETS) if (!ids || ids.split(",").includes(s[0])) for (const look of looks.split(",")) q.push({ s, look, name: `${tag}-${s[0]}-${look}` });

@@ -79,15 +79,33 @@ export type MoveParts = {
    * move in the fast duration (app/globals.css, REST_ATTR). For a change whose words are all in one part, with only
    * a mark changing elsewhere: a day chosen on the computer's month, whose ring moves at once while the day's panel
    * cross-fades (his word, 2026-12-17: "can we optimize the switching between days on the calendar?").
+   *
+   * "through": the change is another page of words in the same place (a part of Plus opening out of its tile). What leaves is
+   * gone before what comes is read, as on a page switch, so no two titles stand over each other; between the two the screen
+   * is `ground`. "quick": the same where there is no one ground to show (a sheet over a page): the two pass into each other in
+   * the fast duration.
    */
-  rest?: "still";
+  rest?: "still" | "through" | "quick";
+  /** With "through": the color the page stands on there, or a dark page in a light look would flash light between the two. */
+  ground?: string;
+  /**
+   * What the first part that grows has become, asked for once the change is made: a tile that opens into another thing in
+   * the same page (a part of Plus into its own screen, components/billing/PlusTry.tsx) and back again. It wears the same
+   * name, so the browser moves the one box into the other, as a card's picture is carried into the page it opens. Null when
+   * it is not there: the tile then folds away with the rest.
+   */
+  into?: () => Element | null | undefined;
 };
 
-/** On the root while a move whose rest stands still is pictured (MoveParts.rest). */
+/** On the root while a move is pictured whose rest does not simply cross-fade (MoveParts.rest). */
 export const REST_ATTR = "data-in-page-rest";
+
+/** The ground a move "through" shows between what leaves and what comes (MoveParts.ground). */
+const GROUND = "--in-page-ground";
 
 let moving = false;
 let worn: HTMLElement[] = [];
+let grounded = false;
 /** When the move running now has ended (settled at once when none runs). */
 let ending: Promise<void> = Promise.resolve();
 
@@ -314,13 +332,19 @@ function undress(): void {
   restoreBars();
   document.documentElement.removeAttribute(IN_PAGE_ATTR);
   document.documentElement.removeAttribute(REST_ATTR);
+  if (grounded) document.documentElement.style.removeProperty(GROUND);
+  grounded = false;
   moving = false;
 }
 
 function picture(update: () => unknown, parts: MoveParts, fallback: () => void): void {
   moving = true;
   document.documentElement.setAttribute(IN_PAGE_ATTR, "");
-  if (parts.rest === "still") document.documentElement.setAttribute(REST_ATTR, "still");
+  if (parts.rest) document.documentElement.setAttribute(REST_ATTR, parts.rest);
+  if (parts.ground) {
+    document.documentElement.style.setProperty(GROUND, parts.ground);
+    grounded = true;
+  }
   wear(parts);
   quietBarsUnderLayer();
   let transition: Transition;
@@ -342,6 +366,15 @@ function picture(update: () => unknown, parts: MoveParts, fallback: () => void):
   ending = transition.finished.then(undress, undress);
 }
 
+/** The part's name handed on to what it has become (MoveParts.into): taken off the old one, which may still be in the page. */
+function handOn(parts: MoveParts): void {
+  const to = parts.into?.() as HTMLElement | null | undefined;
+  if (!to) return;
+  for (const el of worn) if (el !== to && el.style.viewTransitionName === GROWS[0]) el.style.viewTransitionName = "";
+  to.style.viewTransitionName = GROWS[0];
+  if (!worn.includes(to)) worn.push(to);
+}
+
 /** Make a change inside the page now, moved as a page switch is where motion is on. */
 export function movePage(update: () => void, parts: MoveParts = {}): void {
   if (!canMoveInPage()) {
@@ -354,7 +387,14 @@ export function movePage(update: () => void, parts: MoveParts = {}): void {
     done = true;
     update();
   };
-  picture(() => flushSync(once), parts, once);
+  picture(
+    () => {
+      flushSync(once);
+      handOn(parts);
+    },
+    parts,
+    once,
+  );
 }
 
 /**

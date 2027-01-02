@@ -41,18 +41,18 @@ export default function TrySync({ row }: TryProps) {
   return (
     <TryWindow label={t(row.name)} tall>
       <div className="px-5 pb-16 pt-6">
-        <p className="font-sans text-caption font-semibold text-paper/55">{t("ui.whatSyncs")}</p>
-        <ul className="mt-2 divide-y divide-paper/[0.08] border-y border-paper/[0.08]">
+        <p className="font-sans text-caption font-semibold text-quiet">{t("ui.whatSyncs")}</p>
+        <ul className="mt-2 divide-y divide-line border-y border-line">
           {kept.map((k) => (
             <li key={k.id} className="flex items-center gap-3 py-3">
-              <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-paper/[0.07] text-paper/85 ring-1 ring-inset ring-paper/10">
+              <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-fill text-ink ring-1 ring-inset ring-line">
                 {k.icon}
               </span>
-              <span className="min-w-0 flex-1 font-sans text-ui text-paper/85">{k.label}</span>
+              <span className="min-w-0 flex-1 font-sans text-ui text-ink">{k.label}</span>
               {anyKept ? (
-                <span className="shrink-0 font-sans text-ui font-semibold tabular-nums text-paper">{k.value}</span>
+                <span className="shrink-0 font-sans text-ui font-semibold tabular-nums text-ink">{k.value}</span>
               ) : (
-                <Check size={16} aria-hidden className="shrink-0 text-paper/70" />
+                <Check size={16} aria-hidden className="shrink-0 text-quiet" />
               )}
             </li>
           ))}

@@ -87,6 +87,8 @@ async function take({ n, i, s }) {
   let a;
   const name = `${n}-${i}`;
   try {
+    // "shop": true, for the page that sells Plus: the phone's store, stood in for, with its plans and their prices. Nothing is bought.
+    if (s.shop) o.before = (await import(path.join(here, "../own/checks/phone-store.mjs"))).phoneStore(s.shop === true ? {} : s.shop);
     a = await openApp(b, s.open, o);
     // A shot whose store holds "walk:says" wants a phone that answers about notifications: laid in, and the page opened again.
     if (s.store?.["walk:says"]) {

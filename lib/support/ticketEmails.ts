@@ -3,6 +3,7 @@ import "server-only";
 import { bigValue, button, microLabel, note, p, pHtml, well } from "@/lib/email/blocks";
 import { emailLayout } from "@/lib/email/layout";
 import { sendLoggedEmail } from "@/lib/email/ledger";
+import { messageLetter } from "@/lib/email/ownerLetters";
 import { escapeHtml } from "@/lib/email/send";
 import { T } from "@/lib/email/theme";
 import { adminEmails } from "@/lib/admin/access";
@@ -73,23 +74,9 @@ export async function sendTicketReplyEmail(ticket: Ticket, reply: string, card?:
   });
 }
 
-/** Sent to the operator(s) when a new ticket arrives. */
+/** Sent to the operator(s) when a new ticket arrives: the one message, and the way to answer it (lib/email/ownerLetters.ts). */
 export async function notifyAdminNewTicket(ticket: Ticket, body: string) {
   const to = adminEmails();
   if (to.length === 0) return { ok: false, skipped: true };
-  const num = ticketNumber(ticket.id);
-  const html = emailLayout({
-    heading: "New support ticket",
-    eyebrow: "Support &middot; operator",
-    bodyHtml:
-      pHtml(
-        `${escapeHtml(num)} &middot; from ${escapeHtml(ticket.name || ticket.email)} (${escapeHtml(ticket.email)})`,
-        `color:${T.muted};font-size:15px;`,
-      ) +
-      pHtml(`<strong style="color:${T.heading}">${escapeHtml(ticket.subject)}</strong>`) +
-      well(body) +
-      button({ label: "Open in the support console", href: `${SITE_URL}/admin/support` }),
-    footer: "Operator notification &middot; Purify Shop support.",
-  });
-  return sendLoggedEmail("ticket_admin_notice", { to, subject: `New ticket ${num}: ${ticket.subject}`, html });
+  return sendLoggedEmail("ticket_admin_notice", { to, ...messageLetter(ticket, body, { admin: `${SITE_URL.replace(/\/$/, "")}/admin` }) });
 }

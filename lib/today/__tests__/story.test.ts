@@ -12,10 +12,11 @@ import { churchDayOf } from "@/lib/calendar/churchDay";
 import { paschaReckoningFor } from "@/lib/calendar/pascha";
 import type { Cite } from "@/lib/citations/cite";
 import { shownCite } from "@/lib/citations/shown";
+import { creditLine, saintPictureCredit } from "@/lib/credits/saintPictures";
 import { iconWaits } from "@/lib/saints/iconRights";
 import { SAINTS } from "@/lib/saints/saints";
 import { WAITING_WORKS } from "@/lib/saints/waitingWorks";
-import { daysFrom, firstSaint } from "@/lib/today/firstScreen";
+import { DAY_ICONS, daysFrom, firstSaint } from "@/lib/today/firstScreen";
 import { storyOf, storyOn, storyPart, warmStory } from "@/lib/today/stories";
 import { dayOf, fromOf, hookOf, keptOf, lastWordsOf, quotesWaiting, type SaintStory, type StoryCard } from "@/lib/today/stories/words";
 
@@ -104,7 +105,7 @@ describe("a saint's story, held to its books", () => {
       expect(Boolean(told(slug).waits), slug).toBe(waits);
       expect(storyOf(slug) === null, slug).toBe(waits);
       // A tap opens it out of his icon, so without one the tap would do nothing.
-      if (!waits) expect(SAINTS.find((s) => s.slug === slug)?.iconUrl, slug).toBeTruthy();
+      if (!waits) expect(SAINTS.find((s) => s.slug === slug)?.iconUrl ?? Object.values(DAY_ICONS).find((day) => day.story === slug)?.src, slug).toBeTruthy();
     }
     const [key] = WAITING_WORKS;
     if (key) {
@@ -131,7 +132,7 @@ describe("a saint's story, held to its books", () => {
       const offered: Record<string, string[]> = {};
       for (const ymd of daysFrom("2027-01-01", 365)) {
         const saint = firstSaint(churchDayOf(new Date(`${ymd}T12:00:00Z`), style, "slavic"), style, paschaReckoningFor("slavic", style));
-        const slug = saint?.saint?.slug;
+        const slug = saint?.story;
         if (!slug || !slugs.includes(slug)) continue;
         if (storyOn(slug, saint.on)) (offered[slug] ??= []).push(`${ymd} ${saint.on}`);
         else if (storyOf(slug)) others += 1;
@@ -144,6 +145,17 @@ describe("a saint's story, held to its books", () => {
     expect(others).toBeGreaterThan(0);
     // His own page has no such rule.
     expect(fs.readFileSync("components/saints/SaintStoryRow.tsx", "utf8")).toContain("const story = storyOf(slug);");
+  });
+
+  it("can be told on a day whose saints have no page of their own, by a name of its own", () => {
+    for (const style of ["new", "old"] as const) {
+      const synaxis = daysFrom("2027-01-20", 40).map((ymd) => firstSaint(churchDayOf(new Date(`${ymd}T12:00:00Z`), style, "slavic"), style, paschaReckoningFor("slavic", style))).find((row) => row?.name === "Synaxis of the Three Holy Hierarchs");
+      expect(synaxis).toMatchObject({ saint: null, on: "01-30", story: "three-holy-hierarchs", icon: "/icons/prayer/three-hierarchs.v2.jpg" });
+    }
+    // A name no saint has: his page would open it on a day that is not his.
+    for (const { story } of Object.values(DAY_ICONS)) if (story) expect(SAINTS.some((s) => s.slug === story), story).toBe(false);
+    // Today and the streak's sheet ask the row, never the saint.
+    for (const file of ["components/today/FirstScreen.tsx", "components/streak/StreakSheet.tsx"]) expect(fs.readFileSync(file, "utf8"), file).toMatch(/storyOn\((?:saint|his\?)\.story, (?:saint|his\?)\.on\)/);
   });
 
   it("leaves its last words under the name where a glance takes them in, else its first sentence still", () => {
@@ -189,6 +201,26 @@ describe("a saint's story, held to its books", () => {
     expect(row).toContain('const SaintStory = openedByTap(() => import("@/components/today/SaintStory").then((m) => exported(m, "SaintStory")));');
     expect(storyOf("anthony-the-great")).not.toBeNull();
     expect(storyOf("polycarp")).toBeNull();
+  });
+
+  it("goes on at a tap on the very words that say to tap, and never twice at the buttons a keyboard has", () => {
+    const screen = fs.readFileSync("components/today/SaintStory.tsx", "utf8");
+    const foot = screen.slice(screen.indexOf('className="story-foot"') - 40);
+    expect(foot).toMatch(/^[^>]*<div role="presentation" className="story-foot" onClick=\{kind === "end" \? undefined : tap\}>\s*\{kind === "cover" \? <p className="story-quiet">\{t\("todayNew\.tap"\)\}<\/p> : null\}/);
+    expect(screen).toMatch(/const tap = \(e: MouseEvent<HTMLElement>\) => \{\s*const on = e\.target as Element;\s*if \(on\.closest\("button"\)\) return;/);
+  });
+
+  it("names who made the picture on the card where it stands large, where its licence asks that, and opens the page that names them all", () => {
+    const screen = fs.readFileSync("components/today/SaintStory.tsx", "utf8");
+    // Of the file that is drawn, not of the one that was asked for: with no connection another may stand there.
+    expect(screen).toContain("const credit = at === 0 ? saintPictureCredit(file?.src) : null;");
+    expect(screen).toMatch(/\{credit \? \(\s*<p className="story-made">\s*<Link href="\/credits"[^>]*>\s*<span>\{creditLine\(credit, t\)\}<\/span>/);
+    // A whole fingertip of its own, under the words that say to tap and never over them.
+    expect(fs.readFileSync("components/today/story.css", "utf8")).toMatch(/\.story-made > a \{[^}]*min-height: 44px;/);
+    // January 24 has such a picture.
+    const hers = saintPictureCredit(SAINTS.find((s) => s.slug === "xenia-of-rome")?.iconUrl)!;
+    expect(creditLine(hers, (key, words) => `${key} ${words?.name}`)).toBe("credits.by \u2068BLAGO Fund\u2069, CC BY 4.0");
+    expect(storyOf("xenia-of-rome")?.day).toBe("01-24");
   });
 
   it("opens every card at its head, however far the one before was rolled, and its edge says where more of a card waits", () => {
