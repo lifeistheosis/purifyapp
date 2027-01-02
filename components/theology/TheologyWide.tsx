@@ -50,7 +50,7 @@ export function TheologyWide({
   history: { src: string; avif?: string; credit?: string };
 }) {
   return (
-    <div className="pf tw bg-night" data-theology-wide="">
+    <div className="pf tw bg-page" data-theology-wide="">
       <div className="pf-in">
         <TheologyWall steps={steps} />
 

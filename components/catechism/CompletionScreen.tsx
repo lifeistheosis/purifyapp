@@ -62,7 +62,7 @@ export function CompletionScreen({
                 aria-hidden
                 className={cn(
                   "flex h-9 w-9 items-center justify-center rounded-full font-sans text-ui font-semibold",
-                  right ? "bg-gold text-night" : "border border-paper/25 text-paper/55",
+                  right ? "bg-accent text-on" : "border border-line text-quiet",
                 )}
               >
                 {right ? "✓" : i + 1}
@@ -72,28 +72,28 @@ export function CompletionScreen({
         })}
       </ol>
 
-      <h2 className="mt-6 text-title leading-[1.2] text-paper">
+      <h2 className="mt-6 text-title leading-[1.2] text-ink">
         {t("catechism.doneTitle")}
       </h2>
-      <p className="mt-2 font-serif text-body text-paper/75">
+      <p className="mt-2 font-serif text-body text-quiet">
         {t("catechism.score", { score, total })}
       </p>
 
       {touched.length > 0 && <CollectionLines collections={touched} />}
 
-      <p className="mt-8 font-sans text-caption text-paper/55">
+      <p className="mt-8 font-sans text-caption text-quiet">
         {t("catechism.readSources")}
       </p>
-      <ol className="mt-3 divide-y divide-paper/[0.08] border-t border-paper/[0.08]">
+      <ol className="mt-3 divide-y divide-line border-t border-line">
         {questions.map((q, i) => (
           <li key={q.id} className="py-3.5">
-            <p className="font-serif text-detail leading-[1.5] text-paper/70">
-              <span className="tabular-nums text-paper/45">{i + 1}. </span>
+            <p className="font-serif text-detail leading-[1.5] text-quiet">
+              <span className="tabular-nums text-quiet">{i + 1}. </span>
               {q.prompt}
             </p>
             <Link
               href={q.source.href}
-              className="mt-1 inline-block font-sans text-caption text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 rounded-sm"
+              className="mt-1 inline-block font-sans text-caption text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quiet rounded-sm"
             >
               {q.source.label}
             </Link>
@@ -104,14 +104,14 @@ export function CompletionScreen({
       <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2">
         <Link
           href="/"
-          className="inline-block font-sans text-caption text-paper/55 hover:text-paper transition-colors [transition-duration:var(--duration-fast)] motion-reduce:transition-none"
+          className="inline-block font-sans text-caption text-quiet hover:text-ink transition-colors [transition-duration:var(--duration-fast)] motion-reduce:transition-none"
         >
           {t("catechism.backToToday")}
         </Link>
         {collections.length > 0 && (
           <Link
             href="/catechism/collections"
-            className="inline-block font-sans text-caption text-paper/55 hover:text-paper transition-colors [transition-duration:var(--duration-fast)] motion-reduce:transition-none"
+            className="inline-block font-sans text-caption text-quiet hover:text-ink transition-colors [transition-duration:var(--duration-fast)] motion-reduce:transition-none"
           >
             {t("catechism.collections.title")}
           </Link>
@@ -132,7 +132,7 @@ function CollectionLines({ collections }: { collections: CollectionIndexEntry[] 
         const state = progressFor(p?.ids ?? [], c.question_ids);
         const complete = !!p?.completed_at || state.complete;
         return (
-          <li key={c.slug} className="font-serif text-detail text-paper/60">
+          <li key={c.slug} className="font-serif text-detail text-quiet">
             {complete
               ? t("catechism.collections.completedLine", { name: c.name })
               : tn("catechism.collections.progressLine", state.total, { name: c.name, done: state.done })}

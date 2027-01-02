@@ -35,17 +35,17 @@ export function CitationCard({ c }: { c: ResolvedCitation }) {
         {c.ownWork ? (
           <FatherFace father={{ slug: c.saintSlug, name: c.saintName, iconUrl: c.saintIcon }} size={34} />
         ) : (
-          <span aria-hidden data-citation-mark="work" className="theology-plate grid size-[34px] shrink-0 place-items-center rounded-[10px] text-paper/85">
+          <span aria-hidden data-citation-mark="work" className="theology-plate grid size-[34px] shrink-0 place-items-center rounded-[10px] text-ink">
             <Book size={17} />
           </span>
         )}
         {/* Our line on what the passage shows; where there is none, his name, or the work's where it is not his. */}
         {c.gloss ? (
-          <p lang="en" dir="ltr" className="min-w-0 flex-1 font-sans text-detail leading-[1.5] text-paper/70 rtl:text-right">
+          <p lang="en" dir="ltr" className="min-w-0 flex-1 font-sans text-detail leading-[1.5] text-quiet rtl:text-right">
             {c.gloss}
           </p>
         ) : (
-          <p lang="en" dir="ltr" className="min-w-0 flex-1 font-heading text-ui font-semibold leading-[1.25] text-paper/92 rtl:text-right">
+          <p lang="en" dir="ltr" className="min-w-0 flex-1 font-heading text-ui font-semibold leading-[1.25] text-ink rtl:text-right">
             {c.ownWork ? c.saintName : c.workTitle}
           </p>
         )}

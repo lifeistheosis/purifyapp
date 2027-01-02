@@ -131,7 +131,7 @@ export function LocaleMenu({
       {/* Menu title */}
       <li
         role="presentation"
-        className="px-3 pb-2 pt-1.5 font-sans text-caption font-semibold text-paper/60 col-span-full"
+        className="px-3 pb-2 pt-1.5 font-sans text-caption font-semibold text-quiet col-span-full"
       >
         {t("footer.languageLabel")}
       </li>
@@ -139,7 +139,7 @@ export function LocaleMenu({
       {/* Available */}
       <li
         role="presentation"
-        className="px-3 pb-1 pt-1 font-sans text-caption text-paper/55 col-span-full"
+        className="px-3 pb-1 pt-1 font-sans text-caption text-quiet col-span-full"
       >
         {t("footer.localeGroupAvailable")}
       </li>
@@ -152,27 +152,27 @@ export function LocaleMenu({
               onClick={() => onSelect(l.code)}
               dir={l.dir}
               className={`flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-1.5 text-start font-sans text-detail transition-colors ${
-                active ? "bg-paper/[0.04]" : "hover:bg-paper/[0.06]"
+                active ? "bg-fill" : "hover:bg-fill"
               }`}
             >
               <span className="min-w-0 flex-1">
                 <span className="block truncate">
-                  <span lang={l.code} dir={textDir(l.code)} className={`${active ? "text-gold" : "text-paper/90"} ${l.englishLabel !== l.nativeLabel ? "me-1.5" : ""}`}>
+                  <span lang={l.code} dir={textDir(l.code)} className={`${active ? "text-accent" : "text-ink"} ${l.englishLabel !== l.nativeLabel ? "me-1.5" : ""}`}>
                     {l.nativeLabel}
                   </span>
                   {l.englishLabel !== l.nativeLabel && (
-                    <span lang="en" dir="ltr" className="text-caption text-paper/55">
+                    <span lang="en" dir="ltr" className="text-caption text-quiet">
                       ({l.englishLabel})
                     </span>
                   )}
                 </span>
                 {/* What the language covers, in its own words (lib/i18n/coverage.ts). */}
-                <span lang={l.code} dir={textDir(l.code)} data-language-covers={l.code} className="mt-0.5 block truncate text-caption leading-snug text-paper/60">
+                <span lang={l.code} dir={textDir(l.code)} data-language-covers={l.code} className="mt-0.5 block truncate text-caption leading-snug text-quiet">
                   {coverageWords(l.code)}
                 </span>
               </span>
               {active ? (
-                <Check className="h-3.5 w-3.5 shrink-0 text-gold" />
+                <Check className="h-3.5 w-3.5 shrink-0 text-accent" />
               ) : null}
             </button>
           </li>
@@ -184,7 +184,7 @@ export function LocaleMenu({
         <>
           <li
             role="presentation"
-            className="mt-1 border-t border-paper/8 px-3 pb-1 pt-2.5 font-sans text-caption text-paper/55 col-span-full"
+            className="mt-1 border-t border-line px-3 pb-1 pt-2.5 font-sans text-caption text-quiet col-span-full"
           >
             {inProgressLabel}
           </li>
@@ -197,28 +197,28 @@ export function LocaleMenu({
                   onClick={() => onSelect(l.code)}
                   dir={l.dir}
                   className={`flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-1.5 text-start font-sans text-detail transition-colors ${
-                    active ? "bg-paper/[0.04]" : "hover:bg-paper/[0.06]"
+                    active ? "bg-fill" : "hover:bg-fill"
                   }`}
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block truncate">
-                      <span lang={l.code} dir={textDir(l.code)} className={`${active ? "text-gold" : "text-paper/90"} ${l.englishLabel !== l.nativeLabel ? "me-1.5" : ""}`}>
+                      <span lang={l.code} dir={textDir(l.code)} className={`${active ? "text-accent" : "text-ink"} ${l.englishLabel !== l.nativeLabel ? "me-1.5" : ""}`}>
                         {l.nativeLabel}
                       </span>
                       {l.englishLabel !== l.nativeLabel && (
-                        <span lang="en" dir="ltr" className="text-caption text-paper/55">
+                        <span lang="en" dir="ltr" className="text-caption text-quiet">
                           ({l.englishLabel})
                         </span>
                       )}
                     </span>
-                    <span lang={l.code} dir={textDir(l.code)} data-language-covers={l.code} className="mt-0.5 block truncate text-caption leading-snug text-paper/60">
+                    <span lang={l.code} dir={textDir(l.code)} data-language-covers={l.code} className="mt-0.5 block truncate text-caption leading-snug text-quiet">
                       {coverageWords(l.code)}
                     </span>
                   </span>
                   {active ? (
-                    <Check className="h-3.5 w-3.5 shrink-0 text-gold" />
+                    <Check className="h-3.5 w-3.5 shrink-0 text-accent" />
                   ) : (
-                    <span className="inline-flex h-5 shrink-0 items-center justify-center rounded-full bg-gold/10 px-2 text-caption text-gold/70">
+                    <span className="inline-flex h-5 shrink-0 items-center justify-center rounded-full bg-fill px-2 text-caption text-accent">
                       {inProgressLabel}
                     </span>
                   )}
@@ -233,7 +233,7 @@ export function LocaleMenu({
       {notReady.length > 0 && (
         <li
           role="presentation"
-          className="mt-1 border-t border-paper/8 px-3 pb-1 pt-2.5 font-sans text-caption text-paper/55 col-span-full"
+          className="mt-1 border-t border-line px-3 pb-1 pt-2.5 font-sans text-caption text-quiet col-span-full"
         >
           {t("signin.comingSoon")}
         </li>
@@ -242,12 +242,12 @@ export function LocaleMenu({
         const inner = (
           <>
             <span className="min-w-0 flex-1 truncate">
-              <span className="me-1.5 text-paper/85">{l.nativeLabel}</span>
-              <span className="text-caption text-paper/55">
+              <span className="me-1.5 text-ink">{l.nativeLabel}</span>
+              <span className="text-caption text-quiet">
                 ({l.englishLabel})
               </span>
             </span>
-            <span className="inline-flex h-5 w-[6.5rem] shrink-0 items-center justify-center rounded-full bg-paper/[0.07] text-caption text-paper/55">
+            <span className="inline-flex h-5 w-[6.5rem] shrink-0 items-center justify-center rounded-full bg-fill text-caption text-quiet">
               {l.comingSoon}
             </span>
           </>
@@ -270,7 +270,7 @@ export function LocaleMenu({
                 href="/support/contact"
                 onClick={onNavigate}
                 dir={l.dir}
-                className="flex h-11 w-full items-center gap-3 px-3 text-left font-sans text-caption transition-colors hover:bg-paper/[0.06]"
+                className="flex h-11 w-full items-center gap-3 px-3 text-left font-sans text-caption transition-colors hover:bg-fill"
               >
                 {inner}
               </Link>

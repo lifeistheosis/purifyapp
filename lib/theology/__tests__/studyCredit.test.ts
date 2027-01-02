@@ -60,7 +60,7 @@ describe("a study's credit", () => {
     const foot = read("components/theology/StudyPartText.tsx");
     const from = foot.indexOf("export function StudyCurated");
     const drawn = foot.slice(from, foot.indexOf("\n}\n", from) + 2);
-    expect(drawn).toContain('<div data-study-credit="" className="mt-12 space-y-1 font-sans text-caption leading-[1.6] text-paper/55">');
+    expect(drawn).toContain('<div data-study-credit="" className="mt-12 space-y-1 font-sans text-caption leading-[1.6] text-quiet">');
     expect(drawn).toMatch(/\{body\.origin \? \(\s*<p lang="en" dir="ltr" className="rtl:text-right">\s*\{body\.origin\}\s*<\/p>\s*\) : null\}/);
     // The palettes lift 45 to 60 percent to 4.5:1 (lib/ui/__tests__/faintText.test.ts); nothing here is fainter.
     expect(drawn).not.toMatch(/text-paper\/(?:[1-3]\d|4[0-4])\b/);

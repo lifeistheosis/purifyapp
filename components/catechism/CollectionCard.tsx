@@ -32,30 +32,30 @@ export function CollectionCard({
   return (
     <li className="py-6 first:pt-0">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="text-title-sm leading-[1.25] text-paper">
+        <h2 className="text-title-sm leading-[1.25] text-ink">
           {collection.name}
         </h2>
         {complete && (
-          <p className="font-sans text-caption text-gold/85">
+          <p className="font-sans text-caption text-quiet">
             {t("catechism.collections.completedMark")}
           </p>
         )}
       </div>
-      <p className="mt-2 font-serif text-body leading-[1.65] text-paper/70 max-w-[60ch]">
+      <p className="mt-2 font-serif text-body leading-[1.65] text-quiet max-w-[60ch]">
         {collection.description}
       </p>
 
       {state.total === 0 ? (
-        <p className="mt-4 font-serif italic text-detail text-paper/50">
+        <p className="mt-4 font-serif italic text-detail text-quiet">
           {t("catechism.collections.noQuestions")}
         </p>
       ) : (
         <>
-          <p className="mt-4 font-sans text-caption text-paper/60 tabular-nums">
+          <p className="mt-4 font-sans text-caption text-quiet tabular-nums">
             {tn("catechism.collections.marks", state.total, { done: state.done })}
           </p>
           <div
-            className="mt-2 h-px w-full max-w-[320px] bg-paper/15"
+            className="mt-2 h-px w-full max-w-[320px] bg-line"
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={state.total}
@@ -63,13 +63,13 @@ export function CollectionCard({
             aria-label={collection.name}
           >
             <div
-              className="h-px bg-gold transition-[width] [transition-duration:var(--duration-base)] [transition-timing-function:var(--ease-house)] motion-reduce:transition-none"
+              className="h-px bg-accent transition-[width] [transition-duration:var(--duration-base)] [transition-timing-function:var(--ease-house)] motion-reduce:transition-none"
               style={{ width: `${fill}%` }}
             />
           </div>
           <Link
             href={`/catechism/collections/${collection.slug}`}
-            className="mt-4 inline-block font-sans text-caption text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 rounded-sm"
+            className="mt-4 inline-block font-sans text-caption text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quiet rounded-sm"
           >
             {t("catechism.collections.practice")}
           </Link>

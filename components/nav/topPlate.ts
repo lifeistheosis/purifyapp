@@ -24,7 +24,7 @@ export const TOP_ICON = { size: 20, strokeWidth: 1.8 } as const;
  * own margin, button and ground until 2.1, so on 27 pages Back stood 6.5px further left and the last button 4.5px
  * further right, and the bar had no search.
  */
-export const TOP_BAR = "topbar-safe sticky top-0 z-30 flex h-12 items-center gap-1 border-b border-white/8 bg-night/95 px-2 backdrop-blur";
+export const TOP_BAR = "topbar-safe sticky top-0 z-30 flex h-12 items-center gap-1 border-b border-line bg-page px-2";
 
 /** The way back in it. */
-export const TOP_BACK = `${TOP_PLATE} text-paper/80 transition-colors hover:text-paper focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-2`;
+export const TOP_BACK = `${TOP_PLATE} text-ink focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2`;

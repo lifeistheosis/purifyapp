@@ -33,9 +33,9 @@ export function CatechismLook({ look, className }: { look: SmallLook; className?
         data-look="line"
         className={cn("ui-card ui-row today-small", className)}
       >
-        <Cross size={18} className="shrink-0 text-paper" />
+        <Cross size={18} className="shrink-0 text-ink" />
         <span className="min-w-0 flex-1">
-          <span className="block font-sans text-body font-semibold leading-[1.3] text-paper">{t("catechism.card.eyebrow")}</span>
+          <span className="block font-sans text-body font-semibold leading-[1.3] text-ink">{t("catechism.card.eyebrow")}</span>
           <span className="mt-0.5 block font-sans text-ui leading-[1.35] text-quiet">{t("catechism.title")}</span>
         </span>
         <ChevronRight size={16} className="shrink-0 text-quiet rtl:-scale-x-100" />
@@ -53,8 +53,8 @@ export function CatechismLook({ look, className }: { look: SmallLook; className?
       )}
     >
       <span className="min-w-0 flex-1">
-        <span className="block font-sans text-caption font-semibold text-paper/60">{t("catechism.card.eyebrow")}</span>
-        <span className="mt-1 block font-heading text-body font-semibold leading-[1.3] text-paper">{t("catechism.title")}</span>
+        <span className="block font-sans text-caption font-semibold text-quiet">{t("catechism.card.eyebrow")}</span>
+        <span className="mt-1 block font-heading text-body font-semibold leading-[1.3] text-ink">{t("catechism.title")}</span>
       </span>
       <span className="ui-quiet shrink-0">
         {t("today.prayNow.begin")}

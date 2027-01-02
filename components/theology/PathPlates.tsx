@@ -49,10 +49,10 @@ export function PathPlates({
                 lang="en"
                 dir="ltr"
                 className={`mt-[7px] block font-heading text-detail font-semibold leading-[1.24] ${
-                  state === "current" ? "text-paper" : state === "walked" ? "text-paper/60" : "text-paper/92"
+                  state === "walked" ? "text-quiet" : "text-ink"
                 }`}
               >
-                <span className="me-[3px] text-[11.5px] tracking-[0.06em] text-paper/45">{stepNumeral(s.n)}</span>
+                <span className="me-[3px] text-[11.5px] tracking-[0.06em] text-quiet">{stepNumeral(s.n)}</span>
                 {s.title}
               </span>
               {state === "walked" ? <span className="sr-only">{t("walk.walked")}</span> : null}

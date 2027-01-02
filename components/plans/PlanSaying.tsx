@@ -20,18 +20,18 @@ export function PlanSaying({ saying }: { saying: Saying }) {
   // quotation itself, which stays exactly as printed.
   const midSentence = /^\p{Ll}/u.test(saying.text);
   return (
-    <figure aria-labelledby="plan-saying" data-plan-saying="" className="mt-10 border-t border-paper/10 pt-6">
-      <p id="plan-saying" className="font-sans text-caption font-semibold text-paper/55">
+    <figure aria-labelledby="plan-saying" data-plan-saying="" className="mt-10 border-t border-line pt-6">
+      <p id="plan-saying" className="font-sans text-caption font-semibold text-quiet">
         {t("plans.fromTheFathers")}
       </p>
-      <blockquote lang="en" dir="ltr" className="mt-2 font-serif text-body leading-[1.65] text-paper/90">
+      <blockquote lang="en" dir="ltr" className="mt-2 font-serif text-body leading-[1.65] text-ink">
         {midSentence ? <span aria-hidden>{"…"}</span> : null}
         {saying.text}
       </blockquote>
       <figcaption className="mt-2">
         <SourceLine cite={noteCite(saying)} />
       </figcaption>
-      {locale !== "en" ? <p className="mt-1 font-sans text-caption text-paper/45">{t("content.notYetTranslated.saying")}</p> : null}
+      {locale !== "en" ? <p className="mt-1 font-sans text-caption text-quiet">{t("content.notYetTranslated.saying")}</p> : null}
     </figure>
   );
 }

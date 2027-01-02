@@ -68,7 +68,7 @@ export default async function TheologyTopicPage({
         searchPlace="theology"
         trailing={<ShareButton title={meta.title} round />}
       />
-      <section className="bg-night px-5 pb-10 md:px-8 md:py-14">
+      <section className="bg-page px-5 pb-10 md:px-8 md:py-14">
         <TopicReader body={body} groups={groups} events={eventsForTheologyTopic(topic)} />
       </section>
     </>

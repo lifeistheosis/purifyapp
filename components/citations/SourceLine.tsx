@@ -40,14 +40,14 @@ export function SourceLine({ cite, className }: { cite: ShownCite; className?: s
   // inside an English page too (build 90 note 4); the Fathers' English names inside it say theirs.
   if (cite.kind === "untraced") {
     return (
-      <p data-cite="untraced" lang={locale} dir={textDir(locale)} className={cn(words, "text-paper/45", className)}>
+      <p data-cite="untraced" lang={locale} dir={textDir(locale)} className={cn(words, "text-quiet", className)}>
         {t("cite.untraced")}
       </p>
     );
   }
   if (cite.kind === "text") {
     return (
-      <p data-cite="text" lang={locale} dir={textDir(locale)} className={cn(words, "text-paper/60", className)}>
+      <p data-cite="text" lang={locale} dir={textDir(locale)} className={cn(words, "text-quiet", className)}>
         <Words cite={cite} t={t} />
       </p>
     );
@@ -57,9 +57,9 @@ export function SourceLine({ cite, className }: { cite: ShownCite; className?: s
     // then the Father and the work they speak of, with no link (1.8).
     return (
       <div data-cite="summary" lang={locale} dir={textDir(locale)} className={cn(words, className)}>
-        <p className="text-paper/45">{t("cite.summary")}</p>
-        <p lang="en" dir="ltr" className="mt-0.5 text-paper/60">
-          <span className="font-medium text-paper/80">{cite.author}</span>
+        <p className="text-quiet">{t("cite.summary")}</p>
+        <p lang="en" dir="ltr" className="mt-0.5 text-quiet">
+          <span className="font-medium text-ink">{cite.author}</span>
           {cite.work ? `, ${cite.work}` : ""}
         </p>
       </div>
@@ -70,11 +70,11 @@ export function SourceLine({ cite, className }: { cite: ShownCite; className?: s
     // plainly, then the passage, to read and compare.
     return (
       <div data-cite="inexact" lang={locale} dir={textDir(locale)} className={cn(words, className)}>
-        <p className="text-paper/45">{t("cite.inexact")}</p>
+        <p className="text-quiet">{t("cite.inexact")}</p>
         <Link
           href={cite.of.href}
           prefetch={false}
-          className="tap-press hit-44 mt-0.5 inline-flex max-w-full items-start gap-1.5 text-paper/60 hover:text-paper"
+          className="tap-press hit-44 mt-0.5 inline-flex max-w-full items-start gap-1.5 text-quiet hover:text-ink"
         >
           <span className="min-w-0">
             <Words cite={cite.of} t={t} />
@@ -91,7 +91,7 @@ export function SourceLine({ cite, className }: { cite: ShownCite; className?: s
       data-cite={cite.kind}
       lang={locale}
       dir={textDir(locale)}
-      className={cn("tap-press hit-44 inline-block max-w-full text-paper/60 hover:text-paper", words, className)}
+      className={cn("tap-press hit-44 inline-block max-w-full text-quiet hover:text-ink", words, className)}
     >
       {/* The arrow follows the last word, on whichever line that is, and never stands alone on one. It is drawn, so the
           line still says exactly what a copy of it says. */}
@@ -106,7 +106,7 @@ function Words({ cite, t }: { cite: Exclude<ShownCite, { kind: "untraced" | "ine
   if (cite.kind === "scripture") {
     return (
       <>
-        <span className="font-medium text-paper/80">{`${t(`bible.books.${cite.book}`)} ${cite.reference}`}</span>
+        <span className="font-medium text-ink">{`${t(`bible.books.${cite.book}`)} ${cite.reference}`}</span>
         <span>{`, ${t(cite.translation === "kjv" ? "reading.collection.kjv" : "reading.collection.brenton")}`}</span>
       </>
     );
@@ -114,7 +114,7 @@ function Words({ cite, t }: { cite: Exclude<ShownCite, { kind: "untraced" | "ine
   if (cite.kind === "text") {
     return (
       <span lang="en" dir="ltr">
-        <span className="font-medium text-paper/80">{cite.author}</span>
+        <span className="font-medium text-ink">{cite.author}</span>
         {["", cite.work, cite.place, cite.edition].filter((part, k) => k === 0 || part).join(", ")}
       </span>
     );
@@ -125,14 +125,14 @@ function Words({ cite, t }: { cite: Exclude<ShownCite, { kind: "untraced" | "ine
     <span lang="en" dir="ltr">
       {cite.author ? (
         <>
-          <span className="font-medium text-paper/80">{cite.author}</span>
+          <span className="font-medium text-ink">{cite.author}</span>
           {`, ${where}${mark}`}
         </>
       ) : (
         // A work no one signed is cited by its title alone.
-        <span className="font-medium text-paper/80">{`${where}${mark}`}</span>
+        <span className="font-medium text-ink">{`${where}${mark}`}</span>
       )}
-      {cite.edition ? <span className="text-paper/45">{`, ${cite.edition}`}</span> : null}
+      {cite.edition ? <span className="text-quiet">{`, ${cite.edition}`}</span> : null}
     </span>
   );
 }

@@ -32,7 +32,7 @@ export function LearnSetDoor({ set: id, className }: { set: string; className?: 
         )}
       >
         <span className="min-w-0 flex-1">
-          <span className="block font-sans text-body font-semibold text-paper">{t("you.verse.learn")}</span>
+          <span className="block font-sans text-body font-semibold text-ink">{t("you.verse.learn")}</span>
           <span className="mt-0.5 block font-sans text-ui text-quiet">
             <span lang="en" dir="ltr">{set.title}</span>, {tn("learn.setLines", set.lines.length)}
           </span>

@@ -22,7 +22,7 @@ import { cn } from "@/lib/cn";
 export function NoSignalLine({ tries, className }: { tries: number; className?: string }) {
   const { t } = useTranslate();
   return (
-    <p role="status" data-no-signal="" className={cn("grid font-sans text-ui text-paper/70", className)}>
+    <p role="status" data-no-signal="" className={cn("grid font-sans text-ui text-quiet", className)}>
       <span aria-hidden="true" className="invisible col-start-1 row-start-1">
         {t("auth.noSignal")}
       </span>
