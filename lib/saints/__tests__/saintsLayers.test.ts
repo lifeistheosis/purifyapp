@@ -56,8 +56,8 @@ describe("the Saints page in three layers", () => {
     const row = read("components/saints/SaintRow.tsx");
     expect(row).toContain('<ul data-saint-rows="" className="-mx-3 grid grid-cols-1 gap-y-1 md:grid-cols-2 lg:grid-cols-3">');
     expect(row).toContain('<li key={s.slug} className="cv-row">');
-    // Every row measured 81px at eight widths from 320 to 1280 (app/globals.css, .cv-row).
-    expect(read("app/globals.css")).toMatch(/\n\.cv-row \{\n contain-intrinsic-size: auto 81px;\n\}\n/);
+    // Measured with every row drawn at five widths and two sizes of letters (app/globals.css, .cv-row).
+    expect(read("app/globals.css")).toMatch(/\n\.cv-row \{\n contain-intrinsic-size: auto calc\(70px \* var\(--letters, 1\)\);\n\}\n/);
   });
 
   // St. Theophilus of Antioch's row said "Feast" and nothing after it (found by Posts, 2026-12-25).

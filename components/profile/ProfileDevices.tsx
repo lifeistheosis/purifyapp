@@ -69,7 +69,7 @@ export function ProfileDevices() {
         label={t("ui.signOutOfAllOther")}
         description={t("securityNew.others")}
       >
-        <button type="button" onClick={signOutOthers} disabled={busy} className="ui-quiet ui-small ms-[calc(20px+var(--spacing)*3)]">
+        <button type="button" onClick={signOutOthers} disabled={busy} className="ui-quiet ui-small hit-44 ms-[calc(20px+var(--spacing)*3)]">
           {busy ? t("ui.working") : t("ui.signOutOthers")}
         </button>
         {msg && (

@@ -10,15 +10,18 @@
 //      first.
 //   2. In a browser that can share files (phones, mostly), the Web Share API.
 //   3. Anywhere else, a download, which on a computer is what a reader wants
-//      anyway.
+//      anyway. Never inside the apps: their web view writes no download, and a
+//      reader was told "Saved" of a file that was nowhere (a phone with no
+//      room left, the check of Android 128).
 // A reader who closes the share sheet has not hit an error, and is told
 // nothing.
 
 import { isNativeClient } from "@/lib/platform/native";
-import { toCache, toGallery } from "@/lib/share/toPhone";
+import { noRoom, toCache, toGallery } from "@/lib/share/toPhone";
 import { downloadFile } from "@/lib/ui/downloadFile";
 
-export type ShareOutcome = "shared" | "saved" | "dismissed" | "failed";
+/** "full": this device has no room for the file. */
+export type ShareOutcome = "shared" | "saved" | "dismissed" | "full" | "failed";
 
 /** A share sheet closed without choosing anything is not a failure. */
 function wasDismissed(e: unknown): boolean {
@@ -40,13 +43,16 @@ export async function shareImage(blob: Blob, fileName: string, text: string): Pr
  * empty: an app that is handed a video with a line of text may take the line.
  */
 export async function shareFile(blob: Blob, fileName: string, text: string, type: string): Promise<ShareOutcome> {
-  if (isNativeClient()) {
+  const native = isNativeClient();
+  let full = false;
+  if (native) {
     try {
       const [uri, { Share }] = await Promise.all([toCache(blob, fileName), import("@capacitor/share")]);
       await Share.share({ files: [uri], ...(text ? { text } : {}) });
       return "shared";
     } catch (e) {
       if (wasDismissed(e)) return "dismissed";
+      full = noRoom(e);
       // No plugin behind the bridge, or it refused: try what a browser can do.
     }
   }
@@ -61,6 +67,7 @@ export async function shareFile(blob: Blob, fileName: string, text: string, type
     if (wasDismissed(e)) return "dismissed";
   }
 
+  if (native) return full ? "full" : "failed";
   return download(blob, fileName) ? "saved" : "failed";
 }
 
@@ -82,7 +89,12 @@ export async function saveImage(blob: Blob, fileName: string, text: string): Pro
  * its own "Save". In a browser, a download.
  */
 export async function saveFile(blob: Blob, fileName: string, type: string): Promise<ShareOutcome> {
-  if (await toGallery(blob, fileName, type)) return "saved";
+  try {
+    if (await toGallery(blob, fileName, type)) return "saved";
+  } catch (e) {
+    if (noRoom(e)) return "full";
+    // No plugin behind the bridge, or the gallery did not hear of it: the share sheet.
+  }
   if (isNativeClient()) return shareFile(blob, fileName, "", type);
   return download(blob, fileName) ? "saved" : "failed";
 }

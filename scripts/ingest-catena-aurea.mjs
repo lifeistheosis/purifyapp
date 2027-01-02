@@ -55,7 +55,9 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 
+import { apart, NOT_HIS, readHead } from "./lib/catena-heads.mjs";
 import { catenaHtmlToText } from "./lib/catena-html.mjs";
+import { righted } from "./lib/catena-slips.mjs";
 import { createAlignmentReport, createLemmaVerifier } from "./lib/lemma-verify.mjs";
 
 // Only saints the Orthodox Church venerates speak in the rail (lib/bible/commentaryVoices.ts).
@@ -166,7 +168,7 @@ const SPEAKERS = new Map(Object.entries({
   "Origen": "Origen",
   "Ambrose": "St. Ambrose",
   "Hilary": "St. Hilary of Poitiers",
-  "Isidore": "St. Isidore",
+  "Isidore": "St. Isidore of Seville", // on St. Matthew: his Synonyms; the other Isidore's letters are told apart below
   "Remig": "Remigius",
   "Rabanus": "Rabanus Maurus",
   // Matthew's volume leans on a wider bench than Mark's. Left unmapped these
@@ -192,9 +194,12 @@ const SPEAKERS = new Map(Object.entries({
   "Psuedo-Aug": "Pseudo-Augustine",
   "Josephus": "Josephus",
   "Maximus": "St. Maximus the Confessor",
+  // The bishop of Turin, whom the edition's list of authors on St. Matthew names and whose sermons its margins cite. He
+  // stood under the Confessor's name until January 2, 2027.
+  "MaximusTurin": "St. Maximus of Turin",
   "Faustus": "Faustus of Riez",
   "Ambrosiaster": "Ambrosiaster",
-  "Isid": "St. Isidore",
+  "Isid": "St. Isidore of Seville",
   "Nemesius": "Nemesius of Emesa",
   "Severianus": "Severianus of Gabala",
   "Chrysologus": "St. Peter Chrysologus",
@@ -229,6 +234,18 @@ const SPEAKERS = new Map(Object.entries({
   "Ephesus": "Acts of the Council of Ephesus",
   "ClementAlex": "Clement of Alexandria",
   "DionysiusAlex": "St. Dionysius of Alexandria",
+  // Writers whose heads were not read before January 2, 2027, so that their words stood under the name before
+  // (scripts/lib/catena-heads.mjs). On St. Matthew, Dionysius is the Areopagite.
+  "Dionys": "Pseudo-Dionysius the Areopagite",
+  "Dionysius": "Pseudo-Dionysius the Areopagite",
+  "Damasc": "St. John of Damascus",
+  "Paschasius": "Paschasius Radbertus",
+  "Lanfranc": "Lanfranc of Canterbury",
+  "Petrus Alfonsus": "Petrus Alfonsus",
+  "Theod": "Theodotus or Theodoret (the edition does not say which)",
+  "Council": "A council's acts",
+  "Didymus": "Didymus the Blind",
+  [NOT_HIS]: NOT_HIS,
 }));
 
 const args = process.argv.slice(2);
@@ -286,6 +303,14 @@ let raw = await load(vol.id);
 // text and should not be counted against the match rate. Cut them.
 const indexAt = raw.search(/^[ \t]*\d{1,4}\.\s+file:\/\//m);
 if (indexAt !== -1) raw = raw.slice(0, indexAt);
+// Its indexes of Scripture and of pages stand before those, under this word, and were read as St. Mark's last note.
+const indexes = raw.search(/^[ \t]*Indexes[ \t]*$/m);
+if (indexes !== -1) raw = raw.slice(0, indexes);
+// The page's own slips: a heading that shows its tag, and three words with a figure in place of a letter.
+raw = raw.replace(/^Chapter \d+&lt;\.h2&gt;[ \t]*$/gm, "").replace(/\b(indu|b|g)1(gence|ind|uttony)\b/g, "$1l$2");
+// Mark 6:29. In the book St. Bede's note opens with the verse, "BEDE; There follows, And when his disciples heard of it"; the
+// page set his name one sentence late, and the verse stood at the end of St. Gregory's note.
+raw = raw.replace(/(There follows: "And when his disciples heard of it,[^"]{20,120}")\s+Bede: (?=Josephus relates)/, "Bede: $1 ");
 
 // ---- Chapter anchors --------------------------------------------------------
 // Headings that exist carry their own number, so they are anchors rather than a
@@ -317,11 +342,26 @@ for (let i = 0; i < marks.length; i++) {
 
 const RULE = /_{20,}/;
 
+/**
+ * The writer where the edition's bare name would say another: [the name it prints, the writer, which extract].
+ * @type {ReadonlyArray<readonly [string, string, (head: { place: string, words: string }) => boolean]>}
+ */
+const TOLD_APART = [
+  // Two sermons of the bishop of Turin: on the Baptist's birth (Matthew 3:1), and "in Serm. Nativ. 4" in the margin of Luke 2:8 (vol. III, p. 70).
+  ["Maximus", "MaximusTurin", ({ place, words }) => /Joan\. Bap\. nat/.test(place) || /^But if perhaps the swaddling clothes are mean/.test(words)],
+  // "Hieron. vol. xi. 92. De Assumpt." in the margin of Luke 1:27 and 28 (pp. 25 and 27): the letter on the Assumption, written in St. Jerome's name long after him.
+  ["Jerome", "Pseudo-Jerome", ({ words }) => /^And rightly an angel is sent to the virgin|^And it is well said, Full of grace/.test(words)],
+  // The letters are St. Isidore of Pelusium's.
+  ["Isidore", "Pelusiot", ({ place }) => /^Epist\./.test(place)],
+];
+const writer = (head) => TOLD_APART.find(([name, , is]) => name === head.name && is(head))?.[1] ?? head.name;
+
 function paragraphs(block) {
   return block
     .split(/\n\s*\n/)
     .map((p) => p.replace(RULE, " ").replace(/\s+/g, " ").trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .flatMap(apart);
 }
 
 let noteCount = 0;
@@ -374,11 +414,11 @@ for (const region of regions) {
     // does not venerate as a saint (inRail), takes his following paragraphs with him.
     let skipping = false;
     for (const p of paragraphs(b.buf.join("\n"))) {
-      const m = /^([A-Z][A-Za-z'’\-]{1,24})\.?(?:,\s*([^:]{1,90}))?:\s+(.+)$/s.exec(p);
-      if (m) {
-        const mapped = SPEAKERS.get(m[1]);
+      const head = readHead(p);
+      if (head) {
+        const mapped = SPEAKERS.get(writer(head));
         if (mapped === undefined) {
-          REPORT.unnamedLabel(m[1]);
+          REPORT.unnamedLabel(head.name);
           if (notes.length && !skipping) notes[notes.length - 1].text += " " + p;
           continue;
         }
@@ -389,14 +429,16 @@ for (const region of regions) {
         }
         notes.push({
           author: mapped,
-          work: m[2] ? `${vol.work} (${m[2].trim()})` : vol.work,
+          work: head.place ? `${vol.work} (${head.place})` : vol.work,
           citation: CITE,
-          text: m[3].trim(),
+          text: head.words,
         });
       } else if (notes.length && !skipping) {
         notes[notes.length - 1].text += " " + p;
       }
     }
+    // A head alone in its paragraph: its words began in the next. And the page's small slips, put right by the book.
+    for (const n of notes) n.text = righted(n.text.trim(), `${vol.bookSlug} ${b.chapter}`);
     if (!notes.length) continue;
     const ch = out.get(b.chapter) ?? {};
     const key = String(b.verse);

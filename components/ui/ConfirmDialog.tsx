@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useEscape } from "@/lib/ui/escape";
+import { useKeepFocus } from "@/lib/ui/keepFocus";
 import { lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overlay";
 import { useReducedMotion } from "@/lib/ui/motion";
 import { useDraggableSheet } from "@/lib/ui/useDraggableSheet";
@@ -19,8 +20,8 @@ import { useAndroidBack } from "@/lib/platform/useAndroidBack";
  *   - Rubric-red treatment on the destructive button (matches the
  *     existing Unlink and SignOutEverywhere pill colors).
  *   - Backdrop tap, Escape, Android back, and Cancel all dismiss.
- *   - Enter triggers the destructive action; focus lands on Cancel
- *     by default so an absent-minded keypress doesn't commit.
+ *   - Focus lands on Cancel, and Enter presses the button it is on, so an
+ *     absent-minded keypress doesn't commit.
  *
  * It moves like every pop-up card (lib/ui/useDraggableSheet): a bottom sheet
  * on a phone and a centred card above `md`, either way following the finger,
@@ -85,6 +86,11 @@ export function ConfirmDialog({
     };
   }, [mounted]);
 
+  // Tab goes round inside it, and its going brings the reader back to what
+  // asked (lib/ui/keepFocus.ts).
+  const root = useRef<HTMLDivElement>(null);
+  useKeepFocus(mounted, root);
+
   // Land focus on Cancel by default so an Enter keypress doesn't fire the
   // destructive action by accident.
   useEffect(() => {
@@ -102,6 +108,8 @@ export function ConfirmDialog({
     if (!open) return;
     function onKey(e: KeyboardEvent) {
       if (e.key !== "Enter") return;
+      // On a button, Enter is that button's: until January 2, 2027 it confirmed from Cancel too.
+      if ((e.target as Element | null)?.closest?.("button")) return;
       e.preventDefault();
       if (!pending) onConfirm();
     }
@@ -119,6 +127,8 @@ export function ConfirmDialog({
 
   return createPortal(
     <div
+      ref={root}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"

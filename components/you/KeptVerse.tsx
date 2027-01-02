@@ -117,6 +117,7 @@ export function KeptVerse({
       if (!picture) return say("today.verse.couldNotMakePicture");
       const outcome = await shareImage(picture, cardFileName(words.name), item.kind === "quote" ? `${words.text}\n${[words.name, where].filter(Boolean).join(", ")}` : words.name);
       if (outcome === "saved") say("today.verse.pictureSaved");
+      if (outcome === "full") say("bible.downloads.failedSpace");
       if (outcome === "failed") say("today.verse.couldNotMakePicture");
     } catch {
       say("today.verse.couldNotMakePicture");

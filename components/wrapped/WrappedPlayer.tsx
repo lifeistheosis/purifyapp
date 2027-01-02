@@ -250,7 +250,7 @@ export function WrappedPlayer({ story, whole, closing, onClose, more, onScene, r
       tabIndex={-1}
       data-scene={scene.id}
       data-place={nameOf(place)}
-      data-held={paused || undefined}
+      data-stopped={paused || undefined}
       data-still={still || undefined}
       data-closing={closing || undefined}
       className="wrapped dark-island"

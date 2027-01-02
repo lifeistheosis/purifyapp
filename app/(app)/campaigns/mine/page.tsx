@@ -16,7 +16,7 @@ export default function MyCampaignsPage() {
   // are not open for: see app/(app)/campaigns/page.tsx.
   if (!campaignsInBuild()) notFound();
   return (
-    <CampaignsGate>
+    <CampaignsGate bar={<MobileTopBar titleKey="community.prayerCampaigns" back backFallback="/account" />}>
       <MobileTopBar titleKey="campaigns.mine.title" back backFallback="/account" revealTitleOn={MINE_TITLE} />
       <MyCampaigns />
     </CampaignsGate>
