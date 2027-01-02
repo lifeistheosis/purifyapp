@@ -95,7 +95,7 @@ export const CALLED: Readonly<Record<string, { names?: readonly string[]; words?
   "struggle-temptation": { words: "pornography sexual lustful alcohol drinking" },
 
   // The app's own screens and settings.
-  "page-today": { words: "gospel epistle reading verse of the day todays saint todays gospel" },
+  "page-today": { words: "gospel of the day, saint of the day, verse of the day, readings of the day, daily readings, todays gospel, todays saint, epistle" },
   "page-parishes": { words: "orthodox church near me churches parishes address map" },
   "page-calendar": { words: "feast days fast days feastday date" },
   "page-account": {

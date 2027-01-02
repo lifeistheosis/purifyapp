@@ -111,6 +111,8 @@ describe("what people call things", () => {
       ["hell", "The Resurrection of the Dead and the Last Judgment"],
       ["why do orthodox pray to saints", "On praying to the saints"],
       ["the lord is my shepherd", "Psalm 22:1–6"],
+      ["gospel of the day", "Today"],
+      ["saint of the day", "Today"],
     ]) expect(first(words), words).toBe(label);
   });
 
