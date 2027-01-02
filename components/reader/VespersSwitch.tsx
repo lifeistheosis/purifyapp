@@ -1,16 +1,17 @@
 "use client";
 
 // Candlelight at Vespers (1.9, s2-02 of docs/1.9-build/ideas.json): the one
-// switch, under the palettes in the reader's settings and in Settings. While
-// it is on, the app reads in Candlelight from sunset, when the Church's day
-// begins, to the morning (lib/reader/vespers.ts; components/theme/
+// switch, in Settings under Reading (components/settings/SettingsClient.tsx).
+// While it is on, the app reads in Candlelight from sunset, when the Church's
+// day begins, to the morning (lib/reader/vespers.ts; components/theme/
 // AppThemeController.tsx applies it). Candlelight is Plus, so the switch is:
-// a reader without it meets the upgrade sheet for the palettes.
+// a reader without it meets the upgrade sheet for the palettes. Until 2.1 it
+// stood in the reader's own settings as well, beside Night reading, and the
+// two read as one thing twice (note 23).
 
 import { useSyncExternalStore } from "react";
 
 import { useUpgradeModal } from "@/components/billing/UpgradeModal";
-import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { usePlusReadingModes } from "@/components/reader/usePlusReadingModes";
 import { VESPERS_KEY } from "@/lib/reader/vespers";
 
@@ -54,30 +55,4 @@ export function useVespers(): { on: boolean; set: (on: boolean) => void; locked:
     window.dispatchEvent(new CustomEvent(PREFS_EVENT));
   };
   return { on: stored && !shut, set, locked: shut };
-}
-
-/** The switch in the reader's settings, under the palettes: its name, what it does, On or Off. */
-export function VespersToggle() {
-  const { t } = useTranslate();
-  const { on, set, locked } = useVespers();
-  return (
-    <button
-      type="button"
-      aria-pressed={on}
-      onClick={() => set(!on)}
-      className="ui-row w-full text-start"
-    >
-      <span className="min-w-0 flex-1">
-        <span className="block font-semibold">{t("bible.vespers.title")}</span>
-        <span className="block text-ui leading-[1.35] text-quiet">
-          {t("bible.vespers.hint")}
-        </span>
-        {locked ? (
-          // As on the palette chips: the brand's name, which never translates.
-          <span className="mt-0.5 block text-detail font-semibold tracking-[0.6px] text-gold-pale/80">Purify Plus</span>
-        ) : null}
-      </span>
-      <span aria-hidden data-on={on || undefined} className="ui-switch" />
-    </button>
-  );
 }

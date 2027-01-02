@@ -188,7 +188,7 @@ describe("the ways to it", () => {
   });
 
   it("is no row of the ••• sheet, which did what the title does (note 82)", () => {
-    const more = code("components/bible/ReaderMoreSheet.tsx");
+    const more = code("components/bible/ReaderSheet.tsx");
     expect(more).not.toContain("<BookPicker");
     expect(more).not.toContain('t("bible.bookLabel")');
   });

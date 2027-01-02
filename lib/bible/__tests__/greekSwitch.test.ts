@@ -144,7 +144,7 @@ describe("the ••• sheet reads the Greek the switch would draw", () => {
   });
 
   it("the sheet does it while it is open, where the switch is, and the switch is off", () => {
-    const sheet = read("components/bible/ReaderMoreSheet.tsx");
+    const sheet = read("components/bible/ReaderSheet.tsx");
     expect(sheet).toMatch(/useEffect\(\(\) => \{\s*if \(!open \|\| !showInterlinear \|\| greek\) return;\s*return warmInterlinear\(book, chapter, webGreek, isNativeClient\(\)\);/);
     expect(sheet).toContain('const webGreek = shown?.id === "en-web";');
     // The switch itself still hears at once.

@@ -216,7 +216,7 @@ async function waitPlaying(page, ms = 15000) {
 async function chooseBible(page, lang, title) {
   await tapAt(page, page.getByRole("button", { name: t(lang, "bible.moreActions") }).filter({ visible: true }).first());
   await page.waitForTimeout(800);
-  await tapAt(page, page.locator("[role=dialog] button", { hasText: t(lang, "bible.translationLabel") }).filter({ visible: true }).first());
+  await tapAt(page, page.locator("[role=dialog] [data-reader-tile='version']").filter({ visible: true }).first());
   await page.waitForTimeout(900);
   const prefix = t(lang, "bible.downloads.downloadAria", { name: title, size: "" }).replace(/[,،]\s*$/, "");
   const download = page.locator(`[role=dialog] button[aria-label^="${prefix}"]`).filter({ visible: true }).first();

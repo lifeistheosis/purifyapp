@@ -237,12 +237,12 @@ describe("reader size", () => {
     expect(drawn).toContain(`>${el["bible.books.john"]} 1<`);
   });
 
-  it("is the Settings row, and the Bible's own sheet keeps its chips", () => {
+  it("is the Settings row, and the same slider in the reader's own sheet (his note 23)", () => {
     expect(code("components/settings/SettingsClient.tsx")).toMatch(/<ReaderSizeRow \/>/);
     expect(code("components/settings/ReaderSize.tsx")).toMatch(/useReaderPrefs\(BIBLE_START_SIZE\)/);
-    // The reader's Aa sheet is unchanged (the open question on r3-01).
-    expect(code("components/settings/SettingsClient.tsx")).not.toMatch(/ReadingModeChips/);
-    expect(code("components/bible/ReaderSettingsMenu.tsx")).toMatch(/<ReadingModeChips touch=\{touch\} \/>/);
+    // One slider: the same stops under the same names, so a size chosen in one place stands in the other.
+    expect(code("components/settings/ReaderSize.tsx")).toContain("export function SizeSlider(");
+    expect(code("components/reader/settings/Letters.tsx")).toContain('import { SIZE_KEYS, SizeSlider } from "@/components/settings/ReaderSize";');
   });
 });
 

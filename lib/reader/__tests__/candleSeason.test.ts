@@ -260,10 +260,12 @@ describe("the veil and the switch", () => {
     expect(hook).toContain("return useSyncExternalStore(subscribe, candlelight, () => false);");
   });
 
-  it("stands under Candlelight at Vespers in both places", () => {
-    const menu = code("components/bible/ReaderSettingsMenu.tsx");
-    expect(menu).toMatch(/<VespersToggle \/>\s*<CandleSeasonToggle \/>/);
+  it("stands under Candlelight at Vespers in Settings, and nowhere else (2.1, his note 23: each once)", () => {
     const settings = code("components/settings/SettingsClient.tsx");
     expect(settings).toMatch(/<VespersRow \/>\s*<CandleSeasonRow \/>/);
+    // The reader's own sheet had the two as well, beside Night reading, which reads as the same thing said three times.
+    for (const file of ["components/bible/ReaderSheet.tsx", "components/bible/ReaderSettingsMenu.tsx"]) expect(code(file), file).not.toMatch(/Vespers|CandleSeason/);
+    // The way there is the sheet's last row.
+    expect(code("components/bible/ReaderSettingsMenu.tsx")).toContain('<Link href="/settings/" onClick={onLeave} className="ui-row w-full text-start">');
   });
 });

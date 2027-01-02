@@ -83,6 +83,8 @@ const TAP_TARGET_AFTER = "touch-manipulation hit-44 hit-44-trail";
  * by name.
  */
 const KEEP_RED = {
+ // What Focus takes away (./focus.css): the number stays, quiet as the rest.
+ "data-fathers-dot": "",
  "data-mock-allow": "palette",
  "data-mock-why": "the commentary mark stays red on every palette: his pick, keep red (2026-11-09, the photo page's 11)",
 } as const;
@@ -834,7 +836,7 @@ export function VerseRow({
  // (native-md-*, 1.7): a button that opens the bottom sheet.
  // The marker red is brighter than the accent token on purpose: the
  // token at this size fails WCAG AA contrast on the night surface.
- <span className="inline-flex items-baseline me-1.5 align-super">
+ <span className="inline-flex items-baseline me-1.5 align-super" data-fathers-mark={verse.n}>
  {inApp ? null : (
  <a
  href={`#rail-v${verse.n}`}
@@ -887,7 +889,7 @@ export function VerseRow({
  </button>
  </span>
  ) : (
- <sup className="font-sans text-eyebrow font-medium text-paper/55 tracking-[0.05em] me-1.5 align-super">
+ <sup className="font-sans text-eyebrow font-medium text-quiet tracking-[0.05em] me-1.5 align-super">
  {verse.n}
  </sup>
  )}
@@ -1042,7 +1044,7 @@ export function VerseRow({
  // drop cap), so its commentary marker hangs AFTER the text instead.
  // Matters now that whole works anchor at verse 1: the Hexaemeron on
  // Genesis 1:1, the psalm openings, the first tractates on John 1:1.
- <span className="inline-flex items-baseline ms-1.5 align-super">
+ <span className="inline-flex items-baseline ms-1.5 align-super" data-fathers-mark={verse.n} data-after="">
  {inApp ? null : (
  <a
  href={`#rail-v${verse.n}`}

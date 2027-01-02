@@ -1,6 +1,6 @@
 // The Bible translations a chapter can be read in, and which of them a given
-// chapter offers. One list for the phone's sheet (in the reader's ••• sheet,
-// components/bible/ReaderMoreSheet.tsx) and the computer's popover
+// chapter offers. One list for the phone's sheet (opened from the reader's •••
+// sheet, components/bible/ReaderSheet.tsx) and the computer's popover
 // (TranslationSwitcher), so the two cannot drift.
 //
 // Pure: no React, no window. The choice itself (the ?v= in the address and

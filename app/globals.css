@@ -12777,59 +12777,6 @@ html[data-look="linen"] {
  }
 }
 
-/* ── The reader's own shelf (build 93 note 4) ────────────────────────
-   components/reader/ReadingModeChips.tsx, the Reading mode section of the
-   reader's own settings, on ONE shelf.
-
-   In the computer's popover nothing sweeps and a tile has no room, so it is
-   Settings' swatches in four columns: seven or eight, never one alone on a
-   row. In the phone's sheet ([data-touch]) it is the looks' own tiles, swept
-   sideways to the sheet's edges (the sheet pads its body by 1.25rem), the next
-   one cut off at the edge so a reader sees there is more. */
-.reader-shelf {
- --set-w: 60px;
- display: grid;
- grid-template-columns: repeat(4, minmax(0, 1fr));
- justify-items: center;
- row-gap: 12px;
- padding-block: 10px 2px;
- /* A name is measured against the shelf, so it keeps to its own column. */
- container-type: inline-size;
-}
-.reader-shelf[data-touch] {
- --look-w: 106px;
- --look-h: 172px;
- --look-type: 14px;
- display: flex;
- align-items: flex-start;
- container-type: normal;
- gap: 10px;
- margin-inline: -1.25rem;
- padding-block: 6px 4px;
- padding-inline: 1.25rem 0;
- overflow-x: auto;
- overscroll-behavior-x: contain;
- scroll-snap-type: x proximity;
- scroll-padding-inline: 1.25rem;
- scrollbar-width: none;
-}
-.reader-shelf[data-touch]::-webkit-scrollbar {
- display: none;
-}
-/* The room after the last one, so it can be swept clear of the edge. */
-.reader-shelf[data-touch]::after {
- content: "";
- flex: none;
- width: calc(1.25rem - 10px);
-}
-/* A name may run to its column's width, and a word wider than that (a look's name in Russian) turns inside itself, so none
-   runs into the next or past the popover's edge. */
-.reader-shelf .set-mode-name {
- max-width: 60px;
- max-width: calc(25cqw - 2px);
- overflow-wrap: break-word;
-}
-
 /* The Plus preview's window wearing a look (components/billing/plusTry/TryReadingModes.tsx): its colors and the mark under
    the chapter's name are the look's own ([data-tile], app/looks.css), and Night sky has its stars behind the page, as on a
    reader's own screen. */

@@ -10,10 +10,13 @@
 // with the Fathers in the sheet, and focus mode's way out at the foot.
 //
 // His pick B of 2026-10-28 (r18/choose/4-bible-buttons, "Two (Aa inside
-// •••)"): the two round buttons are the way back and •••, and the reader's
-// settings are the first row of the ••• sheet. With it, "add everything we
-// left out": the tab bar steps away with the buttons and the pill, on this
-// screen alone.
+// •••)"): the two round buttons are the way back and •••. With it, "add
+// everything we left out": the tab bar steps away with the buttons and the
+// pill, on this screen alone. Until 2.1 the reader's settings were the first
+// row of the ••• sheet and a second sheet over the chapter; his note 23 of
+// 2026-12-29 ("better reader settings design and function") made the two one
+// low sheet, whose page is its preview. What is in it, and how each part is
+// drawn, is lib/reader/__tests__/readerSettings.test.ts.
 //
 // What a reader would notice if this broke: a bar back over the chapter, the
 // first verse at the foot of the first screen again under a row of pills, a
@@ -43,7 +46,7 @@ const SCREEN = "components/bible/ChapterScreen.tsx";
 const PAGE = "app/(app)/bible/[book]/[chapter]/page.tsx";
 const BAR = "components/nav/MobileTopBar.tsx";
 const ACTIONS = "components/bible/MobileReaderActions.tsx";
-const MORE = "components/bible/ReaderMoreSheet.tsx";
+const SHEET = "components/bible/ReaderSheet.tsx";
 const PILL = "components/bible/MobileChapterPill.tsx";
 
 describe("the parts the chapter page hands its screen", () => {
@@ -84,7 +87,7 @@ describe("no bar: round buttons over the page", () => {
     expect(plates).toMatch(/<WebOnly>\s*<SiteMenuButton \/>\s*<\/WebOnly>/);
   });
 
-  it("holds one round button opposite the way back, •••, with Aa inside it (the owner's pick B of 2026-10-28)", () => {
+  it("holds one round button opposite the way back, •••, and it opens one sheet (his pick B of 2026-10-28, and his note 23)", () => {
     const actions = code(ACTIONS);
     const buttons = [...actions.matchAll(/<button\b[\s\S]*?<\/button>/g)].map((m) => m[0]);
     expect(buttons).toHaveLength(1);
@@ -96,24 +99,10 @@ describe("no bar: round buttons over the page", () => {
     // No round Aa of its own any more.
     expect(actions).not.toContain('t("bible.readerSettings")');
     expect(actions).not.toMatch(/<span>A<\/span>\s*<span>a<\/span>/);
-    expect(actions).toMatch(/<ReaderMoreSheet\s+open=\{open === "more"\}\s+onClose=\{close\}\s+onSettings=\{\(\) => setOpen\("settings"\)\}/);
-    expect(actions).toMatch(/<ReaderSettingsSheet open=\{open === "settings"\}/);
-  });
-
-  it("opens the reader's settings from the first row of the ••• sheet, the same sheet Aa opened", () => {
-    const more = code(MORE);
-    // The first thing in the sheet, over the search for a verse.
-    const body = more.slice(more.indexOf('<div className="space-y-4">'));
-    const first = body.split("\n").slice(1).filter((line) => line.trim() !== "").slice(0, 2).join("\n");
-    expect(first).toMatch(/<div className="ui-group">\s*<SheetRow /);
-    expect(body.indexOf("<SheetRow ")).toBeLessThan(body.indexOf("<BibleSearch layer"));
-    expect(first).toContain('label={t("bible.readerSettings")}');
-    expect(first).toContain("icon={<AaMark />}");
-    expect(first).toContain("onClick={onSettings}");
-    // The row's mark is the round button's: the letter twice.
-    expect(more).toMatch(/function AaMark\(\) \{[\s\S]*?<span>A<\/span>\s*<span>a<\/span>/);
-    // One state for the two sheets: opening the settings closes •••.
-    expect(code(ACTIONS)).toContain('const [open, setOpen] = useState<"settings" | "more" | null>(null);');
+    // One sheet and one state: how the page looks is in it, never a second sheet over the chapter it changes.
+    expect(actions).toContain("const [open, setOpen] = useState(false);");
+    expect(actions.match(/<[A-Z]\w*Sheet\b/g)).toEqual(["<ReaderSheet"]);
+    expect(actions).toMatch(/<ReaderSheet\s+open=\{open\}\s+onClose=\{\(\) => setOpen\(false\)\}/);
   });
 
   it("gives the plates the design's look in every palette: opaque, inside a hairline, never blurred", () => {
@@ -247,51 +236,56 @@ describe("the chapter opens like a book", () => {
   });
 });
 
-describe("the ••• sheet: the reader's settings, and what stood above the title and in the bar, one tap away", () => {
-  const more = code(MORE);
+describe("the ••• sheet: what stood above the title and in the bar, one tap away", () => {
+  const sheet = code(SHEET);
 
-  it("holds the one search, the translation, the Greek and the bookmark, in that order", () => {
-    expect(more).toContain("<BibleSearch layer onNavigate={onClose} />");
+  it("holds Focus, the one search, the version and the bookmark as four tiles, and the Greek after the looks", () => {
+    const tiles = [...sheet.slice(sheet.indexOf("<Tiles>"), sheet.indexOf("</Tiles>")).matchAll(/<Tile\b[\s\S]*?\/>\s*(?=<Tile|\{\/\*|$)/g)].map((m) => m[0]);
+    expect(tiles.map((tile) => /name="(\w+)"/.exec(tile)?.[1])).toEqual(["focus", "search", "version", "bookmark"]);
+    const [focus, search, version, bookmark] = tiles;
+    expect(focus).toContain('word={t("ui.focus")} label={t("bible.focusReading")} onClick={focus}');
+    expect(search).toContain('word={t("common.search")}');
+    // What the chapter is read in: the English's name, or a downloaded Bible's (1.9).
+    expect(version).toContain('word={label}');
+    expect(version).toContain('label={t("bible.switchTranslationCurrentAria", { name: label })}');
+    expect(bookmark).toContain('word={t("prayers.reader.bookmark")} label={t("bible.bookmarkThisChapter")} on={saved} onClick={toggleSaved}');
+    // The bookmark is the same one the computer's Save writes.
+    expect(sheet).toMatch(/kind: "bible-chapter",\s*book,\s*bookName,\s*chapter,/);
+    expect(sheet).toMatch(/\{showInterlinear \? \(\s*<div data-rs-rest="">\s*<ToggleRow on=\{greek\} label=\{t\("bible\.interlinearGreek"\)\} onClick=\{toggleGreek\} \/>/);
+    const order = ["<Tiles>", "<Letters ", "<Looks />", 't("bible.interlinearGreek")', "<NightReadingRow", 't("bible.paragraphs.setting")', 't("bible.keepScrolling.setting")', "<SettingsRow "].map((part) => sheet.indexOf(part));
+    expect(order.every((at, i) => at > -1 && (i === 0 || at > order[i - 1])), order.join(", ")).toBe(true);
     // No row of chapters (the fifty, 21, his yes of 2026-12-14): the title opens them as a grid, the
     // pill turns them, and the strip here was a third way to do one thing.
-    expect(more).not.toContain("<MobileChapterStrip");
-    // What the chapter is read in: the English's name, or a downloaded Bible's (1.9).
-    expect(more).toMatch(/<SheetRow label=\{t\("bible\.translationLabel"\)\} value=\{label\} onClick=\{openTranslations\} \/>/);
-    expect(more).toMatch(/\{showInterlinear \? \(\s*<ToggleRow on=\{greek\} label=\{t\("bible\.interlinearGreek"\)\} onClick=\{toggleGreek\} \/>/);
-    expect(more).toMatch(/<ToggleRow on=\{saved\} label=\{t\("bible\.bookmarkThisChapter"\)\} onClick=\{toggleSaved\} \/>/);
-    const order = ["<BibleSearch layer", 't("bible.translationLabel")', 't("bible.interlinearGreek")', 't("bible.bookmarkThisChapter")'].map((part) => more.indexOf(part));
-    expect(order.every((at, i) => at > -1 && (i === 0 || at > order[i - 1])), order.join(", ")).toBe(true);
-    // The bookmark is the same one the computer's Save writes.
-    expect(more).toMatch(/kind: "bible-chapter",\s*book,\s*bookName,\s*chapter,/);
+    expect(sheet).not.toContain("<MobileChapterStrip");
   });
 
   it("has one search, opened on the Bible, and no row doing the title's job (the owner's note 82 of build 86)", () => {
-    // "2 search bars here and they do the same thing": the field opens the
-    // one search on the Bible, and Everything is a door away on it, so the
-    // "Search Purify" row at the foot, the same screen on Everything, went.
-    expect(more.split("<BibleSearch").length - 1).toBe(1);
-    expect(more).not.toMatch(/openSearch\(|<SearchDoor\b|<SearchTrigger\b/);
-    expect(more).not.toContain('t("search.ariaLabel")');
+    // "2 search bars here and they do the same thing": the tile opens the
+    // one search on the Bible, and Everything is a door away on it.
+    expect(sheet.split('openSearch("bible")').length - 1).toBe(1);
+    expect(sheet).not.toMatch(/<BibleSearch\b|<SearchDoor\b|<SearchTrigger\b/);
     expect(code("components/bible/BibleSearch.tsx")).toContain('place="bible"');
     // The Book row did what the chapter's title does since r3-20 A: it opens
     // the books sheet, which the pill holds for both.
-    expect(more).not.toContain('t("bible.bookLabel")');
-    expect(more).not.toContain("BookPicker");
+    expect(sheet).not.toContain('t("bible.bookLabel")');
+    expect(sheet).not.toContain("BookPicker");
     expect(code(SCREEN)).toContain("function TitleOpensBooks");
   });
 
-  it("goes first when it opens the translations, so one sheet never opens over another", () => {
-    expect(more).toMatch(/const openTranslations = \(\) => \{\s*onClose\(\);\s*setTranslations\(true\);/);
-    expect(more).toMatch(/<Sheet open=\{translations\} onClose=\{\(\) => setTranslations\(false\)\}/);
+  it("goes first when it opens the search, the versions or Settings, so one sheet never opens over another", () => {
+    expect(sheet).toMatch(/onClick=\{\(\) => \{\s*onClose\(\);\s*openSearch\("bible"\);/);
+    expect(sheet).toMatch(/onClick=\{\(\) => \{\s*onClose\(\);\s*setTranslations\(true\);/);
+    expect(sheet).toContain("<SettingsRow onLeave={onClose} />");
+    expect(sheet).toMatch(/<Sheet open=\{translations\} onClose=\{\(\) => setTranslations\(false\)\}/);
   });
 
   it("opens the translations in a movable sheet, from the same list as the computer's popover", () => {
-    expect(more).toMatch(/<TranslationList\b/);
-    expect(more).toContain("useTranslationChoice(book, configuredLicensed)");
+    expect(sheet).toMatch(/<TranslationList\b/);
+    expect(sheet).toContain("useTranslationChoice(book, configuredLicensed)");
     const popover = code("components/bible/TranslationSwitcher.tsx");
     expect(popover).toMatch(/<TranslationList\b/);
     // One list, in lib/bible/translations.ts; no copy of it, and no badges.
-    for (const file of ["components/bible/TranslationSwitcher.tsx", "components/bible/TranslationList.tsx", MORE]) {
+    for (const file of ["components/bible/TranslationSwitcher.tsx", "components/bible/TranslationList.tsx", SHEET]) {
       const src = code(file);
       expect(src, file).not.toMatch(/const TRANSLATIONS\b/);
       expect(src, file).not.toMatch(/translationBadge/);
@@ -301,20 +295,15 @@ describe("the ••• sheet: the reader's settings, and what stood above the t
   it("a toggle is the house's switch, and a choice the house's track", () => {
     const settings = code("components/bible/ReaderSettingsMenu.tsx");
     expect(settings).toContain('className="ui-switch"');
-    expect(settings).toContain('className="ui-choice"');
+    expect(code("components/reader/settings/Letters.tsx").match(/className="ui-choice"/g)).toHaveLength(2);
     expect(settings).not.toMatch(/border-gold text-night bg-gold/);
   });
 
   it("opens the one search as a screen of its own, turned to the Bible, over the pill, down to the keyboard", () => {
     // The owner, 1.7.1: search on the Bible screen "conflicts with the bottom
     // and the Matthew one, or like the pill". From 1.8 (his pick of r3-12,
-    // "C, with the mix of B") the field is the door to the app's one search,
-    // turned to the Bible, on a phone, a tablet and a computer alike.
-    const search = code("components/bible/BibleSearch.tsx");
-    expect(search).toContain("data-bible-search-open");
-    expect(search).toContain('place="bible"');
-    // Nothing is left under the search: the ••• sheet closes as it opens.
-    expect(search).toContain("onOpen={onNavigate}");
+    // "C, with the mix of B") it is the app's one search, turned to the
+    // Bible, on a phone, a tablet and a computer alike.
     const screen = code("components/search/CommandPalette.tsx");
     // Over the pill (z-40 and fixed) and the tab bar, mounted in the root frame.
     expect(screen).toContain('className="fixed inset-0 z-[120] max-md:bg-night');

@@ -591,6 +591,8 @@ export function MarkedWords({ label, words, look, mark = null }: { label: number
  * red", 2026-11-09), as on the app's verse (components/bible/VerseRow.tsx).
  */
 const KEEP_RED = {
+  // What Focus takes away (./focus.css).
+  "data-fathers-dot": "",
   "data-mock-allow": "palette",
   "data-mock-why": "the commentary mark stays red on every palette: his pick, keep red (2026-11-09, the photo page's 11)",
 } as const;
@@ -606,7 +608,7 @@ const KEEP_RED = {
 export function VerseLabel({ label, mark = null }: { label: number | string; mark?: FathersMark | null }) {
   const { t, locale } = useTranslate();
   if (label === "") return null;
-  const plain = "me-1.5 align-super font-sans text-eyebrow font-medium tracking-[0.05em] text-paper/55";
+  const plain = "me-1.5 align-super font-sans text-eyebrow font-medium tracking-[0.05em] text-quiet";
   if (!mark) return <sup className={plain}>{label}</sup>;
   const named = t("bible.openCommentaryOnVerse", { verse: String(label) });
   const face = (hover: boolean) => (
@@ -633,7 +635,7 @@ export function VerseLabel({ label, mark = null }: { label: number | string; mar
           {face(true)}
         </a>
       ) : (
-        <sup className="hidden lg:inline native-md-hidden font-sans text-eyebrow font-medium tracking-[0.05em] text-paper/55">{label}</sup>
+        <sup className="hidden lg:inline native-md-hidden font-sans text-eyebrow font-medium tracking-[0.05em] text-quiet">{label}</sup>
       )}
       <button
         type="button"
