@@ -1,0 +1,48 @@
+{
+  "slug": "theodosius-the-cenobiarch",
+  "minutes": 1,
+  "cards": [
+    {
+      "title": "St. Theodosius the Cenobiarch",
+      "day": "January 11",
+      "text": "He takes cold coals into the desert, and waits for them to burn. Where they do, he will build.",
+      "gloss": "Cenobiarch: head of monks who live together"
+    },
+    {
+      "text": "He comes from Cappadocia, in what is now Turkey. He has a beautiful voice, sings in church, and asks God to show him his way."
+    },
+    {
+      "scene": "jerusalem",
+      "text": "On the way to the Holy Land he visits St. Simeon, who lives on top of a pillar. Simeon blesses him: one day he will shepherd others."
+    },
+    {
+      "scene": "cave",
+      "text": "He settles in a cave near Bethlehem. The Church tells that the wise men spent a night there, when they came to worship the newborn Christ. He stays for thirty years, praying and fasting."
+    },
+    {
+      "text": "More and more come to live as he does, until the cave can hold no more. He asks God for a place. Then he takes a censer with cold coals and incense, and walks.",
+      "gloss": "Censer: the bowl in which incense burns"
+    },
+    {
+      "text": "At one spot the coals light by themselves, and the smoke goes up. There he builds a monastery. In time up to seven hundred monks live there. They sing in Greek, Georgian and Armenian, and come together for Holy Communion."
+    },
+    {
+      "text": "He builds a house for strangers, houses for the sick, and one for the dying. In a famine a crowd comes to the gate. He says: let everyone in."
+    },
+    {
+      "scene": "bread",
+      "text": "His monks are upset, for they cannot feed so many. Then they go into the bakery. By his prayers it is full of bread."
+    },
+    {
+      "title": "Take this with you today",
+      "text": "He dies at a hundred and five. Christ will say to those who fed the hungry: “Inasmuch as ye have done it unto one of the least of these my brethren, ye have done it unto me.”",
+      "gloss": "Inasmuch as: because",
+      "cite": { "kind": "scripture", "book": "matthew", "chapter": 25, "from": 40 }
+    }
+  ],
+  "doors": {
+    "orthodox": { "label": "Read his life", "href": "/saints/theodosius-the-cenobiarch" },
+    "learning": { "label": "Read his life", "href": "/saints/theodosius-the-cenobiarch" },
+    "new": { "label": "What is a monk?", "href": "/dictionary#monastic" }
+  }
+}

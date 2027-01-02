@@ -5,7 +5,7 @@ import { isLocaleSelectable, LOCALES } from "@/lib/i18n/locales";
 import { SAINTS } from "@/lib/saints/saints";
 
 export const metadata = {
-  title: "Purify Wrapped",
+  title: "Purify 2026 Wrapped",
   description: "Your own year in Purify, and Purify's first.",
   robots: { index: false, follow: false },
 };

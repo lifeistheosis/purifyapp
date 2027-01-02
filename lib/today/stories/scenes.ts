@@ -7,7 +7,7 @@
 // keeps the saint's icon. Until the live website has them, a build for Ven's own phone carries them by itself
 // (scripts/lib/not-live.mjs). Each is public domain, so it needs no credit on the card; its whole record, and the pictures that
 // were left out, are in docs/licensing/STORY_SCENES.md. How one is cut and toned, and how one is added:
-// docs/plans/update-notes/system/today/scenes/.
+// docs/plans/update-notes/system/today/scenes/ and, for those from `jordan` on, docs/plans/update-notes/saints/story/scenes/.
 
 export type Scene = {
   /** Three wide by four tall, its AVIF beside it. A picture that is replaced gets a new name. */
@@ -83,6 +83,78 @@ export const SCENES = {
     focus: 20,
     record: "https://commons.wikimedia.org/wiki/File:Hagia_Sophia_Southwestern_entrance_mosaics_2.jpg",
     rights: "Public domain",
+  },
+  jordan: {
+    file: "/covers/scenes/jordan.v1.jpg",
+    alt: "A still river between leafy trees, seen from its bare bank.",
+    line: "The river Jordan, 1898 to 1914",
+    credit: COLONY,
+    focus: 45,
+    record: "https://www.loc.gov/pictures/item/2019698185/",
+    rights: LOC,
+  },
+  judea: {
+    file: "/covers/scenes/judea.v1.jpg",
+    alt: "Bare, folded hills with a dark ravine running down between them.",
+    line: "The Wilderness of Judea, 1934 to 1939",
+    credit: COLONY,
+    focus: 35,
+    record: "https://www.loc.gov/pictures/item/2019708591/",
+    rights: LOC,
+  },
+  choziba: {
+    file: "/covers/scenes/choziba.v1.jpg",
+    alt: "A monastery of pale stone built against a high cliff, above a dark cypress.",
+    line: "St. George's convent, 1898 to 1946",
+    credit: COLONY_OR_MATSON,
+    focus: 36,
+    record: "https://www.loc.gov/pictures/item/2019697395/",
+    rights: LOC,
+  },
+  jerusalem: {
+    file: "/covers/scenes/jerusalem.v1.jpg",
+    alt: "A narrow stone lane under arches, with a laden donkey and a few people far down it.",
+    line: "Via Dolorosa, Jerusalem, 1898 to 1914",
+    credit: COLONY,
+    focus: 55,
+    record: "https://www.loc.gov/pictures/item/2019698303/",
+    rights: LOC,
+  },
+  prison: {
+    file: "/covers/scenes/prison.v1.jpg",
+    alt: "A cell cut in the rock, with one candle burning on a stone ledge.",
+    line: "The Prison of the Antonia, about 1920 to 1933",
+    credit: COLONY,
+    focus: 36,
+    record: "https://www.loc.gov/pictures/item/2019696185/",
+    rights: LOC,
+  },
+  flock: {
+    file: "/covers/scenes/flock.v1.jpg",
+    alt: "A flock of sheep grazing close together on a bare hillside under a cloudy sky.",
+    line: "A shepherd’s flock, 1898 to 1919",
+    credit: COLONY,
+    focus: 42,
+    record: "https://www.loc.gov/pictures/item/2019697084/",
+    rights: LOC,
+  },
+  ship: {
+    file: "/covers/scenes/ship.v1.jpg",
+    alt: "Two old sailing ships lie dark on still water, the low sun behind them.",
+    line: "Ships on the Dead Sea, 1898 to 1946",
+    credit: COLONY_OR_MATSON,
+    focus: 38,
+    record: "https://www.loc.gov/pictures/item/2019697032/",
+    rights: LOC,
+  },
+  dawn: {
+    file: "/covers/scenes/dawn.v1.jpg",
+    alt: "The sun comes up over low hills across the water, with reeds on the near bank.",
+    line: "Sunrise from Tabgha, 1934 to 1939",
+    credit: COLONY,
+    focus: 24,
+    record: "https://www.loc.gov/pictures/item/2019709725/",
+    rights: LOC,
   },
 } as const satisfies Record<string, Scene>;
 
