@@ -191,7 +191,8 @@ export async function POST(req: NextRequest) {
   // seen it. So whoever wrote as ever looks once more, and with a gift there the word is worked out again.
   if (told?.opened && !told.written && written.error === null && (await openedSince(admin, appUserId, told.opened))) {
     told = await ask(new Date());
-    written = told?.written ?? written;
+    // What comes after this goes by their row as the word found it, and not by what was written a moment ago.
+    if (told?.written) written = told.written.error === null ? { ...told.written, before: written.before } : told.written;
   }
   if (written.error !== null) {
     console.error("[revenuecat] entitlements not written", written.error);

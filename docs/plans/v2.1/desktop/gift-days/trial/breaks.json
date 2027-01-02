@@ -984,8 +984,8 @@
   [
    "it is looked for, and nothing comes of it",
    "hook",
-   "    written = told?.written ?? written;\n  }",
-   "  }"
+   "    if (told?.written) written = told.written.error === null ? { ...told.written, before: written.before } : told.written;\n",
+   ""
   ],
   [
    "whether one was opened cannot be read, and the word is lost for it",
@@ -1052,6 +1052,12 @@
    "rule",
    "const endOfPro = end([...pro, ...plans.filter((p) => p.tier === \"pro\")]);",
    "const endOfPro = end(pro);"
+  ],
+  [
+   "what comes after the second look goes by what was written a moment ago",
+   "hook",
+   "told.written.error === null ? { ...told.written, before: written.before } : told.written;",
+   "told.written;"
   ]
  ]
 }

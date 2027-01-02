@@ -497,6 +497,20 @@ describe("a gift opened in the very moment a store writes", () => {
     expect(says()).toMatchObject({ plus: 365, pro: 10, name: "google", renews: true });
   });
 
+  it("a Pro that ends, over a Plus that RevenueCat alone still knows of: that Plus is theirs from then on, and nobody has to be told", async () => {
+    // Bought before the words were kept, and written over by the Pro, as it was until December 27.
+    stores.push({ at: 0, event: word("INITIAL_PURCHASE", 0, { to: 300 }) });
+    await tell("INITIAL_PURCHASE", 1, { tier: "pro", store: "RC_BILLING", from: 1, to: 10 });
+    expect(says()).toMatchObject({ plus: 10, pro: 10 });
+    given(1, { tier: "pro" });
+    vi.setSystemTime(day(10));
+    meanwhile("entitlements", "update", () => tap(1));
+    await tell("EXPIRATION", 10, { tier: "pro", store: "RC_BILLING", from: 1, to: 10, expiration_reason: "UNSUBSCRIBE" });
+    works();
+    expect(says()).toMatchObject({ plus: 300, pro: 100, name: "google", renews: true });
+    expect(world.owner).toEqual([]);
+  });
+
   it("a Pro that is given back in the second it was bought is off the row, beside a gift of Plus", async () => {
     given(1);
     await opens(0);
