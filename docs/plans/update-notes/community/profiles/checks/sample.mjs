@@ -28,6 +28,8 @@ const opened = (down = 0) => async (page) => {
   if (down) { await page.evaluate((y) => { const s = [...document.querySelectorAll("[role=dialog] *")].find((e) => e.scrollHeight > e.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(e).overflowY)); if (s) s.scrollTop = y; }, down); await sleep(700); }
 };
 const sheet = (o) => ({ day: DAY, answers: answers(o), wait: 3200 });
+/** The day on which these posts were written. */
+export const sheetDay = DAY;
 
 /** The editor after these taps, in turn: a tool's id, a tile's place in its set (from 0), or a part's id after "#". */
 const edited = (...taps) => async (page) => {

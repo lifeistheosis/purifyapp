@@ -8,7 +8,7 @@ vi.mock("@/lib/api/client", () => ({
   apiFetch: vi.fn(async (url: string, init?: RequestInit) => {
     const body = init?.body ? JSON.parse(String(init.body)) : null;
     sent.push({ url, method: init?.method, body });
-    return new Response(JSON.stringify({ profile: { handle: "maria", settings: { calendar: body?.calendar ?? "new" } } }), {
+    return new Response(JSON.stringify({ profile: { handle: "maria", badges: [], settings: { calendar: body?.calendar ?? "new" } } }), {
       status: 200,
     });
   }),

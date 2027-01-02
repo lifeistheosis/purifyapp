@@ -1,13 +1,14 @@
 // A Community profile as it is drawn since N41 (docs/plans/update-notes/community/profiles/README.md), rendered to static
 // markup: there is no DOM here (vitest runs in node), but react-dom/server needs none, and what a reader sees of color is
-// in the markup, where each cloth is a picture written out in text.
+// in the markup, each cloth's too.
 //
 // What a reader would notice if this broke:
 //   - a free reader's profile in gold, or in a Church color: his "two for normal users, one for plus users" gives a free
 //     profile black, white and four greys, and a Plus member's the Church's colors and gold;
 //   - something they chose gone from their profile, or moved to another name;
 //   - a streak's count on a profile, or a number on a prayer rope medal ("on prayer, no figures");
-//   - a part of a profile with nothing in it.
+//   - a part of a profile with nothing in it;
+//   - a profile slow to open: a cloth kept as a picture in the style is a page of its own to the browser (N47).
 
 import { createElement, type ReactElement } from "react";
 import { readFileSync } from "node:fs";
@@ -25,8 +26,6 @@ import { isGoldTone, oklchOf, rgbOfHex, type Rgb } from "@/lib/ui/goldTone";
 
 const ROOT = process.cwd();
 const render = (el: ReactElement) => renderToStaticMarkup(el);
-/** The pictures in the markup, written out: a cloth is a data address, its colors as %23rrggbb. */
-const openly = (html: string) => html.replace(/(?:%[0-9A-F]{2})+/gi, (m) => decodeURIComponent(m));
 
 /** Every color written in a piece of markup: hex, and rgb() however it is written. */
 function colors(text: string): { literal: string; rgb: Rgb }[] {
@@ -69,11 +68,11 @@ const BADGES: EarnedBadge[] = [
 function person(cosmetics: Cosmetics): Pick<PublicProfile, "name" | "handle" | "avatar" | "status" | "cosmetics" | "clergy"> {
   return { name: "Herman", handle: "herman", avatar: null, status: "Learning the Paschal Canon by heart", cosmetics, clergy: null };
 }
-const head = (cosmetics: Cosmetics) => openly(render(createElement(ProfileHead, { profile: person(cosmetics), celebrating: true })));
+const head = (cosmetics: Cosmetics) => render(createElement(ProfileHead, { profile: person(cosmetics), celebrating: true }));
 
 /** The card as a reader sees it: its own colors, the band, the face, the effect, the medals and the hem at its foot. */
 function card(cosmetics: Cosmetics): { markup: string; ground: string } {
-  const markup = [head(cosmetics), openly(render(createElement(ProfileFoot, { cosmetics }))), render(createElement(MedalCase, { badges: BADGES }))].join("\n");
+  const markup = [head(cosmetics), render(createElement(ProfileFoot, { cosmetics })), render(createElement(MedalCase, { badges: BADGES }))].join("\n");
   // Red and green are the same two signs on every look of the app, a grey one too.
   const ground = JSON.stringify(Object.entries(profileSurface(cosmetics).style ?? {}).filter(([k]) => k !== "--red" && k !== "--green"));
   return { markup, ground };

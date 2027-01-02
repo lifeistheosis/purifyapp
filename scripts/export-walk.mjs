@@ -8247,7 +8247,8 @@ await section(50, async () => {
     bio: "Reader at our parish. Slowly learning Byzantine chant.",
     status: "Learning the Paschal Canon by heart",
     patronSaint: { slug: "herman-of-alaska", name: "St. Herman of Alaska" },
-    favoriteVerse: { ref: "matthew/5/8", label: "Matthew 5:8", href: "/bible/matthew/5#v8" },
+    // Its words with it, as the website sends them since 2.1; the free reader's come as they came before.
+    favoriteVerse: { ref: "matthew/5/8", label: "Matthew 5:8", href: "/bible/matthew/5#v8", text: "Blessed are the pure in heart: for they shall see God." },
     cosmetics: { ...none, bannerColor: "#1f3a6b", themePrimary: "#1f3a6b", themeAccent: "#0b1424", decoration: "candle", effect: "gold-dust", nameColor: "gilded", bannerMotion: "rays" },
     badges: [
       { id: "plus", since: null },
@@ -8257,6 +8258,8 @@ await section(50, async () => {
       { id: "early_reader", since: since("07-03") },
       { id: "translator", since: since("10-20") },
     ],
+    // First Year as the website sends it since 2.1, beside the list the store's apps read; the free reader's is worked out in the app.
+    laterBadges: [{ id: "first_year", since: null }],
     posts: [],
     parish: null,
     links: [],
@@ -8343,13 +8346,6 @@ await section(50, async () => {
       const alphaOf = (v) => (v === undefined ? 1 : v.endsWith("%") ? parseFloat(v) / 100 : parseFloat(v));
       const read = (text, where) => {
         if (!text || text === "none") return;
-        // A cloth is a drawing in the style itself (components/community/profile/art/): its own colors are read too.
-        for (const u of text.matchAll(/url\("data:image\/svg\+xml[^"]*"\)/g)) {
-          for (const m of decodeURIComponent(u[0]).matchAll(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi)) {
-            const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join("") : m[1];
-            found.push({ where: `${where}, its drawing`, value: m[0], alpha: 1, ...lch(parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)) });
-          }
-        }
         for (const m of text.matchAll(/rgba?\(([\d.]+),?\s*([\d.]+),?\s*([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\)/g)) {
           const alpha = alphaOf(m[4]);
           if (alpha === 0) continue;
@@ -8404,7 +8400,8 @@ await section(50, async () => {
         themed: card?.classList.contains("theme-island") ?? false,
         top: card?.querySelector("[data-profile-top]")?.getAttribute("data-profile-top") ?? null,
         cloth: card?.querySelector(".pf-cloth > .pf-weave") ? cs(card.querySelector(".pf-cloth > .pf-weave")).backgroundColor : null,
-        woven: /^url\("data:image\/svg/.test(cs(card?.querySelector(".pf-cloth > .pf-weave"))?.backgroundImage ?? ""),
+        // Drawn in the page, and nothing of the sheet is a picture in a style, which is a page of its own to the browser (N47).
+        woven: (card?.querySelectorAll(".pf-cloth > .pf-weave pattern path").length ?? 0) > 2 && !all.some((el) => (cs(el).backgroundImage ?? "").includes("data:image/svg")),
         // The round stands half on the cloth: its middle is the hem's own.
         disc: disc ? { left: r(disc).left, size: r(disc).width, mid: r(disc).top + r(disc).height / 2 } : null,
         hem: hem ? { top: r(hem).top, bottom: r(hem).bottom } : null,
@@ -8514,7 +8511,7 @@ await section(50, async () => {
         const panel = document.querySelector(sel);
         const medal = panel?.querySelector('button [data-medal="streak_7"]');
         return {
-          medals: panel?.querySelectorAll("button [data-medal]").length ?? 0,
+          medals: [...(panel?.querySelectorAll("button [data-medal]") ?? [])].map((m) => m.getAttribute("data-medal")),
           pressed: panel?.querySelector('button[aria-pressed="true"] [data-medal]')?.getAttribute("data-medal") ?? null,
           // The knots are one ring of round dots (components/community/profile/ProfileBadges.tsx, dotted): as many as its length holds. The rim's own beads are finer, at 41.2.
           knots: medal ? [...medal.querySelectorAll('circle[stroke-dasharray]:not([r="41.2"])')].map((c) => Math.round((2 * Math.PI * c.r.baseVal.value) / parseFloat(c.getAttribute("stroke-dasharray").trim().split(/[\s,]+/)[1]))) : [],
@@ -8522,7 +8519,8 @@ await section(50, async () => {
           meaning: [...(panel?.querySelectorAll('[aria-live] > :not([aria-hidden="true"])') ?? [])].map((el) => el.textContent).join(" "),
         };
       }, CASE);
-      must(badges.medals === FREE.badges.length, `the badges are a case of ${FREE.badges.length} medals (${badges.medals})`);
+      const due = FREE.badges.flatMap((b) => (b.id === "early_reader" ? [b.id, "first_year"] : [b.id]));
+      must(badges.medals.join() === due.join(), `the badges are a case of ${due.length} medals, First Year after Early Reader (${badges.medals.join(", ")})`);
       must(badges.pressed === "streak_7" && badges.meaning.includes(en["profile.badgeAbout.streak_7"]), `the medal tapped is lit, and says what it means (${badges.pressed}: ${badges.meaning.slice(0, 60)})`);
       must(badges.knots.length > 0 && badges.knots.every((n) => n === 7) && badges.words === "", `Seven Days is a prayer rope of seven knots, with no number (${badges.knots.join(", ") || "no"} knots, words "${badges.words}")`);
       await page.screenshot({ path: path.join(SHOTS, "profile-free-badges.png") });
@@ -8762,6 +8760,65 @@ await section(50, async () => {
       await page.screenshot({ path: path.join(SHOTS, "profile-plus-parchment.png") });
     }
     must(errors.length === 0, `${theme}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+
+  // ── No page of a profile is wider than its phone, with the longest words its fields take, and not one place to break
+  // them: in build 127 the editor stood 401 px wide on every narrower phone, its switches cut in half at the edge.
+  const session = JSON.stringify({ access_token: "walk", token_type: "bearer", user: { id: "00000000-0000-4000-8000-000000000000", email: "reader@example.com", created_at: "2026-01-01T00:00:00Z", identities: [], user_metadata: {} } });
+  const site = "konstantinopolitanische-gemeindebibliotheksverwaltung.example.com";
+  const LONG = {
+    ...PLUS,
+    handle: "konstantinopolitanopouls",
+    name: "Konstantinopolitanopoulos Archimandritopoulos-Papadimitriou",
+    status: "Konstantinopolitanische-Gemeindebibliotheksverwaltung-Ost-7",
+    bio: "Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft, and a few words more so that the field is full.",
+    parish: "Our Holy Mother Anastasia the Deliverer from Potions of Constantinople, Parish 12",
+    links: [{ kind: "website", label: site, href: `https://${site}/` }],
+  };
+  const MINE = {
+    ...LONG, saved: LONG.cosmetics, subscribed: true, handleChangedAt: null, allBadges: LONG.badges, hiddenBadges: [], socialLinks: [{ k: "website", v: `https://${site}/` }], nextNameDay: null,
+    settings: { parish: LONG.parish, private: false, hidePosts: false, hideJoined: false, showNowReading: false, calendar: "new", pushCommunity: false, showStreak: false },
+    clergyRequest: { status: "none", rank: null, jurisdiction: null, parish: null, note: null },
+  };
+  /** What an eye or a finger cannot reach: words, or a thing to tap, past the side of the screen and in nothing that moves sideways. */
+  const pastTheSide = (page) =>
+    page.evaluate(() => {
+      const root = document.querySelector("[data-profile-card]") ?? document.querySelector("main") ?? document.body;
+      const found = [];
+      for (const e of root.querySelectorAll("*")) {
+        if (e.closest("svg, [aria-hidden=true], .sr-only") || !e.getClientRects().length) continue;
+        const words = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+        if (!words && !e.matches("button, a[href], input, textarea, [role=switch], [role=radio], [role=tab]")) continue;
+        let moves = false;
+        for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowX) && p.scrollWidth > p.clientWidth + 1) moves = true;
+        if (moves) continue;
+        const range = document.createRange();
+        range.selectNodeContents(e);
+        const far = Math.max(...[e.getBoundingClientRect(), ...(words ? range.getClientRects() : [])].filter((b) => b.width).map((b) => Math.max(b.right - innerWidth, -b.left)));
+        if (far > 1) found.push(`${(e.getAttribute("aria-label") ?? e.textContent ?? "").trim().slice(0, 24) || e.tagName} by ${Math.round(far)}px`);
+      }
+      return found;
+    });
+  for (const width of [320, 360, 375, 390, 434]) {
+    const { ctx, page, errors } = await opened({ "sb-walk-auth-token": session }, { width, height: 740 });
+    PEOPLE[LONG.handle] = LONG;
+    await ctx.route(/\/api\/profile\/me/, (route) => route.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify({ ok: true, state: "ok", profile: MINE }) }));
+    const past = {};
+    await go(page, "/account/profile/");
+    await page.waitForSelector(".pf-head", { timeout: 20000 });
+    past["their own page"] = await pastTheSide(page);
+    await go(page, "/account/profile/edit/");
+    for (const part of ["look", "words", "share"]) {
+      await page.locator(`#pe-part-${part}`).tap({ timeout: 20000 });
+      await page.waitForTimeout(500);
+      past[`the editor, ${part}`] = await pastTheSide(page);
+    }
+    await show(page, LONG.handle);
+    past["the sheet"] = await pastTheSide(page);
+    const all = Object.entries(past).filter(([, v]) => v.length).map(([k, v]) => `${k}: ${v.slice(0, 3).join(", ")}`);
+    must(all.length === 0, `${width}px: a profile, its editor and its sheet are no wider than the phone, the longest words in them${all.length ? ` (${all.join(" | ")})` : ""}`);
+    must(errors.length === 0, `${width}px: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
 });
