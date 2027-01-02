@@ -64,3 +64,15 @@ test("an event's page: four parts, how sure we are, its sources, and JSON-LD", a
   expect(jsonLd).toContain('"@type":"Article"');
   await expectNoA11yViolations(page);
 });
+
+test("the lines of the twelve Churches are not on the website before his priest has read them", async ({ page, request }) => {
+  // The day they open (lib/history/linesOpen.ts) this test becomes theirs.
+  for (const address of ["/history/apostolic-succession/russia", "/history/apostolic-succession/constantinople/jeremias-ii", "/history/apostolic-succession/russia/man?who=nikon", "/history-data/russia.json"]) {
+    expect((await request.get(address)).status(), address).toBe(404);
+  }
+  await page.goto("/history");
+  await expect(page.locator("a[href='/history/apostolic-succession']")).toHaveCount(1);
+  await expect(page.locator(".line-front")).toHaveCount(0);
+  await page.goto("/history/apostolic-succession");
+  await expect(page.locator("h1")).toHaveText("From Bartholomew back to Christ");
+});

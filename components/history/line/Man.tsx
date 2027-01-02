@@ -4,7 +4,7 @@
 //
 // It is a piece of the line itself, seen close: the one before him, he, the one after him, and the same line through the
 // three. What is told of him stands beside it. Then the door to the whole line, and where it is all read. No picture stands for
-// a man of whom none is known. A saint has his page among the saints, and the same neighbours there (InLine.tsx).
+// a man of whom none is known. A saint has his page among the saints.
 //
 // It draws plain data (lib/history/man.ts), so the website draws it on the server and the apps on the phone (ManFromQuery.tsx).
 // What is told, and where it is read: lib/history/men.ts.

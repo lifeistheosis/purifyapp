@@ -11,7 +11,8 @@ import { TEST_BUILD } from "@/lib/build/testBuild";
  *   - components/history/SuccessionLine.tsx, the old page, is taken out;
  *   - their two entries of STASH_PATHS become retired slots, and WAITING_FOR_A_PRIEST goes (scripts/native-build.mjs);
  *   - the search's words for the page (lib/search/buildCorpus.ts) and the website's front page
- *     (components/marketing/front/path/PathApostles.tsx) take the page's new name.
+ *     (components/marketing/front/path/PathApostles.tsx) take the page's new name;
+ *   - the website's own test that they are not there (tests/smoke/history.spec.ts) becomes a test of them.
  * lib/history/__tests__/lines.test.ts holds them together.
  */
 export const LINES_OPEN: boolean = TEST_BUILD;

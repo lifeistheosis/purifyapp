@@ -744,7 +744,7 @@ html[dir="rtl"] .line-page .line-promise[dir="ltr"] {
    -webkit-box-decoration-break: clone;
    box-decoration-break: clone;
   }
-  .line-row > .line-one:not([data-is="icon"]) .line-name + * {
+  .line-row > .line-one:not([data-is="icon"]) .line-name + :is(.line-when, .line-title, .line-under) {
    grid-row: 3;
    margin-top: 0;
    padding-inline: calc(var(--spacing) * 2);
@@ -768,7 +768,7 @@ html[dir="rtl"] .line-page .line-promise[dir="ltr"] {
    align-self: center;
    font-size: 15px;
   }
-  .line-row > .line-one[data-is="gap"] .line-name + * {
+  .line-row > .line-one[data-is="gap"] .line-name + :is(.line-when, .line-title, .line-under) {
    grid-row: 2;
    padding-bottom: calc(var(--spacing) * 5);
   }
