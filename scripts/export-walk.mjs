@@ -8783,8 +8783,8 @@ await section(50, async () => {
         return {
           medals: panel?.querySelectorAll("button [data-medal]").length ?? 0,
           pressed: panel?.querySelector('button[aria-pressed="true"] [data-medal]')?.getAttribute("data-medal") ?? null,
-          // The knots are one ring of round dots (components/community/profile/ProfileBadges.tsx, dotted): as many as its length holds.
-          knots: medal ? [...medal.querySelectorAll("circle[stroke-dasharray]")].map((c) => Math.round((2 * Math.PI * c.r.baseVal.value) / parseFloat(c.getAttribute("stroke-dasharray").trim().split(/[\s,]+/)[1]))) : [],
+          // The knots are one ring of round dots (components/community/profile/ProfileBadges.tsx, dotted): as many as its length holds. The rim's own beads are finer, at 41.2.
+          knots: medal ? [...medal.querySelectorAll('circle[stroke-dasharray]:not([r="41.2"])')].map((c) => Math.round((2 * Math.PI * c.r.baseVal.value) / parseFloat(c.getAttribute("stroke-dasharray").trim().split(/[\s,]+/)[1]))) : [],
           words: medal ? medal.textContent : null,
           meaning: [...(panel?.querySelectorAll('[aria-live] > :not([aria-hidden="true"])') ?? [])].map((el) => el.textContent).join(" "),
         };

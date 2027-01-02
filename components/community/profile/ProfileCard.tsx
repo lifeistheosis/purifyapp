@@ -193,10 +193,11 @@ export function VerseCard({
         words?.text ? (
           <p dir="auto" className={cn("pf-verse mt-2", ARRIVE)}>{words.text}</p>
         ) : (
-          // The words are on their way: two lines held for them.
-          <span aria-hidden className="mt-4 block space-y-4 pb-2">
-            <span className="block h-3.5 w-full rounded-full bg-fill" />
-            <span className="block h-3.5 w-2/3 rounded-full bg-fill" />
+          // The words are on their way: three of their own lines held for them, what most verses take, so nothing under them moves.
+          <span aria-hidden className="pf-verse pf-verse-held mt-2 block">
+            <span />
+            <span />
+            <span />
           </span>
         )
       ) : null}

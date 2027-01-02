@@ -255,6 +255,21 @@
   line-height: 1.4;
   letter-spacing: -0.003em;
  }
+ .pf-verse-held > span {
+  display: flex;
+  height: 1.4em;
+  align-items: center;
+ }
+ .pf-verse-held > span::before {
+  content: "";
+  width: 100%;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--fill);
+ }
+ .pf-verse-held > span:last-child::before {
+  width: 62%;
+ }
  .pf-case {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(calc(76px * max(1, var(--letters, 1) * 0.86)), 1fr));

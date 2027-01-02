@@ -47,7 +47,7 @@ describe("the profile sheet, smoother (build 95 note 13)", () => {
     expect(css).toMatch(/@keyframes pf-fade \{\s*from \{ opacity: 0; \}\s*\}/);
     expect(css).toMatch(/\.pf-fade \{\s*animation: pf-fade var\(--duration-base\) var\(--ease-house\) backwards;/);
     const viewer = read("components", "community", "profile", "ProfileViewer.tsx");
-    expect(viewer).toMatch(/<div className=\{cn\("grid gap-3", ARRIVE\)\}>\s*<ProfileAbout/);
+    expect(viewer).toMatch(/<div className=\{cn\("pf-says", ARRIVE\)\}>\s*<ProfileAbout/);
     const card = read("components", "community", "profile", "ProfileCard.tsx");
     expect(card).toMatch(/words\?\.text \? \(\s*<p dir="auto" className=\{cn\([^)]*ARRIVE\)\}>\{words\.text\}<\/p>/);
   });
