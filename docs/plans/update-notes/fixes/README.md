@@ -368,7 +368,7 @@ From the gate's run on 124: where "Continue with Google" cannot answer, its line
 
 ## The widgets, after the builds' checker looked at them (finds 4, 5, 13 and 14 of `test-builds/check-126.md`)
 
-`frames/n71-mended.webp`, before and after, drawn from the two codes by Android's own engine. All of it is for 128, and the iPhone's faces have the same mends, since they are laid out by the same measures.
+`frames/n71-mended.webp`, before and after, drawn from the two codes by Android's own engine; `frames/n71-small.webp`, January 9 and 10 two cells by two, and My saint tall and narrow. All of it is for 129, and the iPhone's faces have the same mends, since they are laid out by the same measures.
 
 | | What was wrong | Cause | Now |
 |---|---|---|---|
