@@ -5,25 +5,19 @@ import { useState } from "react";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Sheet } from "@/components/ui/Sheet";
-import { BANNER_ICONS } from "@/lib/campaigns/banner";
 import { changeCampaignWords } from "@/lib/campaigns/client";
 import { WORDS_MAX, type PublicCampaign } from "@/lib/campaigns/model";
-import { campaignIcon, campaignPicture } from "@/lib/campaigns/words";
+import { iconOfNeed, needChoices, needIcon, needName, needWhole } from "@/lib/campaigns/need";
+import { calledFor } from "@/lib/campaigns/personWords";
 import { cn } from "@/lib/cn";
-import { getPrayerIcon } from "@/lib/prayers/icons";
-
-const LABEL = "block font-sans text-detail font-semibold text-ink";
-const FIELD = "mt-2 block min-h-11 w-full rounded-[12px] bg-fill px-3 py-2.5 font-sans text-body leading-[24px] text-ink focus:outline-none";
 
 /**
- * Editing a campaign, as its creator, whenever they open it (2.0; his word,
+ * Changing what one asked, whenever they open it (2.0; his word,
  * 2026-11-28: "allow me to edit my prayer campaign whenever i open it on pc
  * and mobile. allow me to change the photos and banner (photo and banner
- * only) (and description) (but not title)"). Its picture, one of the prayer
- * book's own icons (lib/campaigns/banner.ts), and what it asks prayers for.
- * Its title is shown and never a field: it stays as it was started. Its own
- * photographs are the page's (CampaignPictures), once the pictures' locks
- * are open (lib/campaigns/parts.ts).
+ * only) (and description) (but not title)"). Its icon, one of the prayer
+ * book's own (lib/campaigns/banner.ts), and what it asks prayers for. Who it
+ * is for is shown and never a field: it stays as it was asked.
  *
  * One still waiting for its first read is read by the moderator as it now
  * is; one already read stays up as changed, and the moderators are told
@@ -50,7 +44,7 @@ export function CampaignChangeSheet({
   // The form is the sheet's child, so it is made anew each time the sheet
   // opens and begins from the campaign as it stands then.
   return (
-    <Sheet open={open} onClose={onClose} title={t("campaigns.edit")} desktop openFull keyboard>
+    <Sheet open={open} onClose={onClose} title={t("prayNew.edit")} desktop openFull keyboard>
       <ChangeForm campaign={campaign} onDone={onDone} onLate={onLate} />
     </Sheet>
   );
@@ -58,7 +52,9 @@ export function CampaignChangeSheet({
 
 function ChangeForm({ campaign, onDone, onLate }: { campaign: PublicCampaign; onDone: (message: string) => void; onLate: () => void }) {
   const { t } = useTranslate();
-  const wearing = campaignPicture(campaign.for_whom, campaign.banner);
+  const need = { forWhom: campaign.for_whom, kind: campaign.intention, banner: campaign.banner };
+  const wearing = needIcon(need);
+  const icons = needChoices(need);
   const [picture, setPicture] = useState(wearing);
   const [words, setWords] = useState(campaign.details ?? "");
   const [busy, setBusy] = useState(false);
@@ -74,8 +70,8 @@ function ChangeForm({ campaign, onDone, onLate }: { campaign: PublicCampaign; on
     if (!ready) return;
     setBusy(true);
     setError(null);
-    // Its kind's own icon chosen again is no choice: the row keeps none, and it wears its kind's.
-    const banner = picture === campaignIcon(campaign.for_whom) ? null : picture;
+    // The icon of its need chosen again is no choice: the row keeps none, and it goes on wearing its need's.
+    const banner = picture === iconOfNeed(need) ? null : picture;
     const res = await changeCampaignWords(campaign.id, { words: words.trim() || null, banner, confirmFiltered });
     setBusy(false);
     setAskFiltered(false);
@@ -84,57 +80,50 @@ function ChangeForm({ campaign, onDone, onLate }: { campaign: PublicCampaign; on
     } else if (res.code === "filtered") {
       setAskFiltered(true);
     } else if (res.code === "campaign_link") {
-      setError(t("campaigns.err.link"));
+      setError(t("prayNew.errLink"));
     } else if (res.code === "not_waiting") {
-      setError(t("campaigns.change.late"));
+      setError(t("prayNew.late"));
       setLate(true);
       onLate();
     } else {
-      setError(t("campaigns.err.failed"));
+      setError(t("profile.followFailed"));
     }
   }
 
   return (
     <>
-      <div className="pb-1 pt-1" data-campaign-change="">
-        <p className="font-sans text-caption leading-relaxed text-quiet">{t("campaigns.edit.note")}</p>
-
-        {/* Its title, as it was started: shown, never a field. */}
-        <p className={`${LABEL} mt-4`}>{t("journal.page.title")}</p>
-        <p dir="auto" data-campaign-title-locked="" className="mt-1.5 break-words font-heading text-body font-semibold leading-[26px] text-ink">
-          {campaign.title}
+      <div data-campaign-change="">
+        {/* Who it is for, as it was asked: shown, never a field. */}
+        <p dir="auto" data-campaign-title-locked="" className="ui-text break-words font-semibold">
+          {calledFor(campaign.subject_name, campaign.title, t)}
         </p>
-        <p className="mt-1 font-sans text-caption leading-relaxed text-quiet">{t("campaigns.edit.titleStays")}</p>
+        <p className="ui-line mt-1">{t("campaigns.edit.titleStays")}</p>
 
         {/* Its icon: the prayer book's own, in the journal's own picker of covers
             (components/journal/WriteSheet.tsx), the chosen one edged. */}
-        <p id="campaign-change-icon" className={`${LABEL} mt-5`}>
+        <p id="campaign-change-icon" className="ui-line mb-2 mt-5">
           {t("campaigns.edit.icon")}
         </p>
-        <div role="radiogroup" aria-labelledby="campaign-change-icon" data-campaign-pictures-choice="" className="mt-2 grid grid-cols-4 gap-2">
-          {BANNER_ICONS.map((slug) => {
-            const icon = getPrayerIcon(slug);
-            if (!icon) return null;
-            return (
-              <button
-                key={slug}
-                type="button"
-                role="radio"
-                aria-checked={picture === slug}
-                aria-label={icon.title}
-                disabled={late}
-                onClick={() => setPicture(slug)}
-                className={cn("tap-press aspect-[4/5] overflow-hidden rounded-[14px] border-2", picture === slug ? "border-ink" : "border-transparent")}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element -- a file the apps carry */}
-                <img src={icon.src} alt="" loading="lazy" className="h-full w-full object-cover object-[50%_22%]" />
-              </button>
-            );
-          })}
+        <div role="radiogroup" aria-labelledby="campaign-change-icon" data-campaign-pictures-choice="" className={cn("grid gap-2", icons.length > 8 ? "grid-cols-5" : "grid-cols-4")}>
+          {icons.map((icon) => (
+            <button
+              key={icon}
+              type="button"
+              role="radio"
+              aria-checked={picture === icon}
+              aria-label={needName(icon)}
+              disabled={late}
+              onClick={() => setPicture(icon)}
+              className={cn("tap-press aspect-[4/5] overflow-hidden rounded-[14px] border-2", picture === icon ? "border-ink" : "border-transparent")}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- a file the apps carry */}
+              <img src={needWhole(icon).src} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover object-[50%_22%]" />
+            </button>
+          ))}
         </div>
 
-        <label htmlFor="campaign-change-words" className={`${LABEL} mt-5`}>
-          {t("campaigns.new.words")} <span className="font-normal text-quiet">({t("common.optional")})</span>
+        <label htmlFor="campaign-change-words" className="ui-line mb-2 mt-5 block">
+          {t("campaigns.new.words")} ({t("common.optional")})
         </label>
         <textarea
           dir="auto"
@@ -144,29 +133,22 @@ function ChangeForm({ campaign, onDone, onLate }: { campaign: PublicCampaign; on
           rows={3}
           maxLength={WORDS_MAX}
           readOnly={late}
-          className={`${FIELD} resize-none field-sizing-content`}
+          className="ui-field field-sizing-content resize-none leading-[1.45]"
         />
 
         {error ? (
-          <p role="alert" data-campaign-change-error="" className="mt-3 font-sans text-detail text-red">
+          <p role="alert" data-campaign-change-error="" className="ui-line mt-3 !text-red">
             {error}
           </p>
         ) : null}
-        <div className="mt-5">
-          <button
-            type="button"
-            onClick={() => void save()}
-            disabled={!ready}
-            className="ui-quiet ui-on"
-          >
-            {busy ? t("community.replySending") : t("common.save")}
-          </button>
-        </div>
+        <button type="button" onClick={() => void save()} disabled={!ready} aria-busy={busy} data-campaign-change-save="" className="ui-full mt-5 w-full">
+          {t("common.save")}
+        </button>
       </div>
       <ConfirmDialog
         open={askFiltered}
         title={t("community.filteredTitle")}
-        description={t("campaigns.filteredBody")}
+        description={t("prayNew.filtered")}
         confirmLabel={t("campaigns.filteredSend")}
         cancelLabel={t("campaigns.filteredEdit")}
         pending={busy}

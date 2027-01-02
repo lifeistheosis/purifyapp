@@ -91,13 +91,15 @@ describe("where a notification goes", () => {
 
 describe("a notice about a prayer campaign (phase 4, 2026-11-10)", () => {
   const CAMPAIGN = "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b";
-  it("a moderator's approval opens Your campaigns", () => {
-    expect(campaignNoticeHref({ kind: "approved", target_kind: "campaign" })).toBe("/campaigns/mine");
+  // Your campaigns stood on a page of their own until 2.1, and updates under a campaign: a reader's own are the board's
+  // first rows now, and a page shows no updates (his Yes of 2026-12-26).
+  it("a moderator's approval opens the board, where a reader's own stand first", () => {
+    expect(campaignNoticeHref({ kind: "approved", target_kind: "campaign" })).toBe("/campaigns");
   });
 
-  it("an update opens that campaign's updates, or Your campaigns when its campaign is not known", () => {
-    expect(campaignNoticeHref({ kind: "reply", target_kind: "campaign", campaign_id: CAMPAIGN })).toBe(`/campaigns/detail?id=${CAMPAIGN}#updates`);
-    expect(campaignNoticeHref({ kind: "reply", target_kind: "campaign", campaign_id: null })).toBe("/campaigns/mine");
+  it("a word on one they carry opens its page, or the board when it is not known which", () => {
+    expect(campaignNoticeHref({ kind: "reply", target_kind: "campaign", campaign_id: CAMPAIGN })).toBe(`/campaigns/detail?id=${CAMPAIGN}`);
+    expect(campaignNoticeHref({ kind: "reply", target_kind: "campaign", campaign_id: null })).toBe("/campaigns");
   });
 
   it("never opens the campaign's thread post as a Community post", () => {

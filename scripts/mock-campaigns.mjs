@@ -1,3 +1,6 @@
+// KEPT FOR WHAT IT TELLS OF 1.9, and no longer a check: the pages it opens went with 2.1 (note 46). What stands now is walked by
+// docs/plans/update-notes/community/pray/checks/walk.mjs. docs/plans/v1.9/video/lib.mjs reads this file, so it stays.
+//
 // Prayer campaigns, phase 1 (1.9), on the native export: a still of each
 // screen, held to checkMock on all five palettes, and a walk of each flow as
 // a reader does it, with what it sends checked.

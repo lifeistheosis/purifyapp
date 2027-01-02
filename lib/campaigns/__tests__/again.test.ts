@@ -19,7 +19,7 @@ import en from "@/lib/i18n/messages/en.json";
  *                        kind, the title, the name, the words, the length,
  *                        the prayer, the place, the circle by its name;
  *   what never does      the blessing, the two ticks, and anyone who carried
- *                        it: the start screen asks for the first three again
+ *                        it: the page for asking asks for the first three again
  *                        and the route makes a new campaign, held for a
  *                        moderator, with no one in it;
  *   never wider          one kept to a circle comes over only with that
@@ -128,50 +128,57 @@ describe("what comes over", () => {
 });
 
 describe("the screens", () => {
-  const start = read("components/campaigns/StartCampaign.tsx");
-  const page = read("components/campaigns/CampaignPage.tsx");
+  const asking = read("components/community/pray/useAsk.ts");
+  const start = read("components/community/pray/AskPage.tsx");
+  const page = read("components/community/pray/PrayerPage.tsx");
   // The whole of the effect that begins the page from another campaign.
-  const effect = /const from = new URLSearchParams\(window\.location\.search\)\.get\("from"\);[\s\S]*?\n  \}, \[\]\);/.exec(start)?.[0] ?? "";
+  const effect = /const from = new URLSearchParams\(window\.location\.search\)\.get\("from"\);[\s\S]*?\n  \}, \[\]\);/.exec(asking)?.[0] ?? "";
 
-  it("the page offers it where its creator's ended campaign has nothing to add, by the rule and nothing looser", () => {
-    expect(page).toContain("const againHref = mayRunAgain(campaign) ? `/campaigns/new?from=${encodeURIComponent(campaign.id)}` : null;");
-    expect(page).toMatch(/\) : againHref \? \(\s*\/\/[^\n]*\n\s*<Link href=\{againHref\} data-campaign-again=""/);
+  it("the page offers it in Amen's place once the reader's own is over, by the rule and nothing looser", () => {
+    const instead = /instead=\{[\s\S]*?\n        \}/.exec(page)?.[0] ?? "";
+    expect(instead).toContain("over && mayRunAgain(campaign) ? (");
+    expect(instead).toContain("href={`/campaigns/new?from=${encodeURIComponent(campaign.id)}`}");
+    expect(instead).toContain("data-pray-again");
+    expect(page.match(/\/campaigns\/new\?from=/g)).toHaveLength(1);
   });
 
-  it("the start screen begins from one only by the rule: the reader's own, and over", () => {
+  it("the page for asking begins from one only by the rule: the reader's own, and over", () => {
     expect(effect).not.toBe("");
     expect(effect).toContain('if (!live || found.state !== "ok" || !mayRunAgain(found.campaign)) return;');
     // Nothing is set before that question is answered.
-    expect(effect.indexOf("mayRunAgain(found.campaign)")).toBeLessThan(effect.indexOf("setWhom("));
+    expect(effect.match(/setDraft\(/g)).toHaveLength(1);
+    expect(effect.indexOf("mayRunAgain(found.campaign)")).toBeLessThan(effect.indexOf("setDraft("));
   });
 
   it("never carries the blessing or the two ticks: they are given again", () => {
-    expect(effect).not.toMatch(/setConsent|setFamily|setRules|setTerms/);
-    // And what is sent still needs them: Create is lit by the same rule as for any campaign.
-    expect(start).toMatch(/const ready =[\s\S]*?blessed &&\s*rules &&\s*terms &&/);
+    expect(effect).toMatch(/setDraft\(\{\s*\.\.\.EMPTY,/);
+    expect(effect).not.toMatch(/\b(consent|family|rules|terms)\b\s*:/);
+    expect(asking).toMatch(/const EMPTY: Draft = \{[\s\S]*?consent: null,\s*family: false,\s*rules: false,\s*terms: false,\s*\};/);
+    // And nothing is sent without them, by the same rule as for any other.
+    expect(asking).toContain("if (busy || firstMissing(draft)) return;");
   });
 
   it("never sets out for everyone what was kept to a circle: without that circle among the reader's own, nothing comes over", () => {
     const circle = /if \(parts\.circle !== null\) \{[\s\S]*?\n      \}/.exec(effect)?.[0] ?? "";
-    expect(circle).toContain("const mine = (await fetchCircles()).circles.filter((c) => c.name === parts.circle);");
-    expect(circle).toContain("if (!live || mine.length !== 1) return;");
+    expect(circle).toContain("const theirs = (await fetchCircles()).circles.filter((c) => c.name === parts.circle);");
+    expect(circle).toContain("if (!live || theirs.length !== 1) return;");
     // The circle is settled before a single part is set.
-    expect(effect.indexOf("if (parts.circle !== null)")).toBeLessThan(effect.indexOf("setWhom("));
-    expect(effect).toContain("setCircleId(circle);");
+    expect(effect.indexOf("if (parts.circle !== null)")).toBeLessThan(effect.indexOf("setDraft("));
+    expect(effect).toMatch(/setDraft\(\{[\s\S]*?\n\s*circle,/);
   });
 
   it("keeps the prayer its creator chose then, the name alone included, through any change of kind", () => {
-    expect(effect).toMatch(/setPsalm\(parts\.prayer\);\s*setPrayerByHand\(true\);/);
+    expect(effect).toMatch(/prayer: parts\.prayer,\s*byHand: true,/);
   });
 
-  it("says once what the page began with, in words that are in the catalog and hold no em dash", () => {
-    expect(start).toMatch(/\{again \? \(\s*<p role="status" data-campaign-again=""[^>]*>\s*\{t\("campaigns\.again\.note"\)\}/);
+  it("says once what the page began with, and above it that a moderator reads it first", () => {
+    expect(start).toMatch(/\{ask\.again \? \(\s*<p role="status" data-campaign-again=""[^>]*>\s*\{t\("prayNew\.againNote"\)\}/);
     const words = en as Record<string, string>;
-    for (const key of ["campaigns.again", "campaigns.again.note"]) {
+    for (const key of ["prayNew.again", "prayNew.againNote", "prayNew.askLine"]) {
       expect(words[key], key).toBeTruthy();
       expect(words[key], key).not.toMatch(/\u2014/);
     }
-    expect(words["campaigns.again.note"]).toMatch(/moderator will read it first/);
-    expect(words["campaigns.again.note"]).toMatch(/no one is added/);
+    expect(words["prayNew.askLine"]).toMatch(/moderator reads it first/);
+    expect(start).toContain('t("prayNew.askLine")');
   });
 });

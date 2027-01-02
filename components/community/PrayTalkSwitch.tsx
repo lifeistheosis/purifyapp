@@ -3,6 +3,7 @@
 import { useRef, type KeyboardEvent } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { askForBoard } from "@/lib/campaigns/answers";
 import { cn } from "@/lib/cn";
 import { COMMUNITY_HALVES, type CommunityHalf } from "@/lib/community/halves";
 import { tabForKey } from "@/lib/ui/sectionTabs";
@@ -71,6 +72,10 @@ export function PrayTalkSwitch({
             aria-selected={on}
             aria-controls={`${idBase}-panel-${id}`}
             tabIndex={on ? 0 : -1}
+            // Who is asked for is on its way before the finger is up.
+            onPointerDown={() => {
+              if (!on && id === "pray") void askForBoard();
+            }}
             onClick={() => {
               if (!on) onChoose(id);
             }}

@@ -609,7 +609,7 @@ export function ProfileViewer({
                     ) : null}
                     {risen && campaigns.length > 0 ? (
                       <section className={cn("pf-part", ARRIVE)} aria-labelledby="profile-campaigns">
-                        <h3 id="profile-campaigns" className="ui-heading">{t("profile.tabCampaigns")}</h3>
+                        <h3 id="profile-campaigns" className="ui-heading">{t("prayNew.requests")}</h3>
                         <ProfileCampaigns campaigns={campaigns} onOpen={onClose} />
                       </section>
                     ) : null}

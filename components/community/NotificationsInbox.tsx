@@ -191,8 +191,8 @@ export function NoticeLine({ n }: { n: Pick<CommunityNotification, "kind" | "act
   }
   // About a prayer campaign (phase 4): what happened, without a name. Asked
   // before the kind's own line, which would say "replied to your post".
-  if (n.target_kind === "campaign" && n.kind === "approved") return <>{t("community.campaignApproved")}</>;
-  if (n.target_kind === "campaign" && n.kind === "reply") return <>{t("community.campaignUpdate")}</>;
+  if (n.target_kind === "campaign" && n.kind === "approved") return <>{t("prayNew.approved")}</>;
+  if (n.target_kind === "campaign" && n.kind === "reply") return <>{t("prayNew.update")}</>;
   if (n.kind === "removed") {
     const target = isRemovalTarget(n.target_kind) ? n.target_kind : "post";
     const reason = isRemovalReason(n.reason) ? n.reason : "rules";

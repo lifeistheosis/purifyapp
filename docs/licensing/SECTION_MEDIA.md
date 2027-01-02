@@ -365,3 +365,24 @@ bottom, each as a share of the picture, where a border of wall, cloth or board w
 | `pre-communion` | The Mystical Supper, Kirillo-Belozersk, 1497 | `public/theology/subjects/mystical-supper.jpg` | 542 by 735 | Whole |
 | `thanksgiving` | The Communion of St. Mary of Egypt, a Serbian icon, 1723 | `public/saints/icons/mary-of-egypt.v3.jpg` | 450 by 600 | Whole |
 | `lent-ephrem` | St. Ephraim the Syrian, a mosaic of Nea Moni, 11th century | [File:Ephrem the Syrian (mosaic in Nea Moni).jpg](https://commons.wikimedia.org/wiki/File:Ephrem_the_Syrian_(mosaic_in_Nea_Moni).jpg), public domain, the photograph `COVER_ICONS.md` records for `ephraim-the-syrian.v1.jpg` | 498 by 719 | 0.337, 0.102, 0.854, 0.867, of a photograph of 963 by 940 |
+
+## The icons of Pray together (2.1, N46)
+
+The icon a request for prayers stands under, on its row and whole at the head of its page (`lib/campaigns/need.ts`), and the
+one over tonight's prayer (`lib/campaigns/nine.ts`). Two whole icons and nine rows were cut on 2027-01-02, to
+`public/icons/prayer/need/`, in the pixels their source has or fewer, never enlarged. Every other whole one is a file the
+prayers already had. Each row is its icon cut to the faces, 168 by 210. Read again in the same files on 2027-01-02. Why each
+icon stands with its need, for a priest: `docs/plans/update-notes/community/pray/for-a-priest.md`.
+
+| Icon | Work | Cut from, and where its rights are recorded | Whole, in pixels |
+| --- | --- | --- | --- |
+| `trinity` | The Holy Trinity, St. Andrei Rublev | `public/shop/media/holy-trinity-rublev-mounted.jpg`, `SHOP_MEDIA.md` | `need/trinity.v1.webp`, 656 by 820 |
+| `theotokos-of-vladimir` | The Theotokos of Vladimir, Tretyakov Gallery, 12th century | `public/covers/saints/theotokos.v1.jpg`, `SAINT_HEROES.md` | `need/theotokos-of-vladimir.v1.webp`, 720 by 900 |
+| `christ-pantocrator` | Christ Pantocrator, St. Catherine's Monastery, Sinai, 6th century | `lib/prayers/icons.ts` | `christ-pantocrator.v3.jpg`, 749 by 1463 |
+| `mystical-supper` | The Mystical Supper, Kirillo-Belozersk, 1497 | above | `whole/pre-communion.v1.webp`, 542 by 735 |
+| `crucifixion` | The Crucifixion, a Sinai icon, 12th century | `lib/prayers/icons.ts` | `crucifixion.v2.jpg`, 599 by 790 |
+| `pentecost` | The Pentecost, a Russian icon, the 1420s | `lib/prayers/icons.ts` | `pentecost.jpg`, 595 by 800 |
+| `anastasis` | The Anastasis, a Russian icon, about 1500 | `lib/prayers/icons.ts` | `anastasis.jpg`, 542 by 800 |
+| `entombment` | The Entombment of Christ, Tretyakov Gallery, 15th century | `lib/prayers/icons.ts` | `entombment.v2.jpg`, 529 by 774 |
+| `three-hierarchs` | The Three Hierarchs, a Novgorod icon before 1917 | `lib/prayers/icons.ts` | `three-hierarchs.v2.jpg`, 585 by 728 |
+| `christ-enthroned` | Christ enthroned, a Russian icon, 13th century | `lib/prayers/icons.ts` | `christ-enthroned.jpg`, 249 by 360 |

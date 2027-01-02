@@ -59,9 +59,9 @@ export function CommemorationStep({
   const campaignDeparted = campaigns.filter((c) => c.forWhom === "departed");
   const hasLiving = living.length + wall.length + campaignLiving.length > 0;
   const hasDeparted = departed.length + campaignDeparted.length > 0;
-  // "With the prayer campaign “Forty days for Nicholas”, until December 19."
+  // "Asked on Pray together, until December 19."
   // The title is a stranger's words, set in exactly as written.
-  const campaignLine = (c: CarriedCampaign) => setIn(t("campaigns.inPrayersLine"), { title: c.title, date: dayText(c.until, locale) });
+  const campaignLine = (c: CarriedCampaign) => t("prayNew.inPrayers", { date: dayText(c.until, locale) });
 
   // A step of the page, set in the middle as every prayer of it is since 1.8
   // (PrayerStep, the owner's pick B, Immersive).
