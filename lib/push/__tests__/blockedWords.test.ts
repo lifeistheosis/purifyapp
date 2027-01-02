@@ -46,15 +46,19 @@ describe("the phone's words for blocked notifications", () => {
     expect(flow).toMatch(/isNativeClient\(\)\s*\?\s*t\("onboard\.reminders\.blockedPhone"\)\s*:\s*t\("onboard\.reminders\.blocked"\)/);
   });
 
-  it("are what Account, Notifications says on a phone, with the device's words when reminders cannot run", () => {
-    const optIn = source("components", "profile", "PushOptIn.tsx");
-    expect(optIn).toMatch(/native\s*\?\s*t\("onboard\.reminders\.blockedPhone"\)\s*:\s*t\("ui\.notificationsAreBlockedAtThe"\)/);
-    expect(optIn).toMatch(/native\s*\?\s*t\("onboard\.reminders\.unsupported"\)\s*:\s*t\("ui\.yourBrowserDoesNotSupport"\)/);
+  it("are said over the switches of Account, Notifications, with the phone's own page one tap away", () => {
+    const card = source("components", "notifications", "Blocked.tsx");
+    expect(card).toMatch(/native\s*\?\s*"notices\.blocked"\s*:\s*"notices\.blockedBrowser"/);
+    expect(card).toMatch(/native\s*\?\s*"notices\.allow"\s*:\s*"notices\.allowBrowser"/);
+    expect(card).toMatch(/native\s*\?\s*"onboard\.reminders\.unsupported"\s*:\s*"ui\.yourBrowserDoesNotSupport"/);
+    expect(card).toMatch(/\{native \? \(\s*<button type="button" onClick=\{\(\) => void openPhoneSettings\(\)\}/);
+    for (const key of ["notices.blocked", "notices.allow", "notices.openSettings"]) expect(en[key], key).not.toMatch(/browser|site|refresh/i);
   });
 
   it("are what the tapped switch itself says, for a prayer and for an alert", () => {
     const why = source("lib", "push", "alerts.ts");
-    expect(why).toContain('return native ? "onboard.reminders.blockedPhone" : "ui.notificationsAreBlockedAtThe";');
+    expect(why).toContain('const BLOCKED = { phone: "onboard.reminders.blockedPhone", browser: "ui.notificationsAreBlockedAtThe" } as const;');
+    expect(why).toContain("return native ? BLOCKED.phone : BLOCKED.browser;");
     expect(why).toContain('return native ? "onboard.reminders.unsupported" : "ui.yourBrowserDoesNotSupport";');
     for (const key of ["onboard.reminders.blockedPhone", "ui.notificationsAreBlockedAtThe", "onboard.reminders.unsupported", "ui.yourBrowserDoesNotSupport", "profile.followFailed", "prayers.push.failed"]) {
       for (const lang of LANGS) expect(catalog(lang)[key], `${lang} ${key}`).toBeTruthy();

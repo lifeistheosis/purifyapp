@@ -1,16 +1,18 @@
-// Who a reader is, as Purify Wrapped speaks to them (N85). Only what they said themselves in the first steps, read where it
-// is kept, on this phone: it is sent nowhere. Nobody is guessed at, and who said nothing is spoken to as anybody is.
+// Who a reader is, as Purify Wrapped speaks to them (N85). Only what they said themselves, in the first steps and in Settings
+// under "Your Church", read where it is kept, on this phone: it is sent nowhere. Nobody is guessed at. Who said nothing (an
+// account from before the first steps asked) is told nothing about where they stand.
 
+import { readChurch } from "@/lib/calendar/churchChoice";
 import { readBackground, readIntents, readLevel, readReturning } from "@/lib/onboarding/state";
 import type { Background, Intent, Level } from "@/lib/onboarding/space";
 import type { Way } from "./stones/flight";
 
 /** Where they come from, as far as it changes a picture or a word. */
-export type Faith = "orthodox" | "catholic" | "protestant" | "christian" | "other";
+export type Faith = "orthodox" | "catholic" | "protestant" | "christian" | "other" | "unsaid";
 
 export type Who = {
   faith: Faith;
-  /** They go to the services: an Orthodox Christian, or somebody on the way to be one. */
+  /** They go to the services, as far as they have said: an Orthodox Christian, or somebody on the way to be one. */
   goes: boolean;
   /** Baptized, and back after time away. */
   returning: boolean;
@@ -18,23 +20,25 @@ export type Who = {
   aim: Intent | null;
 };
 
-export type Answers = { background: Background | null; level: Level | null; returning: boolean; aim: Intent | null };
+export type Answers = { background: Background | null; level: Level | null; returning: boolean; aim: Intent | null; /** They picked their Church. */ church?: boolean };
 
-export function whoOf({ background, level, returning, aim }: Answers): Who {
-  const goes = level === "practicing" || level === "learning";
+export function whoOf({ background, level, returning, aim, church = false }: Answers): Who {
   const faith: Faith =
     background === "orthodox" || level === "practicing"
       ? "orthodox"
       : background === "catholic" || background === "protestant" || background === "christian"
         ? background
         : // Who goes to the services and did not say where they come from is at home in them.
-          level === "learning"
+          level === "learning" || church
           ? "orthodox"
-          : "other";
+          : background === null || background === "prefer-not"
+            ? "unsaid"
+            : "other";
+  const goes = level === "practicing" || level === "learning" || (level === null && faith === "orthodox");
   return { faith, goes, returning: returning && faith === "orthodox", aim };
 }
 
-export const readWho = (): Who => whoOf({ background: readBackground(), level: readLevel(), returning: readReturning(), aim: readIntents()[0] ?? null });
+export const readWho = (): Who => whoOf({ background: readBackground(), level: readLevel(), returning: readReturning(), aim: readIntents()[0] ?? null, church: readChurch() !== null });
 
 /** How the stones travel for them: by what they came for. */
 const WAY: Record<Intent, Way> = {

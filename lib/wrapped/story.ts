@@ -5,7 +5,9 @@
 
 import type { BadgeId } from "@/lib/profile/badges";
 import { FIRST_DAY, NAME_YEAR, TOLD_YEAR } from "./dates";
+import { floorDays } from "./floor";
 import { arcade, dome, fewDays, months, road, ripples, rope, ROPE_CROSS } from "./stones/counted";
+import { yearFloor } from "./stones/day";
 import { crossAt, type Rect } from "./stones/figures";
 import type { Way } from "./stones/flight";
 import { firstYear, number, oneStone, year as yearPicture, type Picture } from "./stones/pictures";
@@ -20,6 +22,8 @@ export type Say = {
   locale: string;
   /** Read from the right: then a row of months begins there. */
   rtl: boolean;
+  /** A saint's name, as it stands inside a sentence. */
+  saint: (name: string) => string;
   /** "October 3", as it stands inside a sentence. */
   day: (day: string) => string;
   /** "October", and "O" for the foot of a row. */
@@ -56,6 +60,8 @@ export type Beat = {
   sweep?: boolean;
   /** A tick in the hand when the stones are set. */
   tick?: "light" | "medium";
+  /** It stands on a white page: before it the stones pave the whole wall, and a light turns it (./play.ts). */
+  day?: boolean;
   /** Nothing of it leaves the phone in the video unless the reader asks for it: their prayer is theirs (Matthew 6:5-6). */
   hidden?: boolean;
 };
@@ -136,7 +142,7 @@ export function storyOf({ year, away = false, who, purify, pictures }: Telling, 
   if (told) {
     if (told.first) scene("badge", beat(firstYear(TOLD_YEAR), t(`${W}badge.head`), { line: t(`${W}badge.line`), way: way === "gather" ? "ring" : way, ms: flight(2200), hold: flight(3900), sweep: true, tick: "medium" }));
     const { day, feast, saint } = told.came!;
-    const whose = feast ? t(`${W}came.feast`, { feast: t(`${W}feast.${feast}`) }) : saint ? t(`${W}came.saint`, { saint: saint.name }) : null;
+    const whose = feast ? t(`${W}came.feast`, { feast: t(`${W}feast.${feast}`) }) : saint ? t(`${W}came.saint`, { saint: say.saint(saint.name) }) : null;
     const seen = feast ? null : pictures.came;
     const aim = who.aim ? t(`${W}came.for.${who.aim}`) : null;
     scene(
@@ -204,7 +210,7 @@ export function storyOf({ year, away = false, who, purify, pictures }: Telling, 
       patron: () => {
         if (!told.patron || !pictures.patron) return;
         const { name, day: own, here } = told.patron;
-        scene("patron", beat(oneStone(), t(`${W}patron.head`, { saint: name }), { ...icon(pictures.patron, name), line: own ? t(`${W}patron.${here ? "here" : "day"}`, { day: say.day(own) }) : undefined }));
+        scene("patron", beat(oneStone(), t(`${W}patron.head`, { saint: say.saint(name) }), { ...icon(pictures.patron, name), line: own ? t(`${W}patron.${here ? "here" : "day"}`, { day: say.day(own) }) : undefined }));
       },
       given: () => {
         const { amens, words, greetings } = told.given;
@@ -238,7 +244,7 @@ export function storyOf({ year, away = false, who, purify, pictures }: Telling, 
       hold: 3600,
       sweep: true,
       tick: "medium",
-      line: t(`${W}ours.${who.faith}`, { day: say.day(FIRST_DAY) }),
+      line: t(`${W}ours.${who.faith === "unsaid" ? "orthodox" : who.faith}`, { day: say.day(FIRST_DAY) }),
       over: [{ kind: "cross", at: scenery.MARK_CROSS }],
     }),
   );
@@ -263,8 +269,23 @@ export function storyOf({ year, away = false, who, purify, pictures }: Telling, 
     protestant: () => beat(scenery.openBook(), t(`${W}last.thanks`)),
     christian: () => beat(scenery.fish(), t(`${W}last.thanks`)),
     other: () => beat(scenery.lamp(), t(`${W}last.you`)),
+    unsaid: () => beat(scenery.lamp(), t(`${W}last.glory`)),
   }[who.faith]();
-  const line = away ? "away" : `last.${who.returning ? "back" : who.faith === "orthodox" && who.goes ? "chrysostom" : who.faith === "other" ? "open" : "parish"}`;
-  scene("last", { ...last, ms: flight(2600), sweep: true, tick: "medium", words: { ...last.words!, line: t(`${W}${line}`) } });
+  const line = away ? "away" : `last.${who.returning ? "back" : (who.faith === "orthodox" && who.goes) || who.faith === "unsaid" ? "chrysostom" : who.faith === "other" ? "open" : "parish"}`;
+  scene("last", { ...last, ms: flight(2600), sweep: true, tick: "medium", words: { ...last.words!, line: whole(t(`${W}${line}`)) } });
+
+  // And the look of 2026 is theirs: the same stones by day, and for its floor their own year (./stones/day.ts). Whose year
+  // could not be reached is asked for it again instead.
+  const own = floorDays(told?.days);
+  if (!away)
+    scene("gift", {
+      picture: yearFloor(own),
+      way: "pave",
+      ms: 3000,
+      hold: 4000,
+      day: true,
+      tick: "medium",
+      words: { head: t("earn.yours", { name: t(`${W}look.name`) }), line: t(`${W}look.${own ? "yours" : "ours"}`) },
+    });
   return scenes;
 }

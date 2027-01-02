@@ -121,4 +121,28 @@ describe("readLocalSessionUser", () => {
     stubStorage(cookie({ [REF]: "{not json" }));
     expect(readLocalSessionUser()).toBeNull();
   });
+
+  // Found January 2, 2027, on a processor made six times slower: opening one page of Settings decoded the whole
+  // session 71 times, and read every value the app keeps on the device each time.
+  it("takes the same text apart once, and a new one at once", () => {
+    const first = cookie({ [REF]: base64UrlPrefixed(session("u7", "m@n.co")) });
+    stubStorage(first);
+    const user = readLocalSessionUser();
+    expect(user?.id).toBe("u7");
+    expect(readLocalSessionUser()).toBe(user);
+    // The next reader on this device, and then nobody.
+    stubStorage(cookie({ [REF]: base64UrlPrefixed(session("u8", "o@p.co")) }));
+    expect(readLocalSessionUser()?.id).toBe("u8");
+    stubStorage("");
+    expect(readLocalSessionUser()).toBeNull();
+    stubStorage(first);
+    expect(readLocalSessionUser()?.id).toBe("u7");
+  });
+
+  it("reads only its own among what the device keeps, and another's broken cookie does not stop it", () => {
+    stubStorage(`theirs=%E0%A4%A; ${cookie({ other: "1" })}`, { [REF]: JSON.stringify(session("u9", "q@r.co")), "purify:journal": "long", "purify:bible:last": "{}" });
+    const read = vi.spyOn(localStorage, "getItem");
+    expect(readLocalSessionUser()?.id).toBe("u9");
+    expect(read.mock.calls.map(([name]) => name).filter((name) => name.startsWith("purify:"))).toEqual([]);
+  });
 });

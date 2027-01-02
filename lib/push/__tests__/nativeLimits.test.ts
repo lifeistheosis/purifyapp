@@ -203,12 +203,14 @@ describe("the same handling on Today's account card and in Settings", () => {
   });
 
   it("offers the tap again in Settings, after a failure and after notifications were blocked", () => {
-    // In Settings' lit panel (build 105 note 1's redesign), a switch for each prayer: off after a failed try, or
-    // blocked, the same switch is the tap again, and its own row's line says why it did not take. It waits only
-    // for an answer on its way, and where this device cannot have reminders at all.
-    expect(settings).toContain("onChange={(next) => void turn(which, next)}");
-    expect(settings).toContain('disabled={busy || waiting || view.kind === "unsupported"}');
-    expect(settings).toContain("sub={failed?.which === which ? `${t(failed.line)}");
+    // A switch for each prayer: after a failed try, or blocked, the same switch is the tap again, and why it did not take
+    // stands under the two, or in the card over them. It waits only for an answer on its way, and where this device
+    // cannot have reminders at all.
+    expect(settings).toContain("onTurn={(next) => void turn(which, next)}");
+    expect(settings).toContain('disabled={view.kind === "unsupported"}');
+    expect(settings).toContain("waiting={waiting || (coming !== null && coming !== which)}");
+    expect(settings).toContain("{failed ? `${t(failed.line)}");
+    expect(settings).toContain('{view.kind === "denied" || view.kind === "unsupported" ? <Blocked why={view.kind} native={native} /> : null}');
     expect(settings).toContain('const notTaken = on ? "prayers.push.failed" : "profile.followFailed";');
     expect(settings).toContain("failed.why && isTesting() ?");
   });

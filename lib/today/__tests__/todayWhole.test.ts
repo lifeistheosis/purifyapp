@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import { SAINTS } from "@/lib/saints/saints";
 import { sayingWith } from "@/lib/today/saying";
 import { storyOf } from "@/lib/today/stories";
+import heads from "@/lib/today/stories/heads.json";
 import type { SaintStory } from "@/lib/today/stories/words";
 
 const read = (f: string) => readFileSync(f, "utf8");
@@ -85,12 +86,15 @@ describe("N33: the saint of the day tells his story", () => {
 
   it("gives Today its first sentence before it is read, and after it the words it leaves, with a source that can be sent", () => {
     for (const slug of slugs) {
-      const { hook, kept } = storyOf(slug)!;
-      const { cards } = told(slug);
+      const { hook, kept } = (heads as Record<string, { hook: string; kept: string }>)[slug];
+      const { cards, waits } = told(slug);
+      // One that waits for a priest's word says nothing on a reader's Today.
+      expect(storyOf(slug) === null, slug).toBe(Boolean(waits));
       expect(cards[0].text.startsWith(hook), slug).toBe(true);
       expect(hook.length, slug).toBeLessThanOrEqual(70);
       // The picture that is sent has the app's own checked saying where it has these words, else the card's, with their place.
-      if (cards[cards.length - 1].cite) expect(kept, slug).toMatch(/^“[^”]+”$/);
+      // Words too long for one glance leave his first sentence standing.
+      if (cards[cards.length - 1].cite && kept !== hook) expect(kept, slug).toMatch(/^“[^”]+”$/);
       expect(Boolean(sayingWith(slug, kept)) || Boolean(cards[cards.length - 1].cite) || !kept.startsWith("“"), slug).toBe(true);
     }
   });

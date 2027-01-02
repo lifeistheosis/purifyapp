@@ -50,7 +50,7 @@ import {
 export { MORNING_DEFAULT, EVENING_DEFAULT, anyReminder };
 export type { Prayer, ReminderChange, ReminderTimes, SaveResult };
 
-/** Said in this page when this device comes or goes, so every switch on it shows what is so (./useAlertsReach.ts). */
+/** Said in this page when this device comes, goes or is refused, so every switch on it shows what is so (./onDeviceChange.ts). */
 export const DEVICE_EVENT = "purify:push.device";
 
 function saidDevice(): void {
@@ -60,7 +60,8 @@ function saidDevice(): void {
 /** A prayer's time as it was turned off, kept so that it comes back at the hour it had. */
 const beforeKey = (which: Prayer) => `purify:push.before-${which}`;
 
-function timeBefore(which: Prayer): string {
+/** The time a prayer had before it was turned off on this device, else its default. */
+export function timeBefore(which: Prayer): string {
   let kept: string | null = null;
   try {
     kept = window.localStorage.getItem(beforeKey(which));
@@ -143,7 +144,7 @@ export async function enableReminders(
   evening: string | null = EVENING_DEFAULT,
 ): Promise<EnableResult> {
   const result = isNativeClient() ? await enableNative(morning, evening) : await enableWeb(morning, evening);
-  if (result.ok) saidDevice();
+  if (result.ok || result.reason === "denied") saidDevice();
   return result;
 }
 
@@ -189,7 +190,7 @@ export async function disableReminders(): Promise<void> {
  */
 export async function bringDevice(): Promise<EnableResult> {
   const result = isNativeClient() ? await bringNative() : await bringWeb();
-  if (result.ok) saidDevice();
+  if (result.ok || result.reason === "denied") saidDevice();
   return result;
 }
 

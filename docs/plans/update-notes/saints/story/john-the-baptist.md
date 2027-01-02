@@ -18,11 +18,11 @@
 > *Forerunner: one who goes ahead to make the way ready*
 
 > **2**  
-> John, a priest's son, lives in the desert, wears camel's hair, and eats locusts and wild honey.  
+> John, a priest’s son, lives in the desert, wears camel’s hair, and eats locusts and wild honey.  
 > <sub>The picture: judea</sub>
 
 > **3**  
-> God's word comes to him. By the river Jordan he tells everyone to turn back to God. All Judea comes to be baptized.  
+> God’s word comes to him. By the river Jordan he tells everyone to turn back to God. All Judea comes to be baptized.  
 > <sub>The picture: jordan</sub>
 
 > **4**  
@@ -40,12 +40,12 @@
 > <sub>John 1:23, King James Version</sub>
 
 > **7**  
-> Two days later he sees Jesus walking by, and says: “Behold the Lamb of God!” Two of his own disciples hear it and follow Jesus. One is Andrew, Peter's brother.  
+> Two days later he sees Jesus walking by, and says: “Behold the Lamb of God!” Two of his own disciples hear it and follow Jesus. One is Andrew, Peter’s brother.  
 > *Lamb of God: the One who takes away the sin of the world*  
 > <sub>John 1:36, King James Version</sub>
 
 > **8**  
-> He tells King Herod: you may not have your brother's wife. For this he is killed in prison. Jesus has said of him: “Among them that are born of women there hath not risen a greater than John the Baptist ...”  
+> He tells King Herod: you may not have your brother’s wife. For this he is killed in prison. Jesus has said of him: “Among them that are born of women there hath not risen a greater than John the Baptist ...”  
 > <sub>Matthew 11:11, King James Version</sub>  
 > <sub>The picture: prison</sub>
 

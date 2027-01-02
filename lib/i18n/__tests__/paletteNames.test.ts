@@ -35,6 +35,8 @@ import { describe, expect, it } from "vitest";
 import { LOCALES } from "@/lib/i18n/locales";
 import { READING_THEMES, THEME_FAMILIES } from "@/lib/reader/readingModes";
 
+import { waitingParts } from "../../../scripts/lib/waiting-words.mjs";
+
 const ROOT = path.resolve(__dirname, "..", "..", "..");
 const catalog = (code: string) =>
   JSON.parse(fs.readFileSync(path.join(ROOT, `lib/i18n/messages/${code}.json`), "utf8")) as Record<string, string>;
@@ -42,11 +44,13 @@ const catalog = (code: string) =>
 const EN = catalog("en");
 const OTHERS = LOCALES.map((l) => l.code).filter((code) => code !== "en");
 
+/** In a test build a new look's name may stand in English alone until Admin's chat has translated it (lib/i18n/waiting). */
+const waits = (key: string) => waitingParts().includes(key.split(".")[0]);
 /** Each name the picker draws: the palettes and looks, and the families of looks. */
 const NAMES = [
   ...READING_THEMES.map((theme) => ({ key: theme.labelKey ?? "", of: `the ${theme.id} palette` })),
   ...THEME_FAMILIES.map((family) => ({ key: family.labelKey, of: `the ${family.id} family` })),
-];
+].filter(({ key }) => !waits(key));
 
 /** The palettes' English names, as a line in another catalog could carry them. */
 const ENGLISH_NAMES = [...new Set(READING_THEMES.map((theme) => EN[theme.labelKey ?? ""]))];

@@ -30,11 +30,20 @@ html:not([data-reading-mode], [data-look]) .wrapped.dark-island,
 html[data-reading-mode="parchment"] .wrapped.dark-island {
  --page: #000;
 }
+/* A tap and a finger are the whole screen's, and the phone's own bar reads the page's color behind the stones
+   (components/native/statusBar.ts). */
 .wrapped-wall {
  position: absolute;
  inset: 0;
  width: 100%;
  height: 100%;
+ pointer-events: none;
+}
+/* It goes as it came, and the page under it comes through. */
+.wrapped[data-leaves] {
+ opacity: 0;
+ pointer-events: none;
+ transition: opacity 260ms var(--ease-house);
 }
 .wrapped-top {
  position: relative;
@@ -43,6 +52,15 @@ html[data-reading-mode="parchment"] .wrapped.dark-island {
  height: 64px;
  margin-inline: auto;
  padding: 10px var(--side) 0;
+}
+/* When the stones pave the whole wall, they reach the top of it in a second; what stands there comes again in the ink of
+   the other page. */
+.wrapped-top {
+ transition: opacity 240ms var(--ease-house);
+}
+.wrapped[data-turns] .wrapped-top {
+ opacity: 0;
+ transition-delay: 800ms;
 }
 /* As in a saint's story: the tracks still to come are the ink, thin. */
 .wrapped .ui-track > i {
@@ -92,7 +110,7 @@ html[dir="rtl"] .wrapped .ui-track b {
  max-width: 560px;
  min-height: 0;
  margin-inline: auto;
- padding: 0 var(--side) calc(var(--spacing) * 4);
+ padding: 0 var(--side) calc(var(--spacing) * 3);
  overflow-y: auto;
  scrollbar-width: none;
 }
@@ -110,9 +128,17 @@ html[dir="rtl"] .wrapped .ui-track b {
  line-height: 1.45;
  text-wrap: pretty;
 }
-/* The last scene's own button. */
+/* The last scene's own button, and what stands in its place once the look is worn. */
 .wrapped-end {
- margin-top: calc(var(--spacing) * 5);
+ margin-top: calc(var(--spacing) * 4);
+}
+.wrapped-worn {
+ display: flex;
+ align-items: center;
+ gap: calc(var(--spacing) * 2);
+ min-height: 52px;
+ font-size: 17px;
+ font-weight: 600;
 }
 /* What stands over the stones: in the box the picture is drawn in, of 360 by 440 points, as large as the room lets it be.
    The layer is turned with the wall (lib/wrapped/play.ts), about the same point. */
@@ -157,7 +183,8 @@ html[dir="rtl"] .wrapped .ui-track b {
  color: var(--quiet);
  font-size: calc(16 * var(--box-k, 1px));
 }
-/* The words come when the stones begin to lie, and go at once when they lift again. */
+/* The words come when the stones begin to lie, and go at once when they lift again. Until they are there nothing of them
+   is tapped or read. */
 .wrapped-say {
  animation: wrapped-say 420ms var(--ease-house) both;
 }
@@ -181,10 +208,12 @@ html[dir="rtl"] .wrapped .ui-track b {
 @keyframes wrapped-say {
  from {
   opacity: 0;
+  visibility: hidden;
   transform: translate3d(0, 10px, 0);
  }
  to {
   opacity: 1;
+  visibility: visible;
   transform: translate3d(0, 0, 0);
  }
 }
