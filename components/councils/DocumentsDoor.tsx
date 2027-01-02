@@ -99,7 +99,7 @@ function MiniCover({ book, width }: { book: FanBook & { src: string }; width: nu
           style={book.crop ? windowStyle(book.crop) : { objectPosition: `50% ${book.focusY ?? 22}%` }}
         />
       </picture>
-      <span aria-hidden className="absolute inset-x-0 bottom-0 h-[40%] bg-gradient-to-b from-transparent to-black/75" />
+      <span aria-hidden className="absolute inset-x-0 bottom-0 h-[40%] bg-gradient-to-b from-transparent to-black/75 pointer-events-none" />
     </span>
   );
 }

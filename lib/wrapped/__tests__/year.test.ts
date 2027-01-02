@@ -9,7 +9,7 @@ const found: Found = {
   name: null,
   joined: "2026-08-01",
   days: [],
-  prayers: [],
+  prayed: 0,
   finished: [],
   kept: { verses: 0, marks: 0, notes: 0, saints: 0, verse: null },
   patron: null,
@@ -19,9 +19,8 @@ const found: Found = {
 
 describe("a reader's 2026", () => {
   it("is 2026's days and no others, each once", () => {
-    const year = yearOf({ ...found, days: ["2027-01-01", "2026-12-31", "2026-05-18", "2026-08-02", "2026-12-31", "2025-12-25"], prayers: ["2026-08-02", "2026-08-02", "2027-01-01"] }, NEW);
+    const year = yearOf({ ...found, days: ["2027-01-01", "2026-12-31", "2026-08-02", "2026-12-31", "2025-12-25"] }, NEW);
     expect(year.days).toEqual(["2026-08-02", "2026-12-31"]);
-    expect(year.prayed).toBe(2);
     expect(year.months).toEqual([
       { month: 8, days: 1 },
       { month: 9, days: 0 },
@@ -38,6 +37,12 @@ describe("a reader's 2026", () => {
     // An account of 2027 on a phone that was used in 2026.
     expect(yearOf({ ...found, joined: "2027-02-03", days: ["2026-09-03"] }, NEW)).toMatchObject({ first: false, came: { day: "2026-09-03" } });
     expect(yearOf({ ...found, joined: "2027-02-03" }, NEW).came).toBeNull();
+  });
+
+  it("gives an account older than Purify's first day its whole year too", () => {
+    const early = yearOf({ ...found, joined: "2026-03-02", days: ["2026-04-12", "2026-05-20"] }, NEW);
+    expect(early).toMatchObject({ first: true, came: { day: "2026-03-02", feast: null }, feasts: [] });
+    expect(early.months.map((m) => m.month)).toEqual([3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
   });
 
   it("knows whose day it was, and whether it was a great feast", () => {

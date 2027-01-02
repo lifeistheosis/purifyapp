@@ -71,7 +71,7 @@ describe("the wide masthead (the Bible and You tabs)", () => {
       expect(figure).toContain("ring-inset");
       expect(figure).not.toMatch(/(^|\s)bg-/);
       // The ground, then the picture with its mask, then the words.
-      const ground = html.indexOf('<span aria-hidden="true" class="absolute inset-0 bg-night">');
+      const ground = html.indexOf('<span aria-hidden="true" class="absolute inset-0 bg-night pointer-events-none">');
       const img = html.indexOf("<img");
       expect(ground).toBeGreaterThan(-1);
       expect(img).toBeGreaterThan(ground);

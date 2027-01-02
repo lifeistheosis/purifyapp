@@ -63,7 +63,7 @@ export function StudyCover({ subject, passage, firstId }: { subject: { src: stri
           ) : null}
         </span>
         {/* The clock and the bar's plates stay readable over the picture. */}
-        <span aria-hidden className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-night/55 to-transparent md:hidden" />
+        <span aria-hidden className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-night/55 to-transparent md:hidden pointer-events-none" />
       </div>
 
       {passage ? (

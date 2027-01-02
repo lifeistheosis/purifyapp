@@ -103,7 +103,7 @@ export function LookingFor({
                   style={{ objectPosition: picture.focus }}
                 />
                 {/* The page's own ground, so on Parchment it is a wash of paper with the ink on it. */}
-                <span aria-hidden className="absolute inset-0 bg-gradient-to-b from-transparent from-30% to-night/90" />
+                <span aria-hidden className="absolute inset-0 bg-gradient-to-b from-transparent from-30% to-night/90 pointer-events-none" />
                 {/* A name of two lines climbs above the fade's dark foot, where the picture
                     shows through: "The Fathers' writings" read 3.2:1 on Light and 4.2:1 on
                     Candlelight by the pixels (round 2's before export, 2026-11-13). So it
