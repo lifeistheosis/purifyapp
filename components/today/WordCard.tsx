@@ -23,6 +23,7 @@ import { lineForDay, openingOf } from "@/lib/florilegium/todayLine";
 import { todaysHistoryEvent } from "@/lib/history/onThisDay";
 import { isNativeClient } from "@/lib/platform/native";
 import { todayKey } from "@/lib/rhythm/dayKey";
+import { withFullStop } from "@/lib/saints/fullStop";
 import { quoteFace } from "@/lib/today/saintFaces";
 import { sayingForDay } from "@/lib/today/saying";
 
@@ -51,10 +52,10 @@ function GatheredBand({ line }: { line: NonNullable<ReturnType<typeof lineForDay
   const [making, setMaking] = useState(false);
   const { item, florilegium, fromStarter } = line;
   const father = item.kind === "scripture" ? null : item;
-  const by = item.kind === "scripture" ? item.reference : item.author;
+  const by = item.kind === "scripture" ? item.reference : withFullStop(item.author);
   const href = lineHref(item);
   const shown = openingOf(item.text);
-  const cite: ShownCite | null = father && father.work && href ? { kind: "father", href, author: father.author, work: father.work, place: "" } : null;
+  const cite: ShownCite | null = father && father.work && href ? { kind: "father", href, author: by, work: father.work, place: "" } : null;
   // The same objects while the line is the same: the sheet draws its preview again when they change.
   const face = useMemo(() => (father?.saintSlug ? quoteFace({ slug: father.saintSlug }, isNativeClient()) : null), [father]);
   const words = useMemo(() => ({ text: shown, reference: by, ...(father?.work ? { note: father.work } : {}) }), [shown, by, father]);

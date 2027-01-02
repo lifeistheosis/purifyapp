@@ -35,3 +35,6 @@ export function clockParts(hhmm: string, locale: string): ClockParts {
 export function clockLine(hhmm: string, locale: string): string {
   return shape(locale).format(at(hhmm)).replace(/\s/g, "\u00a0");
 }
+
+/** A sentence that ends with a time: "π.μ." brings its own point, and the sentence's would stand beside it. */
+export const endsOnce = (sentence: string): string => sentence.replace(/\.\.$/, ".");
