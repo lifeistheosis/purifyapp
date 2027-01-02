@@ -169,13 +169,13 @@ if (part === "focus") {
     console.log(`      besides the verses, what can still be tapped on the screen: ${left.buttons.filter((b) => !b.startsWith("Verse actions")).join(" | ") || "nothing"}`);
     await tap(p, left.second, { after: 1500 });
     const o = await state(p);
-    say(o.dialogs.length === 1 && o.focus, `a tap on a quiet number still opens the Fathers (${o.dialogs.join() || "nothing"})`);
+    say(o.dialogs.length === 1 && o.focus, `a tap on a quiet number still opens the Fathers (${o.dialogs.length} sheet up)`);
     await p.page.keyboard.press("Escape"); await p.page.waitForTimeout(1200);
-    const e = await state(p);
-    say(e.dialogs.length === 0 && e.focus, `one press of Escape closes the Fathers and leaves the reader in Focus (${e.dialogs.length} up, focus ${e.focus})`);
+    const left1 = await state(p);
+    say(left1.dialogs.length === 0 && left1.focus, `one press of Escape closes the Fathers and leaves the reader in Focus (${left1.dialogs.length} up, focus ${left1.focus})`);
     await p.page.keyboard.press("Escape"); await p.page.waitForTimeout(600);
     say(!(await state(p)).focus, `and the next one ends it`);
-    await openIt(p); await tap(p, tile("focus"), { after: 1200 });
+    await drag(p, 90, { from: 400, after: 700 }); await openIt(p); await state(p); await tap(p, tile("focus"), { after: 1200 });
     await tap(p, `button[aria-label="${en["ui.exitFocusReadingOrPress"]}"]`, { after: 900 });
     const e = await state(p);
     say(!e.focus, `and the way out is one tap`);
@@ -224,8 +224,10 @@ if (part === "dock") {
 if (part === "looks") {
   const w = Number(W), h = Number(H);
   // Plus is asked for only where the page is the Android app, and only an export that carries a purchase key sells it there.
-  for (const [who, set, init] of [["with Plus", PLUS, null], ["without Plus", {}, () => { window.androidBridge = { postMessage() {} }; window.Capacitor = { ...(window.Capacitor ?? {}), getPlatform: () => "android", isNativePlatform: () => true }; }]]) {
-    const p = await phone("/bible/john/1/", { scale: 1, ready: "#v1", w, h, l: lang, set, init: init ?? undefined });
+  // Motion is off: the shelf glides to each look the checker puts on, and must stand still while it is turned round for Arabic.
+  const android = `(${shell})(); window.androidBridge = { postMessage() {} }; window.Capacitor.getPlatform = () => "android"; window.Capacitor.isNativePlatform = () => true;`;
+  for (const [who, set, init] of [["with Plus", PLUS, undefined], ["without Plus", {}, android]]) {
+    const p = await phone("/bible/john/1/", { scale: 1, ready: "#v1", w, h, l: lang, set: { ...set, "purify.motion": "off" }, init });
     const more = JSON.parse((await import("node:fs")).readFileSync(path.join(ROOT, `lib/i18n/messages/${lang}.json`), "utf8"))["bible.moreActions"];
     await tap(p, p.page.locator(`button[aria-label="${more}"]`).filter({ visible: true }).first(), { after: 1500 });
     const held = async (what) => {
