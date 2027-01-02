@@ -194,6 +194,9 @@ describe("the player at the foot (A's player, note 60)", () => {
     expect(rule(".chant-screen")).toContain("--screen: calc(var(--full) - var(--top) - var(--foot) - 2px);");
     expect(rule(".chant-screen[data-begun]")).toContain("height: max(var(--screen), 420px);");
     expect(rule('.chant-screen[data-begun] .chant-lines > [data-sung-look="page"]')).toContain("position: absolute;");
+    // The words' box has its name to itself: the two lines of who sings it stand in a room of their own.
+    expect(css.match(/^\.chant-lines \{/gm)).toHaveLength(1);
+    expect(rule("\n.chant-by-room")).toContain("display: grid;");
   });
 
   it("wears the app's own controls: where it is, then back 15, Play and forward 15, then again, and the full player", () => {

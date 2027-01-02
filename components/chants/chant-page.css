@@ -71,7 +71,7 @@ html.is-native .chant-screen {
  margin-top: calc(var(--spacing) * 4);
 }
 .chant-said > :is(.chant-new, .chant-original),
-.chant-lines p {
+.chant-by-room p {
  width: fit-content;
  max-width: 100%;
  margin-inline: auto;
@@ -96,17 +96,17 @@ html.is-native .chant-screen {
  line-height: 1.4;
 }
 /* Who sings it, and what it is. Each version's two lines lie in one place, the chosen one's seen. */
-.chant-lines {
+.chant-by-room {
  display: grid;
 }
-.chant-lines > div {
+.chant-by-room > div {
  grid-area: 1 / 1;
  min-width: 0;
 }
-.chant-lines p:first-child {
+.chant-by-room p:first-child {
  margin-top: var(--spacing);
 }
-.chant-lines-other {
+.chant-by-room > .chant-by-other {
  visibility: hidden;
 }
 
@@ -337,10 +337,10 @@ html.is-native .chant-screen:not([data-begun]) .chant-dock::before {
   line-height: 1.3;
   letter-spacing: normal;
  }
- .chant-screen[data-begun] :is(.chant-new, .chant-original, .chant-lines p:last-child) {
+ .chant-screen[data-begun] :is(.chant-new, .chant-original, .chant-by-room p:last-child) {
   display: none;
  }
- .chant-screen[data-begun] .chant-lines p:first-child {
+ .chant-screen[data-begun] .chant-by-room p:first-child {
   margin: 1px 0 0;
  }
  .chant-screen[data-begun] .chant-row {
@@ -457,7 +457,7 @@ html.is-native .chant-screen:not([data-begun]) .chant-dock::before {
   margin-top: 0;
  }
  .chant-said > :is(.chant-new, .chant-original),
- .chant-lines p {
+ .chant-by-room p {
   margin-inline: 0;
  }
  .chant-said > h1 {

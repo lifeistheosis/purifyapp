@@ -199,7 +199,7 @@ export function ChantPage({ chant, row, related }: { chant: Chant; row: ChantInd
               ) : null}
               {/* The lines of its other versions stand in the same place, unseen: the page is as tall whichever is chosen,
                   and nothing under them moves as the language changes. */}
-              <div className="chant-lines">
+              <div className="chant-by-room">
                 <div>
                   <p className="ui-line chant-by">{sings}</p>
                   <p className="ui-line chant-facts">{facts}</p>
@@ -207,7 +207,7 @@ export function ChantPage({ chant, row, related }: { chant: Chant; row: ChantInd
                 {variants
                   .filter((v) => v.id !== variant.id)
                   .map((v) => (
-                    <div key={v.id} aria-hidden className="chant-lines-other">
+                    <div key={v.id} aria-hidden className="chant-by-other">
                       <p className="ui-line">{sungBy(v)}</p>
                       <p className="ui-line">{factsOf(v)}</p>
                     </div>
