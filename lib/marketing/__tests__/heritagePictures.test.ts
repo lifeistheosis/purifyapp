@@ -121,6 +121,7 @@ const ELSEWHERE: Readonly<Record<string, string>> = {
   "saints/icons/agatho-of-rome.jpg": "the Vatican Library",
   "covers/authors/agatho-of-rome.v1.jpg": "the Vatican Library",
   "saints/icons/clement-of-rome.jpg": "St Sophia, Kyiv",
+  "saints/icons/sylvester-of-rome.v2.jpg": "St George, Staro Nagoričane, near Kumanovo",
   "saints/icons/eugenia-of-rome.jpg": "a Russian print",
   "saints/icons/celestine-of-rome.v2.jpg": "a book of the Getty Research Institute",
   "covers/authors/theodosius-the-great.v1.jpg": "the National Gallery, London",

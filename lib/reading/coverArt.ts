@@ -1,3 +1,4 @@
+import { TEST_BUILD } from "@/lib/build/testBuild";
 import { isCarried } from "@/lib/media/carried";
 import { SITE_URL } from "@/lib/site";
 import { SAINT_HEROES } from "@/lib/saints/heroes";
@@ -89,6 +90,12 @@ function fromHero(slug: string, focusY: number): StreamedArt {
 }
 
 const bundled = (file: string, focusY: number): BundledArt => ({ kind: "bundled", file: `/saints/icons/${file}`, focusY });
+
+/**
+ * A saint whose old icon waits for somebody who knows icons (`waits`, lib/saints/saints.ts): in a build for Ven's own
+ * phone his books wear it as his page does, and readers keep `until`, the picture both have today.
+ */
+const waits = (icon: BundledArt, until: BundledArt): BundledArt => (TEST_BUILD ? icon : until);
 
 export const COVER_ART: Readonly<Record<string, CoverArt>> = {
   theotokos: fromHero("theotokos", 24),
@@ -241,9 +248,9 @@ export const COVER_ART: Readonly<Record<string, CoverArt>> = {
   "papias-of-hierapolis": bundled("papias-of-hierapolis.v2.jpg", 35),
   // January's saints (1.9, push 2): their settled page icons on their books.
   "philip-of-moscow": bundled("philip-of-moscow.jpg", 15),
-  "sylvester-of-rome": bundled("sylvester-of-rome.jpg", 18),
+  "sylvester-of-rome": waits(bundled("sylvester-of-rome.v2.jpg", 24), bundled("sylvester-of-rome.jpg", 18)),
   "prophet-malachi": bundled("prophet-malachi.v3.jpg", 18),
-  "apostle-timothy": bundled("apostle-timothy.jpg", 18),
+  "apostle-timothy": waits(bundled("apostle-timothy.v2.jpg", 44), bundled("apostle-timothy.jpg", 18)),
   // Build 93 notes 1 and 12 (Updates 2, 2026-11-11): St Alexander's engraving
   // of about 1899 and St Adrian's woodcut of 1493, settled as their page
   // icons and carried, so the councils' Fathers rows (Nicaea, the Seventh)
@@ -261,15 +268,15 @@ export const COVER_ART: Readonly<Record<string, CoverArt>> = {
   "martin-the-confessor": bundled("martin-the-confessor.v3.jpg", 20),
   // January's Lives in Butler's words (2026-11-11): their saints' own pictures,
   // placed in the January chat's pushes 2 and 3, at the focus each was cut to.
-  "gordius-of-caesarea": bundled("gordius-of-caesarea.jpg", 18),
-  "theodosius-the-cenobiarch": bundled("theodosius-the-cenobiarch.jpg", 18),
+  "gordius-of-caesarea": waits(bundled("gordius-of-caesarea.v2.jpg", 22), bundled("gordius-of-caesarea.jpg", 18)),
+  "theodosius-the-cenobiarch": waits(bundled("theodosius-the-cenobiarch.v2.jpg", 14), bundled("theodosius-the-cenobiarch.jpg", 18)),
   "fathers-of-sinai-and-raithu": bundled("fathers-of-sinai-and-raithu.v2.jpg", 62),
   "john-the-hut-dweller": bundled("john-the-hut-dweller.jpg", 30),
-  "euthymius-the-great": bundled("euthymius-the-great.jpg", 18),
+  "euthymius-the-great": waits(bundled("euthymius-the-great.v2.jpg", 8), bundled("euthymius-the-great.jpg", 18)),
   "anastasius-the-persian": bundled("anastasius-the-persian.jpg", 18),
-  "clement-of-ancyra": bundled("clement-of-ancyra.jpg", 18),
+  "clement-of-ancyra": waits(bundled("clement-of-ancyra.v2.jpg", 18), bundled("clement-of-ancyra.jpg", 18)),
   "cyrus-and-john": bundled("cyrus-and-john.jpg", 20),
-  "polyeuctus-of-melitene": bundled("polyeuctus-of-melitene.jpg", 18),
+  "polyeuctus-of-melitene": waits(bundled("polyeuctus-of-melitene.v2.jpg", 18), bundled("polyeuctus-of-melitene.jpg", 18)),
   // The Prophet Micaiah (the arbiter's "Luyken", 2026-11-11): the scene of his
   // witness before the two kings, set on him and the kings.
   "prophet-micaiah": bundled("prophet-micaiah.jpg", 40),
