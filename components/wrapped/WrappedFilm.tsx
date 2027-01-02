@@ -118,6 +118,7 @@ export function useWrappedFilm({ story, had, onOut, onNone }: Props): { begin: (
   const [large, setLarge] = useState<Grows | null>(null);
   const [busy, setBusy] = useState<"share" | "save" | null>(null);
   const [saved, setSaved] = useState<Made | null>(null);
+  const [wrong, setWrong] = useState<{ made: Made; line: string } | null>(null);
   const made = there?.made ?? null;
   const open = (e: HTMLElement) => {
     const box = e.getBoundingClientRect();
@@ -129,9 +130,12 @@ export function useWrappedFilm({ story, had, onOut, onNone }: Props): { begin: (
     if (!made || busy) return;
     const [end, type] = KINDS[made.kind];
     setBusy(by);
+    setWrong(null);
     const went = await (by === "share" ? shareFile(made.file, FILE + end, "", type) : saveFile(made.file, FILE + end, type));
     setBusy(null);
     if (went === "saved") setSaved(made);
+    if (went === "full") setWrong({ made, line: "bible.downloads.failedSpace" });
+    if (went === "failed") setWrong({ made, line: by === "save" ? "email.prefs.error" : "together.failed" });
     if (went !== "saved" && went !== "shared") return;
     haptic("medium");
     window.setTimeout(onOut, READ_MS);
@@ -140,7 +144,9 @@ export function useWrappedFilm({ story, had, onOut, onNone }: Props): { begin: (
   const medals = useMemo(() => [...new Set(story?.flatMap((s) => s.beats.flatMap((b) => (b.over ?? []).flatMap((o) => (o.kind === "medal" ? [o.id] : [])))))], [story]);
   // Their days, their prayers and what they gave are in it once they say so.
   const numbers = !!story?.some((s) => s.beats.some((b) => b.film && (b.hidden || b.film.counted)));
-  const lines = [t("wrappedNew.film.making"), had ? t("wrappedNew.film.made") : t("wrappedNew.film.line", { look: t("wrappedNew.look.name") })];
+  const told = wrong?.made === made ? wrong : null;
+  const lines = [t("wrappedNew.film.making"), had ? t("wrappedNew.film.made") : t("wrappedNew.film.line", { look: t("wrappedNew.look.name") }), told ? t(told.line) : ""];
+  const now = told ? 2 : there ? 1 : 0;
   return {
     begin: useCallback((place: From) => setFrom((was) => was ?? place), []),
     makes: !!ask && !there,
@@ -173,7 +179,7 @@ export function useWrappedFilm({ story, had, onOut, onNone }: Props): { begin: (
       <>
         <div className="wrapped-lines">
           {lines.map((line, i) => (
-            <p key={i} className="wrapped-line" aria-hidden={(i === 1) !== !!there || undefined}>
+            <p key={i} className="wrapped-line" data-wrong={i === 2 || undefined} aria-hidden={i !== now || undefined}>
               {line}
             </p>
           ))}
