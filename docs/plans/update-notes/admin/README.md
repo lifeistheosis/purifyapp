@@ -6,11 +6,12 @@ The Overseer's brief of January 1, 2027, for Ven's notes N80, N53, N55 and N81 (
 |---|---|---|
 | 1 | N80, how complete each language is | Done. `docs/languages.md`, written by `node scripts/languages.mjs` |
 | 2 | N53, the owner's brief tells what is true | Built: `brief-true.patch`, for the website's next push. Every email to him is listed below. The new look waits for the design system |
-| 3 | N55, what notifications the app sends | Found out: one table, what is wrong, and what I would keep, join or drop. Nothing is built |
+| 3 | N55, what notifications the app sends | Found out: one table, what is wrong, and what I would keep, join or drop. Built since, rows 6 and 8 |
 | 4 | N81, "Report a translation" on the website | Ven's Yes to the plan, January 1, 15:55 UTC. Built, proved and used in a browser: `report-translation.patch`. **Ready to ask for:** its table, then its line on the privacy page, each at his typed yes. Part 7 |
 | 5 | Three mends for the website's next push | Built and proved: `language-editor.patch`, `digest-plans.patch`, `no-everyone.patch` |
-| 6 | N55, each notification with its own switch (Ven's Yes, January 1) | Built, proved, and used in a browser and on the apps' export. Four small patches are for the website's push after today's; the switches are for the app. Part 6 |
+| 6 | N55, each notification with its own switch (Ven's Yes, January 1) | On the branch since January 2 (`47541458f`), the apps and the website alike. The privacy page's sentence alone waits for his typed yes. Part 6 |
 | 7 | N80, the languages in his panel (Ven's Yes, January 1, 16:02 UTC) | Built, proved and seen: `languages-page.patch`, for the website's push after today's. Part 8 |
+| 8 | N55, the page of those switches, on the one design | On the branch since January 2, for the first test build cut after it. Feasts and fasts come next. Part 10 |
 
 ## 1. How complete each language is (N80)
 
@@ -338,3 +339,55 @@ Laid on tonight's push in this order: N80's own files, `report-translation`, `la
 **Proved as one tree, January 1, 18:23 UTC:** types 0 errors, lint clean, 20,270 tests pass and 10 are skipped, the website builds, and it still serves every store build. The one test that fails waits for the table's SQL (part 7). On that build both walks pass in a browser, every line of them.
 
 **The walks are kept in `walks/`,** with how to run them. Whoever lays one of these patches on a newer tree runs its walk again: it takes minutes, and nothing in it is real or sent.
+
+## 10. The page of his switches, on the one design (N55)
+
+January 2, 2027. Settings, Notifications (`/account/notifications`). In the first test build cut after this push.
+
+![Android 124 beside the new page, in Dark and in Light](new-page.jpg)
+
+**What stands there, and why:**
+
+| What | Why |
+|---|---|
+| The two prayers first and large, each on Today's own drawing of its hour | They are what a reader comes here for. On, the picture is lit. Off, it is faint. One look says which is on |
+| The time is the largest thing in the tile, and a tap on it opens the phone's own clock | It is the one thing about a prayer that a reader changes, and every phone has a clock for it already |
+| Community, Shop and Updates: three rows, and all of a row is its switch | They are alike, so they look alike, and a thumb cannot miss |
+| Email in the same rows, under its own heading | It had another kind of row. One page, one shape |
+| Two quiet lines: the hours in which Community stays quiet, and the emails that always come | What a reader could wonder about, said once |
+| A phone that was told no: one card over it all, with a button to the phone's settings | A phone asks once. The page used to say so and leave the reader to find the way |
+| A switch that was tapped stands in the middle until the phone or the server has answered | It never says on before it is on |
+| The text about "no third-party notification provider" is gone | The privacy page says it. Here it stood before the switch |
+
+**His note, line by line** (`../notes.md`, and his Yes of January 1):
+
+| His words | |
+|---|---|
+| "To check first: what notifications the app already sends." | Done: part 3 |
+| "smart" | Done. Community is quiet from ten at night to seven, and one line at seven says what came. Each alert reaches the phone by itself |
+| "few" | Done. Two prayers a day at the most, and all is off until it is asked for. A new follower stays in the bell |
+| "easy to control" | Done: this page |
+| "so they bring people back" | His panel will say how many of the phones that came back had prayer reminders on. With the website's next push |
+| Feasts and fasts, as a switch of its own | Not yet. It comes next, in his own builds alone, until his priest has read its words (`feasts-and-fasts.md`) |
+
+**What waits:**
+
+- **His typed yes to the privacy page's sentence** (part 6). Until then a browser on the website brings Community, Shop and Updates only beside a prayer, as it does today, and says so. The apps bring each by itself (`lib/push/alerts.ts`, `forAlertsAlone`). With his yes: lay `switches-privacy.patch`, and take that line and `notices.withPrayer` out.
+- **Eight new lines** stand in English (`notices.` in `en.json`). The other twenty languages are Admin's next job.
+- **Settings' row** can say when the prayers come: `useNotificationsLine()` (`lib/notifications/line.ts`). The builder's.
+
+**Found on the way, and mended:** opening this one page decoded the reader's whole sign-in 71 times, and read all that the app keeps on the device each time. So did the page before it. It is taken apart once now, and again only when it changes (`lib/supabase/localSession.ts`). Every page that asks who the reader is gains by it.
+
+### Proved, January 2
+
+| Asked | Seen |
+|---|---|
+| Every switch by itself, a prayer's time, a phone that says no and then yes, a phone that gives no answer, opened again as it was left | Used on the app's own export, with the phone's part stood in for (`walks/phone.mjs use`): all as they should be |
+| The house's rules in all 22 looks: lit, dark, and with a phone that says no | All hold (`walks/phone.mjs looks`) |
+| 360 wide, letters at their largest, both at once, Arabic, German, motion off, a phone on its side, a tablet; each in Dark and in Light | Nothing runs over its width, and each was looked at by eye (`walks/phone.mjs see`) |
+| An older phone, opened six times from the same Settings as the page it replaces | A third less work than that page (506 ms against 756), and it stands a little sooner. A scroll loses no frame (`scripts/slow-phone.mjs`) |
+| The website as it is built, at 390, 360 and 1280 wide, and by the keyboard | All as they should be (`walks/switches.mjs`) |
+| The older walk of the reminders | 16 of 16 (`scripts/reminders-walk.mjs`). Today shows one card at a time since this night, so the walk puts the kept day's card away first |
+| Types, lint and the whole suite, 02:47 UTC | Types and lint clean. 20,802 tests pass; two fail, and neither is of this page: they look for the class names of before `9dfdfe9eb` (told to the fixes' chat) |
+
+**Not seen:** the page on a phone in the hand, and a notification that arrives. The first test build cut after it is for that.

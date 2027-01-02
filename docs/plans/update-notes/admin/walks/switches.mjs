@@ -1,6 +1,9 @@
-// B, used in a browser as a reader uses it: Settings, Notifications, on the built website with a made-up reader.
-// The browser's push service, the two routes that save, and the reader's own rows are stood in for, and everything they
-// are told is written down. Nothing reaches a network.
+// Settings, Notifications (N55), used in a browser as a reader uses it: on the built website, with a made-up reader.
+// The browser's push service, the routes that save, and the reader's own rows are stood in for, and everything they are
+// told is written down. Nothing reaches a network.
+//
+// A browser is brought for an alert alone only in a test build, until the privacy page says so (lib/push/alerts.ts,
+// forAlertsAlone). The built website is walked as it is; with ALONE=1 the walk expects a server that has the flag.
 // How to run it: README.md, beside this file.
 import fs from "node:fs";
 import os from "node:os";
@@ -15,6 +18,8 @@ const { checkMock, printMockCheck } = await import(`${REPO}/scripts/mock-check.m
 
 const BASE = process.env.BASE ?? "http://localhost:3100";
 const STILLS = process.env.OUT ?? path.join(os.tmpdir(), "walk-switches");
+const ALONE = process.env.ALONE === "1";
+const EMAIL = { productUpdates: true, monthlyNote: false, communityDigest: false, shopOffers: false, releaseNews: true };
 fs.mkdirSync(STILLS, { recursive: true });
 
 const HOUR = 1830000000;
@@ -80,6 +85,7 @@ function standInBrowser({ says }) {
 function house(settings = {}) {
   return {
     row: null,
+    email: { ...EMAIL },
     settings: { pushCommunity: false, pushShop: false, pushUpdates: false, calendar: "new", ...settings },
     writes: [],
   };
@@ -117,6 +123,13 @@ async function open(browser, { log = false, width, height, says = "granted", at 
       }
       return route.fulfill({ json: { profile: profile() } });
     }
+    if (u.origin === BASE && u.pathname === "/api/email/preferences") {
+      if (req.method() === "PUT") {
+        at.email = JSON.parse(req.postData());
+        at.writes.push(["email", at.email]);
+      }
+      return route.fulfill({ json: at.email });
+    }
     if (u.origin === BASE && u.pathname === "/api/push/subscribe") {
       if (req.method() === "DELETE") {
         at.writes.push(["device", "let go"]);
@@ -148,39 +161,36 @@ async function open(browser, { log = false, width, height, says = "granted", at 
   if (log) page.on("console", (m) => m.type() === "error" && console.log("     console:", m.text().slice(0, 900)));
   await page.goto(`${BASE}/account/notifications`, { waitUntil: "load" });
   const sw = (name) => page.getByRole("switch", { name, exact: true });
-  await sw("Prayer reminders: Morning").or(page.getByRole("switch").first()).first().waitFor({ timeout: 20000 }).catch(async () => {
+  await sw(MORNING).waitFor({ timeout: 20000 }).catch(async () => {
     console.log("     no switch here:", page.url(), (await page.locator("main").innerText()).replace(/\s+/g, " ").slice(0, 400));
     await page.screenshot({ path: path.join(STILLS, `${width}-0-no-switch.png`) });
   });
   return { ctx, page, at, sw, errors };
 }
 
-const MORNING = "Prayer reminders: Morning";
-const EVENING = "Prayer reminders: Evening";
+const MORNING = "Morning prayer";
+const EVENING = "Evening prayer";
 const on = async (l) => (await l.getAttribute("aria-checked")) === "true";
-/** Waits until the switch says what it should, or says what it says. */
+/** Waits until the switch says what it should, and can be pressed. */
 async function becomes(l, want, ms = 6000) {
   const until = Date.now() + ms;
   while (Date.now() < until) {
-    if ((await l.count()) && (await l.getAttribute("aria-checked")) === String(want) && (await l.isEnabled())) return true;
+    if ((await l.count()) && (await l.getAttribute("aria-checked")) === String(want) && (await l.getAttribute("aria-disabled")) !== "true") return true;
     await new Promise((r) => setTimeout(r, 60));
   }
   return false;
 }
-const settle = (page) => page.waitForTimeout(350);
+const settle = (page) => page.waitForTimeout(450);
 
 const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM ?? "/opt/pw-browsers/chromium" });
 
 for (const [width, height] of (process.env.WIDTHS ? JSON.parse(process.env.WIDTHS) : [[390, 844], [360, 740], [1280, 900]])) {
   console.log(`\n== ${width} wide`);
   const { ctx, page, at, sw, errors } = await open(browser, { width, height });
-  const names = await page.getByRole("switch").evaluateAll((l) => l.map((e) => e.getAttribute("aria-label")));
-  console.log("     switches:", names.join(" | "));
-  const community = sw("Community notifications");
-  const shop = sw("Shop");
-  const updates = sw("Updates");
+  const [community, shop, updates] = ["Community", "Shop", "Updates"].map(sw);
+  const field = page.locator('input[type="time"]');
   say((await becomes(sw(MORNING), false)) && (await becomes(sw(EVENING), false)) && (await becomes(community, false)) && (await becomes(shop, false)) && (await becomes(updates, false)), "a new reader: all five are off");
-  say((await page.locator('input[type="time"]').count()) === 0, "and no time is shown for a prayer that is off");
+  say((await field.count()) === 0, "and a prayer that is off has its time to read, not to change");
   await page.screenshot({ path: path.join(STILLS, `${width}-1-all-off.png`), fullPage: true });
 
   await sw(EVENING).click();
@@ -190,75 +200,104 @@ for (const [width, height] of (process.env.WIDTHS ? JSON.parse(process.env.WIDTH
   await settle(page);
   await page.screenshot({ path: path.join(STILLS, `${width}-2-evening.png`), fullPage: true });
 
-  // The prayer's name, its time under it, and the switch beside both: each has a place of its own.
-  const line = await page.evaluate(() => {
-    const t = document.querySelector('input[type="time"]')?.getBoundingClientRect();
-    const s = [...document.querySelectorAll('[role="switch"]')].find((e) => e.getAttribute("aria-label")?.endsWith("Evening"))?.getBoundingClientRect();
-    const words = [...document.querySelectorAll("#reminders *")].flatMap((e) => [...e.childNodes]).find((n) => n.nodeType === 3 && n.textContent.trim() === "Evening");
-    if (!t || !s || !words) return null;
-    const range = document.createRange();
-    range.selectNodeContents(words);
-    const n = range.getBoundingClientRect();
-    return { under: t.top - n.bottom, aligned: Math.abs(t.left - n.left), gap: s.left - Math.max(t.right, n.right), edge: innerWidth - s.right, time: t.height, held: s.top >= n.top && s.bottom <= t.bottom };
-  });
-  say(line && line.under >= 0 && line.aligned < 2 && line.gap >= 8 && line.edge >= 8 && line.time >= 44 && line.held, `the time stands under its name, and the switch beside both (${JSON.stringify(line)})`);
+  // In each tile: the switch over the name, the name over the time, each in its own place, each large enough to press.
+  const tiles = await page.evaluate(() => [...document.querySelectorAll(".hour-tile")].map((t) => {
+    const r = (q) => t.querySelector(q)?.getBoundingClientRect();
+    const [box, s, n, h] = [t.getBoundingClientRect(), r('[role="switch"]'), r(".hour-name"), r(".hour-time")];
+    const inside = [s, n, h].every((x) => x.left >= box.left && x.right <= box.right && x.top >= box.top && x.bottom <= box.bottom);
+    return { inside, apart: n.top - s.bottom, under: h.top - n.bottom, time: h.height, press: [s.width, s.height] };
+  }));
+  say(tiles.length === 2 && tiles.every((t) => t.inside && t.apart >= 0 && t.under >= 0 && t.time >= 44 && Math.min(...t.press) >= 44), `each tile holds its switch, its name and its time, none on another (${JSON.stringify(tiles)})`);
   say((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, "the page does not run over its width");
 
-  await page.locator('input[type="time"]').fill("20:34");
-  await page.locator('input[type="time"]').blur();
+  // A finger's choice is saved by itself once it rests; a mouse's when it leaves the field.
+  await field.fill("20:34");
+  if (width >= 800) await field.blur();
+  else await page.waitForTimeout(800);
   await settle(page);
   say(at.row?.evening_time === "20:30" && at.row?.morning_time === null, `a new time is kept at its ten minutes, the morning untouched (${at.row?.evening_time}, ${at.row?.morning_time})`);
+  say((await field.inputValue()) === "20:30", "and shown so");
 
   await shop.click();
   say((await becomes(shop, true)) && at.settings.pushShop === true, "the shop: it comes on, and is saved");
   await sw(EVENING).click();
-  say((await becomes(sw(EVENING), false)) && at.row !== null && at.row.evening_time === null, "the evening off: the browser stays, for the shop");
-  say(await becomes(shop, true), "and the shop still says on");
-  await shop.click();
-  say((await becomes(shop, false)) && at.row === null && at.writes.some((w) => w[1] === "let go"), "the shop off, the last one: the browser is let go");
-
-  await community.click();
-  say((await becomes(community, true)) && at.row !== null && at.row.morning_time === null && at.row.evening_time === null, "Community alone: the browser comes with it, with no prayer times");
-  say(!(await on(sw(MORNING))) && !(await on(sw(EVENING))), "and no prayer comes on by itself");
+  say((await becomes(sw(EVENING), false)) && (ALONE ? at.row !== null && at.row.evening_time === null : at.row === null), ALONE ? "the evening off: the browser stays, for the shop" : "the evening off, the last prayer: the browser is let go");
+  await settle(page);
+  say((await on(shop)) === ALONE, ALONE ? "and the shop still says on" : "and the shop says off, since nothing would come");
+  if (ALONE) {
+    await shop.click();
+    say((await becomes(shop, false)) && at.row === null && at.writes.some((w) => w[1] === "let go"), "the shop off, the last one: the browser is let go");
+    await community.click();
+    say((await becomes(community, true)) && at.row !== null && at.row.morning_time === null && at.row.evening_time === null, "Community alone: the browser comes with it, with no prayer times");
+    say(!(await on(sw(MORNING))) && !(await on(sw(EVENING))), "and no prayer comes on by itself");
+  } else {
+    await community.click();
+    await page.getByText("Turn on a prayer reminder first.").waitFor({ timeout: 6000 }).catch(() => {});
+    say(!(await on(community)) && at.row === null && at.settings.pushCommunity === false && (await page.getByText("Turn on a prayer reminder first.").count()) === 1, "Community alone: it stays off, nothing is saved, and its row says how it comes");
+  }
   await sw(MORNING).click();
   say((await becomes(sw(MORNING), true)) && at.row?.morning_time === "07:00" && at.row?.evening_time === null, "then the morning: at 7:00, and not the evening");
+  if (!ALONE) {
+    await community.click();
+    say((await becomes(community, true)) && at.settings.pushCommunity === true, "and now Community beside it");
+  }
   await settle(page);
   await page.screenshot({ path: path.join(STILLS, `${width}-3-community-and-morning.png`), fullPage: true });
 
   await page.reload({ waitUntil: "load" });
-  say((await becomes(sw(MORNING), true)) && (await becomes(sw(EVENING), false)) && (await becomes(community, true)) && (await becomes(shop, false)), "opened again: the same as it was left");
-  say((await page.evaluate(() => localStorage.getItem("walk:asked"))) === "3" || Number(await page.evaluate(() => localStorage.getItem("walk:asked"))) <= 3, `the browser's own question was asked ${await page.evaluate(() => localStorage.getItem("walk:asked"))} times in all`);
+  say((await becomes(sw(MORNING), true)) && (await becomes(sw(EVENING), false)) && (await becomes(community, true)), "opened again: the same as it was left");
+  await sw(EVENING).click();
+  await becomes(sw(EVENING), true);
+  say(at.row?.evening_time === "20:30", `the evening comes back at the time it had (${at.row?.evening_time})`);
+
+  const sunday = sw("The Sunday note");
+  await sunday.click();
+  say((await becomes(sunday, false)) && at.email.productUpdates === false && at.email.releaseNews === true, "an email list goes off alone, and is saved");
+
+  // By the keyboard alone: every switch is reached, and the space bar presses it.
+  await updates.focus();
+  await page.keyboard.press("Space");
+  say((await becomes(updates, true)) && at.settings.pushUpdates === true, "the space bar presses a row");
   say(errors.length === 0, `nothing broke in the page${errors.length ? `: ${errors.join("; ")}` : ""}`);
 
-  if (width !== 360) {
-    for (const s of ["#reminders", "#alerts"]) {
-      if (await page.locator(s).count()) printMockCheck(await checkMock(page, s, { pixels: true }), `${width} ${s}`);
-      else say(false, `${s} is not on the page`);
-    }
-  }
+  if (width !== 360) printMockCheck(await checkMock(page, "main", { pixels: true }), `${width} the page`);
   await ctx.close();
 }
 
 {
   console.log("\n== a browser that says no");
   const { ctx, page, at, sw } = await open(browser, { width: 390, height: 844, says: "denied" });
-  await becomes(sw("Updates"), false);
-  await sw("Updates").click();
-  const said = page.getByText(/blocked/i);
-  await said.first().waitFor({ timeout: 6000 }).catch(() => {});
-  say((await said.count()) >= 1 && !(await on(sw("Updates"))) && at.settings.pushUpdates === false, "Updates stays off, nothing is saved, and its row says why");
-  console.log("     it says:", (await said.allInnerTexts()).join(" | "));
+  await becomes(sw(MORNING), false);
+  await sw(MORNING).click();
+  const card = page.getByText("Notifications are off in this browser");
+  await card.first().waitFor({ timeout: 6000 }).catch(() => {});
+  say((await card.count()) === 1 && (await becomes(sw(MORNING), false)) && at.row === null, "the morning stays off, nothing is saved, and the card over the two says why, once");
   await page.screenshot({ path: path.join(STILLS, "390-4-blocked.png"), fullPage: true });
+  await sw("Updates").click();
+  await settle(page);
+  say(!(await on(sw("Updates"))) && at.settings.pushUpdates === false, `Updates stays off too: ${(await page.locator("#alerts .text-red").innerText()).trim()}`);
+  await ctx.close();
+}
+
+{
+  console.log("\n== a server that does not take it");
+  const { ctx, page, at, sw } = await open(browser, { width: 390, height: 844 });
+  await ctx.route("**/api/push/subscribe", (r) => r.fulfill({ status: 500, json: {} }));
+  await becomes(sw(MORNING), false);
+  await sw(MORNING).click();
+  await page.getByRole("status").filter({ hasText: "Please try again" }).waitFor({ timeout: 6000 }).catch(() => {});
+  say((await becomes(sw(MORNING), false)) && at.row === null && (await page.getByText("Reminders could not be turned on just now.").count()) === 1, "it goes back to off, and the line under the two says so");
+  await page.screenshot({ path: path.join(STILLS, "390-5-not-taken.png"), fullPage: true });
   await ctx.close();
 }
 
 {
   console.log("\n== an account from before, with Community on and no device");
-  const { ctx, page, at, sw } = await open(browser, { width: 390, height: 844, at: house({ pushCommunity: true }) });
-  say(await becomes(sw("Community notifications"), false), "Community says off: nothing would arrive");
-  await sw("Shop").click();
-  say((await becomes(sw("Shop"), true)) && (await becomes(sw("Community notifications"), true)), "the shop is turned on, and Community, asked for long ago, shows that it now arrives too");
-  say(at.settings.pushCommunity === true && at.writes.filter((w) => w[0] === "profile").length === 1, "nothing was written but the shop");
+  const { ctx, at, sw } = await open(browser, { width: 390, height: 844, at: house({ pushCommunity: true }) });
+  say(await becomes(sw("Community"), false), "Community says off: nothing would arrive");
+  await sw(ALONE ? "Shop" : MORNING).click();
+  say((await becomes(sw(ALONE ? "Shop" : MORNING), true)) && (await becomes(sw("Community"), true)), "the browser comes, and Community, asked for long ago, shows that it now arrives too");
+  say(at.settings.pushCommunity === true && at.writes.filter((w) => w[0] === "profile").length === (ALONE ? 1 : 0), "nothing was written but what was tapped");
   await ctx.close();
 }
 
@@ -268,13 +307,15 @@ for (const [width, height] of (process.env.WIDTHS ? JSON.parse(process.env.WIDTH
   await page.getByRole("switch").nth(1).click();
   await page.locator('input[type="time"]').waitFor({ timeout: 6000 });
   await settle(page);
-  const row = await page.evaluate(() => {
-    const t = document.querySelector('input[type="time"]').getBoundingClientRect();
-    const s = document.querySelectorAll('[role="switch"]')[1].getBoundingClientRect();
-    return { mirrored: s.right < t.left, over: document.documentElement.scrollWidth - innerWidth };
+  const seen = await page.evaluate(() => {
+    const box = (q) => document.querySelector(q).getBoundingClientRect();
+    const [m, e] = ['[data-prayer="morning"]', '[data-prayer="evening"]'].map(box);
+    const turned = (which) => new DOMMatrix(getComputedStyle(document.querySelector(`[data-prayer="${which}"] .printed`)).transform).a;
+    return { order: m.left > e.left, switch: box('[data-prayer="evening"] [role="switch"]').left - e.left < 20, monk: turned("morning"), church: turned("evening"), over: document.documentElement.scrollWidth - innerWidth };
   });
-  say(row.mirrored && row.over <= 0, `the row mirrors, and nothing runs over (${JSON.stringify(row)})`);
-  await page.screenshot({ path: path.join(STILLS, "390-5-arabic.png"), fullPage: true });
+  say(seen.order && seen.switch && seen.over <= 0, `the page is laid from the right, and nothing runs over (${JSON.stringify(seen)})`);
+  say(seen.monk === -1 && seen.church === 1, "the monk is turned to face the page, and the church, whose cross slants one way, is not");
+  await page.screenshot({ path: path.join(STILLS, "390-6-arabic.png"), fullPage: true });
   await ctx.close();
 }
 

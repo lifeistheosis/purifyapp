@@ -45,7 +45,7 @@ describe("the one value every switch shows", () => {
 
   it("is offered beside the reminders as they turn on, off until turned on", () => {
     const remindersOn = source("components", "onboarding", "RemindersOn.tsx");
-    expect(remindersOn).toMatch(/<CommunityPushSwitch variant="row"[^>]*\/>\s*<PrimaryButton onClick=\{onContinue\}>/);
+    expect(remindersOn).toMatch(/<CommunityPushSwitch variant="welcome"[^>]*\/>\s*<PrimaryButton onClick=\{onContinue\}>/);
   });
 
   it("is written by the Settings switch through the same field as Edit profile", () => {
@@ -69,23 +69,23 @@ describe("the one value every switch shows", () => {
 
   it("stands beside the reminders, on the phone's Notifications screen and the computer's Data tab", () => {
     const signed = join("app", "(app)", "account", "(signed)");
-    // 2.1, the bell's revamp: on the phone's screen it is the first row of the card of alerts, beside Shop and
-    // Updates (components/profile/AlertSwitches.tsx).
+    // 2.1, the bell's revamp: the first row of the group of alerts, beside Shop and Updates
+    // (components/profile/AlertSwitches.tsx), and the same group on a computer since N55.
     expect(source(signed, "notifications", "page.tsx")).toMatch(/<PushOptIn \/>\s*<AlertSwitches[^>]*\/>/);
-    expect(source("components", "profile", "AlertSwitches.tsx")).toContain('<CommunityPushSwitch variant="inSection" />');
-    expect(source(signed, "data", "page.tsx")).toMatch(/<PushOptIn \/>\s*<CommunityPushSwitch \/>/);
+    expect(source("components", "profile", "AlertSwitches.tsx")).toContain("<CommunityPushSwitch />");
+    expect(source(signed, "data", "page.tsx")).toMatch(/<PushOptIn \/>\s*<AlertSwitches \/>/);
   });
 
   it("is drawn only where Community is open, and never at a guess", () => {
     const sw = source("components", "profile", "CommunityPushSwitch.tsx");
     expect(sw).toContain("if (!communityEnabled()) return;");
     expect(sw).toContain('if (!communityEnabled() || state.kind === "unavailable") return null;');
-    // Never at a guess (build 105 note 1): while the reader's own setting is read, Settings' card
-    // shows what was last read here, unchangeable until the answer is in, or the switch's room
-    // alone; the welcome's row waits for its answer.
+    // Never at a guess (build 105 note 1): while the reader's own setting is read, Settings' row
+    // shows what was last read here, unchangeable until the answer is in, or a switch that says
+    // neither; the welcome's line waits for its answer.
     expect(sw).toContain('const waiting = state.kind === "loading" || reach === null;');
-    expect(sw).toContain('if (waiting && variant === "row") return null;');
-    expect(sw).toMatch(/waiting && kept === undefined \? \(\s*<Skeleton /);
-    expect(sw).toContain("disabled={busy || waiting}");
+    expect(sw).toContain('if (waiting && variant === "welcome") return null;');
+    expect(sw).toContain("known={!waiting || kept !== undefined}");
+    expect(sw).toContain("waiting={busy || waiting}");
   });
 });

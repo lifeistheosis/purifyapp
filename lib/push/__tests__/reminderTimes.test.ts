@@ -93,29 +93,34 @@ describe("what the screen shows", () => {
 
 describe("the account screen", () => {
   const src = fs.readFileSync(path.join(ROOT, "components/profile/PushOptIn.tsx"), "utf8");
+  const tile = fs.readFileSync(path.join(ROOT, "components/notifications/PrayerTile.tsx"), "utf8");
 
-  it("draws the fields at the saved times, read before they are shown, each down to its step", () => {
-    expect(src).toMatch(/\{ kind: "subscribed", times: await reminderTimes\(\) \};\s*if \(!alive\) return;\s*setState\(now\);/);
-    // Drawn from what is so, or meanwhile from what was last read here, its fields waiting (build 105 note 1).
-    // One field, drawn for each of the two rows (Settings' lit panel, build 105 note 1's redesign), while its
-    // prayer is on.
+  it("draws each prayer at its saved time, read before it is shown, down to its step", () => {
+    expect(src).toMatch(/\{ kind: "subscribed", times: await reminderTimes\(\) \};/);
+    // From what is so, or meanwhile from what was last read here (build 105 note 1). The field stands in the tile while
+    // its prayer is on, and waits with its switch.
     expect(src).toContain('const at = view.kind === "subscribed" ? view.times[which] : null;');
-    expect(src).toContain("return at === null ? null : (");
-    expect(src).toContain("defaultValue={stepTime(at) ?? at}");
-    expect(src).toContain('{row("morning", ');
-    expect(src).toContain('{row("evening", ');
-    expect(src.match(/disabled=\{waiting\}/g)).toHaveLength(1);
-    expect(src.match(/step=\{TIME_STEP_MINUTES \* 60\}/g)).toHaveLength(1);
+    expect(src).toContain("time={stepTime(time) ?? time}");
+    expect(src).toContain('{tile("morning", ');
+    expect(src).toContain('{tile("evening", ');
+    expect(tile.match(/type="time"/g)).toHaveLength(1);
+    expect(tile).toContain("defaultValue={time}");
+    expect(tile).toContain("disabled={waiting}");
+    expect(tile).toContain("step={TIME_STEP_MINUTES * 60}");
   });
 
   it("never stands a default in for a saved time", () => {
-    expect(src).not.toMatch(/\?\?\s*"(07:00|21:00)"/);
+    // With a prayer off it is the time it had here, or its default, and no field is drawn (lib/push/useTimesBefore.ts).
+    expect(src).toContain("const time = at ?? before[which];");
+    expect(src).not.toMatch(/"(07:00|21:00)"|_DEFAULT/);
     expect(src).not.toMatch(/morningTime:\s*null|eveningTime:\s*null/);
   });
 
-  it("saves from each field that field's time only", () => {
-    expect(src).toContain("onBlur={(e) => saveTime(which, e.currentTarget)}");
-    expect(src).toMatch(/const change = timeChange\(state\.times, which, input\.value\);\s*if \(!change\) return;/);
+  it("saves from each field that field's time only, and not before it is a time", () => {
+    expect(tile).toContain("onBlur={(e) => void save(e.currentTarget)}");
+    expect(tile).toMatch(/const chosen = stepTime\(f\.value\);\s*if \(chosen && chosen !== time\) \{\s*f\.value = chosen;\s*await onTime\(chosen\);/);
+    expect(src).toContain("onTime={(next) => saveTime(which, next)}");
+    expect(src).toMatch(/const change = timeChange\(state\.times, which, time\);\s*if \(!change\) return;/);
     expect(src).toContain("await updateReminderTimes(change)");
   });
 });
