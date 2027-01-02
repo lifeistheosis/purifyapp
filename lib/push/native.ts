@@ -17,6 +17,7 @@ import { apiFetch } from "@/lib/api/client";
 import { nativePlatform as platform } from "@/lib/platform/native";
 import { SITE_URL } from "@/lib/site";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
+import { saidDevice } from "./onDeviceChange";
 import { isWebOnlyAddress, openFromPush } from "./open";
 import {
   BOTH_OFF,
@@ -37,6 +38,7 @@ const USER_KEY = "purify:push.native-user"; // the account this phone was last g
 const OPENED_KEY = "purify:push.opened"; // ids of the taps already opened, newest last
 const ZONE_KEY = "purify:push.native-zone"; // the time zone the server last took from this phone
 const LEAVE_KEY = "purify:push.native-leave"; // the token of a phone that left and has not been heard yet
+const OWED_KEY = "purify:push.native-owed"; // "1" while a change of the two times has not been heard yet
 
 /** How many opened taps are remembered: far more than can wait in a shade. */
 const OPENED_KEPT = 20;
@@ -172,26 +174,61 @@ async function askToLeave(token: string, ms: number, alone = false, signal?: Abo
   return (await within(answer, ms)) === true;
 }
 
+/** The registration said last, while it is on its way. */
+let last: { call: AbortController; over: Promise<void> } | null = null;
+
 /**
- * Give this phone to the account signed in. Every registration goes by here, for two things: a leave already on its
+ * Give this phone to the account signed in. Every registration goes by here, for three things. A leave already on its
  * way is waited for, and none is said while this one is, or it would be heard second and take the new row away
- * (sayLeaving). Saved, the phone is the account's own, and a leave not heard yet is owed no more, unless the account
- * signed out meanwhile: that leave is a new one.
+ * (sayLeaving). And one registration waits for the one before it: each says all there is, so the last one said has to
+ * be the last one heard. Saved, the phone is the account's own, and a leave not heard yet is owed no more, unless the
+ * account signed out meanwhile: that leave is a new one.
  */
-async function giveToAccount(body: string): Promise<Response> {
+async function giveToAccount(times: ReminderTimes, body: string): Promise<Response> {
   giving += 1;
   const before = goings;
+  const ahead = last;
+  const call = new AbortController();
+  let over = () => {};
+  const mine = (last = { call, over: new Promise<void>((done) => (over = done)) });
   try {
+    if (ahead && (await within(ahead.over, LEAVE_WAIT_MS)) === LATE) ahead.call.abort();
     if (leaving) await leaving;
     const res = await apiFetch("/api/push/device", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body,
+      signal: call.signal,
     });
     if (res.ok && goings === before) removeItem(LEAVE_KEY);
+    // Heard, unless the reader has changed one since it was said.
+    const now = nativeReminderTimes();
+    if (res.ok && timesOwed() && now.morning === times.morning && now.evening === times.evening) {
+      removeItem(OWED_KEY);
+      saidDevice();
+    }
     return res;
   } finally {
     giving -= 1;
+    over();
+    if (last === mine) last = null;
+  }
+}
+
+/**
+ * Say once that this phone leaves, and drop the mark when it is heard. A registration waits for it (giveToAccount), and
+ * nothing late may arrive behind one that has stopped waiting.
+ */
+async function leave(token: string, ms: number, alone = false): Promise<void> {
+  const call = new AbortController();
+  const mine = (leaving = askToLeave(token, ms, alone, call.signal).then((heard) => {
+    if (heard) removeItem(LEAVE_KEY);
+    else call.abort();
+  }));
+  try {
+    await mine;
+  } finally {
+    if (leaving === mine) leaving = null;
   }
 }
 
@@ -300,7 +337,7 @@ async function attachListeners(): Promise<void> {
       timezone: tz(),
     };
     try {
-      const res = await giveToAccount(JSON.stringify(payload));
+      const res = await giveToAccount(times, JSON.stringify(payload));
       if (res.status === 401) {
         // Signed-out: keep the token and persist on first sign-in.
         setItem(PENDING_KEY, JSON.stringify(payload));
@@ -428,21 +465,22 @@ export async function enableNative(
   }
 }
 
+/**
+ * Let this phone go: nothing of Purify's reaches it until something is turned on again. What the website does not
+ * hear is said again until it does, as a sign-out's is (sayLeaving): nothing was, and the phone went on being sent to
+ * while every switch on it said off.
+ */
 export async function disableNative(): Promise<void> {
   const token = getItem(TOKEN_KEY);
   removeItem(ON_KEY);
   removeItem(PENDING_KEY);
   removeItem(USER_KEY);
   removeItem(ZONE_KEY);
-  if (token) {
-    try {
-      await apiFetch(`/api/push/device?token=${encodeURIComponent(token)}`, {
-        method: "DELETE",
-      });
-    } catch {
-      /* ignore */
-    }
-  }
+  removeItem(OWED_KEY);
+  if (!token) return;
+  // Before the question, so that an app closed in the middle still has it.
+  setItem(LEAVE_KEY, token);
+  await leave(token, UNLINK_WAIT_MS);
 }
 
 /**
@@ -477,6 +515,23 @@ export function nativeReminderTimes(): ReminderTimes {
   return shownTimes(keptTimes());
 }
 
+/** Whether a change of the two times has not been heard yet: until it is, the website goes by the old ones. */
+export const timesOwed = (): boolean => getItem(OWED_KEY) === "1";
+
+/**
+ * A change of the two times is said until it is heard.
+ *
+ * One made with no signal was kept here and went up with the next launch alone, so an evening turned off on a plane
+ * said off, and rang on until the app was closed and opened again. The phone says it again when the signal comes
+ * back, and when the app comes back to the front (components/native/NativeBridge.tsx); as it opens, refreshNative
+ * does. A registration on its way carries it already.
+ */
+export async function sayTimes(): Promise<void> {
+  if (!platform() || !timesOwed() || giving > 0) return;
+  if (getItem(ON_KEY) !== "1" || !readLocalSessionUser()) return;
+  await updateNativeTimes({});
+}
+
 /**
  * Change this phone's times, null for a prayer turned off. What the reader
  * changed goes into the phone's copy and the other stays as the copy has it;
@@ -484,17 +539,19 @@ export function nativeReminderTimes(): ReminderTimes {
  * so that a server from before 2026-10-30, which takes a time left out as no
  * reminder at all, is never handed half a pair; and both are the reader's,
  * never a default shown in place of one. "kept" when the server did not take
- * it: the copy goes up with the token at the next launch, or the next sign-in.
+ * it: it is said again until it does (sayTimes).
  */
 export async function updateNativeTimes(change: ReminderChange): Promise<SaveResult> {
   const times = { ...nativeReminderTimes(), ...reminderChange(change) };
   setItem(TIMES_KEY, JSON.stringify(times));
+  setItem(OWED_KEY, "1");
   const token = getItem(TOKEN_KEY);
   const plat = platform();
   if (!token || !plat) return "kept";
   const zone = tz();
   try {
     const res = await giveToAccount(
+      times,
       JSON.stringify({
         token,
         platform: plat,
@@ -628,17 +685,7 @@ export async function sayLeaving(): Promise<void> {
   const token = getItem(LEAVE_KEY);
   if (!platform() || !token || leaving || giving > 0) return;
   if (readLocalSessionUser() && getItem(ON_KEY) === "1") return;
-  const call = new AbortController();
-  leaving = askToLeave(token, LEAVE_WAIT_MS, true, call.signal).then((heard) => {
-    if (heard) removeItem(LEAVE_KEY);
-    // Nothing late may arrive behind a registration that has stopped waiting for it.
-    else call.abort();
-  });
-  try {
-    await leaving;
-  } finally {
-    leaving = null;
-  }
+  await leave(token, LEAVE_WAIT_MS, true);
 }
 
 /**
@@ -671,7 +718,7 @@ export async function flushPendingNative(): Promise<void> {
   if (!raw) return;
   const zone = tz();
   try {
-    const res = await giveToAccount(withKeptTimes(raw, zone));
+    const res = await giveToAccount(nativeReminderTimes(), withKeptTimes(raw, zone));
     if (res.ok) {
       removeItem(PENDING_KEY);
       setItem(ON_KEY, "1");

@@ -19,8 +19,8 @@ import { calendarDayHref } from "@/lib/search/day";
 
 import { churchDayCopy } from "./copy";
 import { firstTap } from "./native";
+import { saidDevice } from "./onDeviceChange";
 import { openFromPush } from "./open";
-import { saidDevice } from "./reminders";
 
 /** Whether this build has it at all. A test build is never the website (next.config.ts), so no page there shows it. */
 export const CHURCH_DAYS_HERE: boolean = TEST_BUILD;

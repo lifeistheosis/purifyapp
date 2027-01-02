@@ -23,6 +23,7 @@ import {
   requestAndSubscribe,
   stashPending,
   updateWebTimes,
+  webChangeWaits,
   webReminderTimes,
   webTimesHere,
 } from "./client";
@@ -33,8 +34,10 @@ import {
   enableNative,
   nativeReminderTimes,
   nativeStatus,
+  timesOwed,
   updateNativeTimes,
 } from "./native";
+import { saidDevice } from "./onDeviceChange";
 import {
   BOTH_OFF,
   EVENING_DEFAULT,
@@ -49,13 +52,6 @@ import {
 
 export { MORNING_DEFAULT, EVENING_DEFAULT, anyReminder };
 export type { Prayer, ReminderChange, ReminderTimes, SaveResult };
-
-/** Said in this page when this device comes, goes or is refused, so every switch on it shows what is so (./onDeviceChange.ts). */
-export const DEVICE_EVENT = "purify:push.device";
-
-export function saidDevice(): void {
-  if (typeof window !== "undefined") window.dispatchEvent(new Event(DEVICE_EVENT));
-}
 
 /** A prayer's time as it was turned off, kept so that it comes back at the hour it had. */
 const beforeKey = (which: Prayer) => `purify:push.before-${which}`;
@@ -235,10 +231,19 @@ export async function reminderTimes(): Promise<ReminderTimes> {
 }
 
 /**
+ * Whether the website has still to hear a change made here, and goes by what
+ * was before until it does. Said under the switches for as long as it is so
+ * (components/profile/PushOptIn.tsx).
+ */
+export function changeWaits(): boolean {
+  return isNativeClient() ? timesOwed() : webChangeWaits();
+}
+
+/**
  * Save the time or times the reader changed, and nothing else. Never
  * throws: a change that could not reach the server yet is kept on the device
- * and sent on by itself ("kept"), on the web at the sign-in or the next
- * visit, on a phone at the next launch.
+ * and sent on by itself ("kept"), when the signal comes back, at the sign-in,
+ * and the next time Purify is opened.
  */
 export async function updateReminderTimes(change: ReminderChange): Promise<SaveResult> {
   try {

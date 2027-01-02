@@ -68,7 +68,7 @@ vi.mock("@capacitor/push-notifications", () => ({
   },
 }));
 
-import { disableNative, LEAVE_WAIT_MS, refreshNative, relinkNative, sayLeaving, SAVE_WAIT_MS, unlinkNative, updateNativeTimes } from "../native";
+import { disableNative, LEAVE_WAIT_MS, refreshNative, relinkNative, sayLeaving, SAVE_WAIT_MS, UNLINK_WAIT_MS, unlinkNative, updateNativeTimes } from "../native";
 
 const LEAVE = "purify:push.native-leave";
 
@@ -338,6 +338,33 @@ describe("with this phone's reminders off, the leaving is still owed after a sig
     });
   }
 
+  // The checker's find 12 (docs/plans/update-notes/test-builds/check-126.md): said off, and sent to for ever after.
+  it("is owed by a reader who turned the last one off with no signal, and is still here", async () => {
+    signedIn("anna");
+    phone.signal = false;
+    await disableNative();
+    expect(phone.rows.get("this-phone")).toBe("anna");
+    phone.signal = true;
+    await sayLeaving();
+    expect(phone.rows.has("this-phone")).toBe(false);
+    expect(phone.store.has(LEAVE)).toBe(false);
+  });
+
+  it("does not hold the switch for a website that is silent, and nothing late comes in behind a new yes", async () => {
+    vi.useFakeTimers();
+    signedIn("anna");
+    phone.way.DELETE = 60_000;
+    const off = disableNative();
+    await vi.advanceTimersByTimeAsync(UNLINK_WAIT_MS);
+    await off;
+    phone.store.set("purify:push.native-on", "1");
+    await refreshNative();
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(phone.heard.map((c) => c.method)).toEqual(["POST"]);
+    expect(phone.rows.get("this-phone")).toBe("anna");
+    expect(phone.store.has(LEAVE)).toBe(false);
+  });
+
   it("is said again when the signal comes back, with the account signed in", async () => {
     phone.store.set(LEAVE, "this-phone");
     phone.rows.set("this-phone", "anna");
@@ -355,6 +382,8 @@ it("asks as the app opens, when the signal comes back and when the app comes to 
   const { readFileSync } = await import("node:fs");
   const bridge = readFileSync("components/native/NativeBridge.tsx", "utf8");
   expect(bridge).toMatch(/setTimeout\(\(\) => \{\s*void sayLeaving\(\);\s*void refreshNative\(\);/);
+  // What the reader changed is said again at the same moments: refreshNative says it as the app opens.
+  expect(bridge).toMatch(/const again = \(\) => \{\s*if \(document\.visibilityState !== "visible"\) return;\s*void sayLeaving\(\);\s*void sayTimes\(\);\s*\};/);
   expect(bridge).toContain('window.addEventListener("online", again);');
   expect(bridge).toContain('document.addEventListener("visibilitychange", again);');
 });

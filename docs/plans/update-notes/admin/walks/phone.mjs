@@ -167,6 +167,32 @@ if (PART === "use") {
     await ctx.close();
   }
   {
+    console.log("\n== no signal");
+    const { ctx, page, at, sw, errors } = await open(browser, { already: "granted", store: remindersOn("07:00", "21:00"), at: { ...house(), device: { morning: "07:00", evening: "21:00" } } });
+    let away = false;
+    await ctx.route(/\/api\/(push\/device|profile\/me)/, (route) => (away ? route.abort("internetdisconnected") : route.fallback()));
+    const signal = async (there) => {
+      away = !there;
+      await ctx.setOffline(!there);
+    };
+    const waits = page.getByText("Waiting for a signal", { exact: true });
+    await signal(false);
+    await sw("Evening prayer").tap();
+    say((await becomes(sw("Evening prayer"), false)) && (await waits.isVisible()) && at.device.evening === "21:00", "the evening off: it is off here, and the page says that it waits for a signal");
+    await page.screenshot({ path: path.join(PICS, "no-signal.png") });
+    await signal(true);
+    await waits.waitFor({ state: "hidden", timeout: 8000 }).catch(() => {});
+    say(at.device.evening === null && at.device.morning === "07:00" && (await waits.count()) === 0, "the signal is back: the website hears it with nothing tapped, and the line goes");
+    await signal(false);
+    await sw("Morning prayer").tap();
+    say((await becomes(sw("Morning prayer"), false)) && (await waits.isVisible()), "the last one off, with no signal again: the same");
+    await signal(true);
+    await waits.waitFor({ state: "hidden", timeout: 8000 }).catch(() => {});
+    say(at.device?.morning == null && at.device?.evening == null, "and the phone is asked for nothing any more");
+    say(errors.length === 0, `nothing broke in the page${errors.length ? `: ${errors.join("; ")}` : ""}`);
+    await ctx.close();
+  }
+  {
     console.log("\n== Feasts and fasts, which the phone says by itself");
     const days = (o) => open(browser, o).then((p) => ({ ...p, row: p.sw("Feasts and fasts"), leaf: p.page.locator(".day-leaf") }));
     const a = await days();
