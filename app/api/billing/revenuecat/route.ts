@@ -3,7 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { chargesForPlus, proAhead, storeOfSource } from "@/lib/premium/lifetimeBilling";
 import { boughtPro, plusAfterPro, plusBesidePro, settleOnPro, undoPlus } from "@/lib/premium/lifetimeBilling.server";
 import { holdsLifetime } from "@/lib/premium/lifetimeServer";
-import { grantColumns, lastDayOf, proColumns, writeGrant } from "@/lib/billing/webhookGrant";
+import { dayOn, grantColumns, lastDayOf, proColumns, writeGrant, type GrantColumns, type HeldPlans } from "@/lib/billing/webhookGrant";
 import { effectsFor } from "@/lib/billing/lifecycleEvents";
 import { sendLifecycleEmail, writeLifecycleState } from "@/lib/billing/applyLifecycle";
 import { sourceForStore } from "@/lib/billing/plusSource";
@@ -133,10 +133,10 @@ export async function POST(req: NextRequest) {
   // runs to expiration_at_ms (the user keeps Plus until the period ends);
   // for EXPIRATION that timestamp is already in the past, so derive() makes
   // the account free automatically. A failed charge runs to the end of the
-  // store's days of grace, and the cancellation beside it says no day at all
-  // (lastDayOf). One timestamp, every case.
-  const lastDay = lastDayOf(event);
-  const plusUntil = new Date(lastDay ?? event.expiration_at_ms).toISOString();
+  // store's days of grace, and what is said of that plan afterwards does not
+  // take them back (lastDayOf, dayOn). One timestamp, every case.
+  let lastDay = lastDayOf(event);
+  let plusUntil = new Date(lastDay ?? event.expiration_at_ms).toISOString();
   const source = sourceForStore(event.store, event.environment);
 
   // The `pro` RevenueCat entitlement is the members' tier (purify_pro on Play,
@@ -153,8 +153,16 @@ export async function POST(req: NextRequest) {
   // first, so when it crosses a purchase of Pro it cannot take that back off the
   // row, and the supporter's mark is never touched (audit F-60). A word about
   // Pro looks for a longer Plus of theirs, and leaves it where it stands (F-61).
-  const says = { until: plusUntil, source };
-  const written = await writeGrant(admin, appUserId, lastDay === null ? () => ({}) : isPro ? (row) => proColumns(says, row, now) : grantColumns({ isPro, ...says }));
+  // A word that it is over, or about its renewal, looks for a charge that failed
+  // (F-75), and writes the columns of its own plan alone all the same.
+  const says = (row: HeldPlans): Partial<GrantColumns> => {
+    lastDay = dayOn(row, event, isPro, now);
+    if (lastDay === null) return {};
+    plusUntil = new Date(lastDay).toISOString();
+    return isPro ? proColumns({ until: plusUntil, source }, row, now) : grantColumns({ isPro, until: plusUntil, source });
+  };
+  const looksFirst = isPro || type === "EXPIRATION" || type === "CANCELLATION" || type === "UNCANCELLATION";
+  const written = await writeGrant(admin, appUserId, looksFirst ? says : grantColumns({ isPro, until: plusUntil, source }));
   if (written.error !== null) {
     console.error("[revenuecat] entitlements not written", written.error);
     // 500 → RevenueCat retries with backoff, which is what we want on a
