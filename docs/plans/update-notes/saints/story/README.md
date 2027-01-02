@@ -8,7 +8,7 @@ Each saint has two files here: `<slug>.json`, the cards as the app takes them, a
 
 1. **One to ten cards.** As many as we truly know, and no more: for a saint of whom only the name and the day are known, one or two.
 2. **One moment to a card,** 45 words at most, in the present tense, in words a child of twelve knows.
-3. **The first card gives a reason to tap,** and its first sentence, 70 letters at most, stands alone under the saint's name on Today. **The last leaves one thing,** in the saint's own words where we have them, or the Church's hymn, or Scripture. Words of 90 letters or fewer stay under his name for the rest of the day, without the card around them: so they have to be right alone. Another's words say whose they are (`by`).
+3. **The first card gives a reason to tap,** and its first sentence, 70 letters at most, stands alone under the saint's name on Today. **The last leaves one thing,** in the saint's own words where we have them, or the Church's hymn, or Scripture. Words of 90 letters or fewer stay under his name for the rest of the day, without the card around them: so they have to be right alone. Another's words say whose they are (`by`). Where they say "him" of one whom only the card names, `"needsCard": true` on that card makes Today keep the first sentence.
 4. **Every fact has its source beside it** in the paper. Words in quotation marks are exact, and end as the book ends them. Where the whole saying fits, it stands whole. A cut shows three dots, and never takes away the reason of what is said. Each quotation names its place (`cite`), and the app writes its line under it.
 5. **What the Church hands down without a record** is told as that: "The Church tells that ..."
 6. **A death is named,** never shown or dwelt on.

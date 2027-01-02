@@ -75,17 +75,18 @@
 | 8 | Churches and his brother | OCA: "he established and consecrated many churches", and "Archbishop Savva crowned his powerful brother Stephen as king" |
 | 8 | The peace | OCA: "Being in charge of negotiations with King Vladislav, who had declared war on Serbia, the holy bishop not only brought about the desired peace for his country" |
 | 9 | His last road | OCA: "desiring “to end his days as a wanderer in a foreign land.” He passed through Palestine, Syria and Persia, Babylon, Egypt and Anatolia", and "The saint finished his wanderings at Trnovo in Bulgaria at the home of his kinsman Asan, where with spiritual joy he gave up his soul to the Lord" |
-| 10 | The city that lasts | Hebrews 13:14, the whole verse. Verse 12 tells why: "Jesus also, that he might sanctify the people with his own blood, suffered without the gate." |
+| 10 | The city that lasts | Hebrews 13:14, the whole verse. It is the reason for the verse before it, 13: "Let us go forth therefore unto him without the camp, bearing his reproach." |
 
 ## Where the sources differ
 
 - **The year of his birth:** 1169 by the OCA, about 1174 on his page. No card says one.
 - **Who consecrated him:** the OCA names the Patriarch Germanus, his page Manuel I. No card names him.
 - **The year of his death:** 1237 by the OCA, 1236 on his page. No card says one.
-- **Hilandar:** the OCA says on January 14 that father and son established it, and on February 13 that they "restored the desolate Hilandar", as his page does. The card says that they made it a monastery for the Serbs, which all tell.
-- **Where his father became a monk:** at home, at Studenica, by St. Simeon’s page in the app. The OCA does not say. The card says that he became a monk, and came.
+- **Hilandar:** the OCA says on January 14 that father and son established it, and on February 13 that they "restored the desolate Hilandar", as his page does. The card says that they made it a monastery for the Serbs, as the January page and his own page tell.
+- **Where his father became a monk:** at home, at Studenica, by St. Simeon’s page in the app. The OCA does not say. His own page reads as if it was on Athos ("followed him to the Holy Mountain, becoming the monk Simeon"). The card says that he became a monk, and came.
 - **When he left Athos:** the OCA tells the farewell after Nicaea, in 1219. His page has him home with his father’s relics before that. The card tells the farewell as the OCA does.
-- **The last journey:** the OCA calls it "a journey of no return", his page has him die "Returning from his second pilgrimage". The card says only that he sees the holy places and dies in Bulgaria, which both tell.
+- **The last journey:** the OCA calls it "a journey of no return", his page has him die "Returning from his second pilgrimage". Card 9 gives his wish to end his life on the road as the OCA has it; his page does not tell it. That he saw the holy places and died in Bulgaria, both tell.
+- **Who crowned his brother:** Sava, by the OCA. A historian writes of a crown granted by Pope Honorius III, set on him at Ras in 1217, and leaves open a second crowning at Žiča after 1220 ([J. Kalić, *Balcanica* XLVIII, 2017, pages 15 and 16](https://balcanica.rs/index.php/journal/article/download/114/112/110)). The card tells it as the Church does.
 
 ## Why it is told this way
 

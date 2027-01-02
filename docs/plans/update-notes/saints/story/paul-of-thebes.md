@@ -78,13 +78,13 @@
 | 7 | The raven and the loaf | OCA: "for sixty years a bird had brought him half a loaf of bread each day", and "a raven". Jerome 10: "For the last sixty years I have always received half a loaf". Jerome 11: "a dispute arose as to who should break the bread, and nearly the whole day until eventide was spent in the discussion", and "each should seize the loaf on the side nearest to himself, pull towards him" |
 | 8 | The cloak | Jerome 11: "the time of my falling asleep now draws nigh". Jerome 12: "go and fetch the cloak Bishop Athanasius gave you, to wrap my poor body in" |
 | 8 | How he died | Jerome 15: "he saw the lifeless body in a kneeling attitude, with head erect and hands uplifted" |
-| 9 | The lions | Jerome 16, where the two lions come and dig. OCA: "Two lions came running from the wilderness and dug a grave with their claws" |
+| 9 | The lions, and no tool to dig with | Jerome 16: "he had no implement for digging the ground", "two lions from the recesses of the desert", and "they dug out a place just large enough to hold a man". OCA: "Two lions came running from the wilderness and dug a grave with their claws" |
 | 10 | What Paul said | Jerome 10: "and when it had gone, "See," said Paul,", and the words on the card follow |
 
 ## Where the sources differ
 
 - **How long he was there:** the OCA says ninety-one years. St. Jerome says that he was about sixteen when his parents died and a hundred and thirteen when St. Anthony came, which would be more. The cards follow the OCA.
-- **His age:** St. Jerome has him about sixteen when his parents died, the OCA born about 227, which makes him about twenty-three, and his entry in the app about fifteen. The card says that he was young.
+- **His age:** St. Jerome has him about sixteen when his parents died, the OCA born about 227, which makes him about twenty-three in the year 250, and his entry in the app about fifteen. The card says that he was young.
 - **How they met:** the OCA says that the two introduced themselves, St. Jerome that they greeted one another by name. The card says neither. That they thanked God is in St. Jerome alone.
 - **Why he sent for the cloak:** to soften his friend’s grief at his death, by St. Jerome (12); by the OCA, so that he would die while St. Anthony was away. The card gives no reason but the burial.
 
@@ -97,4 +97,4 @@
 | The loaf that nobody will break | Two old men, each giving the other the honor, until evening | They smile, and remember it at table |
 | His word over the bread at the end | It can be said at any meal | Something to do today |
 
-**Left out on purpose:** the centaur whom St. Anthony meets on the way, of whom St. Jerome says "we cannot decide" (7), and the satyr, whom he holds for true (8); what the persecutors did to others (Jerome 3); St. Anthony’s visit home for the cloak, and how he saw St. Paul’s soul go up; the coat of palm leaves that he wore at Pascha and Pentecost, for want of room.
+**Left out on purpose:** the centaur whom St. Anthony meets on the way, of whom St. Jerome says "we cannot decide" (7), and the satyr, whom he holds for true (8); what the persecutors did to others (Jerome 3); St. Anthony’s visit home for the cloak, and how he saw St. Paul’s soul go up; St. Paul’s coat of palm leaves, which St. Anthony wore at Pascha and Pentecost, for want of room.

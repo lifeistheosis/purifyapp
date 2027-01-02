@@ -27,6 +27,13 @@
 | St. Moses the Ethiopian | Nothing | His sayings in the *Paradise of the Fathers* | Budge, 1907 |
 | St. Nino of Georgia | Nothing | What Socrates (I.20) and Sozomen (II.7) tell, and her Life | Both histories in [NPNF II 2](https://ccel.org/ccel/schaff/npnf202); Wardrop, 1900 |
 
+## Laid in since this list was made
+
+| The saint | The work | What it is | Its record |
+|---|---|---|---|
+| St. Polyeuctus | *The Acts of St. Polyeuctus* | Whole, in English from the Armenian (1896). **Waits for a priest**, in Ven's test build alone | `docs/editorial/ingest-review/saint-additions.md` |
+| St. Athanasius the Great | *St. Athanasius in the Witnesses' Words* | Six passages of Socrates and Theodoret (1890 and 1892) | The same |
+
 ## Still to look for
 
 - **No work at all in the app, and great teachers of the Church:** St. Maximus the Confessor, St. Theodore the Studite, St. Bede. St. John Climacus has hymns alone, and St. Symeon the New Theologian a retelling of 164 words. For each: is there an English book of 1931 or earlier?

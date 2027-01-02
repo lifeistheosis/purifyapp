@@ -72,7 +72,9 @@ function wrong(quote, book, whole = true) {
     if (at < 0) return `not so in the book: "${part}"`;
     from = at + part.length;
   }
-  return !whole || cut || /[.?!]$/.test(parts.at(-1)) ? null : "its end is cut, and no dots say so";
+  // “Not far,” says he: the book closes its own quotation after the comma too.
+  const closed = /,$/.test(parts.at(-1)) && /^['"]/.test(text.slice(from));
+  return !whole || cut || closed || /[.?!]$/.test(parts.at(-1)) ? null : "its end is cut, and no dots say so";
 }
 
 /** A day's page of the Orthodox Church in America, where it is saved, as plain text: its lives, or its hymns. */

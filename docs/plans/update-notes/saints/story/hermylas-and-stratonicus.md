@@ -86,7 +86,7 @@
 
 - **Their own words:** the Church’s page gives none. The Greek Acts have them. No free English translation was found, and Baring-Gould retells them freely. So the cards tell what they said in our own words, without quotation marks.
 - **What they were drowned in:** one net in the OCA and in the Acts ("in rete injecti"; the Greek word, σαργάνη, can also be a basket); "nets" in Baring-Gould.
-- **The year:** Migne has 300, Baring-Gould 315, the OCA the beginning of the fourth century, under Licinius (311-324). The card says the early 300s.
+- **The year:** Migne has 300, Baring-Gould 315, the OCA the beginning of the fourth century, under Licinius (311-324). The card says the early 300s. 315 is the reckoning of the *Acta Sanctorum* (January, volume II, page 50): after the war of that year the city belonged to Constantine, and Licinius could hold no more trials there.
 - **The hands before his face, and the soldiers who jeer,** are Baring-Gould’s own and not in the Acts, so no card has them.
 
 ## Why it is told this way

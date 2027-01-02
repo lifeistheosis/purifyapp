@@ -25,7 +25,7 @@
 > She prays to Christ instead. The Church tells that the earth shook, the idol broke, and part of the temple came down.
 
 > **5**  
-> Her torturers blind her. She prays for them, and asks the Lord to open the eyes of their hearts.
+> Her torturers wound her eyes. She prays for them, and asks the Lord to open the eyes of their hearts.
 
 > **6**  
 > The Lord does. They see angels around her. Eight of them kneel, and ask her forgiveness. They say that they too believe in Christ, and are killed for it.
@@ -45,7 +45,7 @@
 > *Despitefully use you: treat you cruelly*  
 > <sub>Luke 6:28, King James Version</sub>
 
-268 words, 1 minute to read by the app's own measure, 180 words a minute.
+269 words, 1 minute to read by the app's own measure, 180 words a minute.
 
 ## The doors after the last card
 
@@ -78,8 +78,11 @@
 
 ## Where the sources differ
 
-- **Her life itself:** the Church’s page is the only witness that was read for it. No second one was found.
-- **The emperor and Ulpian:** Eusebius (Church History VI 21 and 28) calls the emperor’s mother "a most pious woman" and says that his household "contained many believers". Lactantius (Divine Institutes V 11) says of one Domitius that he "has collected wicked rescripts of princes" against Christians, and Domitius is held to be Ulpian. So the card names Ulpian, who rules for the emperor, and lays nothing on the emperor himself.
+- **Her life itself:** the cards follow the OCA. Three more were read on January 2, 2027. The *Prologue* of St. Nikolai Velimirovich ([January 12](https://www.johnsanidopoulos.com/2011/01/saint-tatiana-martyr-of-rome.html)) tells of the eight, the wounds healed every morning, the lion, and her father beheaded with her. The *Acta Sanctorum* (January, volume II, Paris 1863, [pages 2 and 3](https://archive.org/details/actasanctorumquo0002unse)) prints the beginning and the end of her Latin Acts, and two short Greek lives in Latin. There too the idols fall when she prays, and one of the two lives has her father consul three times and her a deaconess. It says that her Acts are the same as St. Martina’s ([volume I, pages 11 to 18](https://archive.org/details/actasanctorumquo0001unse)), and its editors sometimes wondered whether the two are one saint. The Greek books have Tatiana, and never Martina.
+- **Who hunts the Christians:** her Acts say the emperor himself, in the fourth year of his reign. The OCA says Ulpian, and the *Prologue* says that the emperor’s chief assistants did it "without the emperor’s orders". Eusebius (Church History VI 21 and 28) calls the emperor’s mother "a most pious woman" and says that his household "contained many believers". Lactantius (Divine Institutes V 11) says of one Domitius that he "has collected wicked rescripts of princes" against Christians, and Domitius is held to be Ulpian. So the card names Ulpian, who rules for the emperor, and lays nothing on the emperor himself.
+- **When it was:** the fourth year of his reign is 225, and the *Prologue* has "about the year 225 A.D." When Ulpian died is not settled: 228 or 223, as Wikipedia alone was seen to say. The telling fits only the later year. The card says the 220s.
+- **Her eyes:** the OCA says that they tore her eyes out. Both short Greek lives in the *Acta Sanctorum* say her eyelids, and so does the Greek [Synaxarist](https://www.saint.gr/1391/saint.aspx) today. The card says that they wound her eyes.
+- **Her father’s death:** the OCA and the *Prologue* tell it. The end of her Acts, as printed, and the two Greek lives do not. The card follows the Church’s page.
 
 ## Why it is told this way
 
