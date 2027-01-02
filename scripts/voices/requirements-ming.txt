@@ -1,0 +1,55 @@
+# Charlotte and George (Ming-3.0-tts 0.5B, MIT) on a processor, Python 3.12: what its own list installed on GitHub's
+# runner in the trial of 2027-01-02, pinned, without what only a graphics card uses. The engine's code comes at its own
+# pinned commit (record.py code).
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.6.0+cpu
+torchaudio==2.6.0+cpu
+accelerate==1.3.0
+av==19.2.0
+certifi==2026.11.20
+cffi==2.1.1
+charset-normalizer==3.5.3
+ctranslate2==4.9.5
+diffusers==0.33.0
+einops==0.8.2
+einx==0.4.3
+faster-whisper==1.2.1
+filelock==4.6.1
+flatbuffers==26.12.11
+frozendict==2.5.1
+fsspec==2026.9.0
+hf-xet==1.8.2
+huggingface_hub==0.36.2
+idna==3.22
+importlib_metadata==10.2.0
+inflect==7.5.0
+Jinja2==3.1.6
+lazy-importer==0.1.0
+loguru==0.8.0
+MarkupSafe==3.0.3
+more-itertools==11.2.1
+mpmath==1.3.0
+networkx==3.7
+numpy==2.6.0
+onnxruntime==1.32.0
+packaging==26.4
+pillow==13.0.0
+protobuf==7.37.1
+psutil==7.2.2
+pycparser==3.13
+pynini==2.1.7
+PyYAML==6.0.5
+regex==2027.1.1
+requests==2.34.2
+safetensors==0.8.0
+setuptools==78.1.0
+soundfile==0.12.1
+sympy==1.13.1
+tokenizers==0.20.3
+tqdm==4.70.2
+transformers==4.46.3
+typeguard==4.8.0
+typing_extensions==4.16.0
+urllib3==2.8.1
+x-transformers==2.9.2
+zipp==4.1.2
