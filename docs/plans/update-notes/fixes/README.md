@@ -360,7 +360,7 @@ Sources: Apple's Human Interface Guidelines, "Ratings and reviews", and StoreKit
 
 **On the iPhone** it is ready (`ios/App/App/StoreReviewPlugin.swift`). **On Android** nothing is asked yet and nothing is marked as asked: Google's window comes with a small library under Google's own terms, and it waits for Ven's word.
 
-**Tried** in the app's export with a stand-in for the phone's half (`walks/review.mjs`): asked once, on Prayers after the rope, and never on a first visit, in the first week, twice in a version, in the Bible, under a moving finger, after a part of a rope, or where the phone has no such half. Tests: `lib/review/__tests__/review.test.ts`. **Left:** the window itself. Apple shows none in TestFlight (its own page for `requestReview` says so), so Ven will not meet it in a test build: it is seen first in the app the store serves, or on a Mac's simulator.
+**Tried** in the app's export with a stand-in for the phone's half (`walks/review.mjs`): asked once, after each of the three (`walks/review2.mjs`: a plan's last day, marked by a member; the day that makes seven, and not the sixth; a whole rope), on the next calm page, and never on a first visit, in the first week, twice in a version, in the Bible, under a moving finger, after a part of a rope, or where the phone has no such half. Tests: `lib/review/__tests__/review.test.ts`. **Left:** the window itself. Apple shows none in TestFlight (its own page for `requestReview` says so), so Ven will not meet it in a test build: it is seen first in the app the store serves, or on a Mac's simulator.
 
 ## What Google answered, on the sign-in page
 
