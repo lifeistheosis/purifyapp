@@ -44,8 +44,8 @@ describe("the prayer book", () => {
     const page = [...TRIP.map((p) => `/prayers/${p.id}`), ...WAYS.map((w) => w.href), ...rows.map((r) => r.href)];
     expect(new Set(page).size).toBe(page.length);
     for (const rule of RULES) {
-      // The five Hours are one way, the Jesus Prayer is its rope's, and a reader's own names are their rule's page.
-      const at = rule.href.startsWith("/prayers/hours/") ? "/prayers/hours" : rule.id === "jesus-prayer" ? "/prayers/prayer-rope" : rule.id === "intercessory" ? "/prayers/personal#names" : rule.href;
+      // The five Hours are one way, and the Jesus Prayer is its rope's.
+      const at = rule.href.startsWith("/prayers/hours/") ? "/prayers/hours" : rule.id === "jesus-prayer" ? "/prayers/prayer-rope" : rule.href;
       expect(page.includes(at), rule.id).toBe(!rule.planned);
     }
     expect(page).toContain(AKATHISTS_HREF);

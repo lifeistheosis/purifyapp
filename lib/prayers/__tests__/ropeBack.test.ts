@@ -377,20 +377,7 @@ describe("the rope's foot, clear", () => {
     const chant = read("components/player/PrayWithChant.tsx");
     expect(chant).toMatch(/useEffect\(\(\) => \{\s*\/\/[^\n]*\n\s*if \(!enabled\) return;\s*const off = chantAskLater\(/);
     // Every other prayer screen asks as before.
-    expect(read("components/prayers/service/ServiceHeader.tsx")).toContain('<PrayWith className="mt-5 justify-center" />');
-  });
-});
-
-describe("the rope's foot, clear", () => {
-  it("keeps Pray with's chant question away from the rope, whose foot and bead its card covered (his report)", () => {
-    expect(screen).toContain('<PrayWith className="flex-wrap" ask={false} />');
-    const prayWith = read("components/player/PrayWith.tsx");
-    expect(prayWith).toContain("const { asking, dismiss } = useChantAsk(audio.playing, ask);");
-    // Kept away, it is never scheduled there, so the day's one question is not spent on the rope.
-    const chant = read("components/player/PrayWithChant.tsx");
-    expect(chant).toMatch(/useEffect\(\(\) => \{\s*\/\/[^\n]*\n\s*if \(!enabled\) return;\s*const off = chantAskLater\(/);
-    // Every other prayer screen asks as before.
-    expect(read("components/prayers/service/ServiceHeader.tsx")).toContain('<PrayWith className="mt-5 justify-center" />');
+    expect(read("components/prayers/service/ServiceHeader.tsx")).toContain('<PrayWith className="prayer-head-with" />');
   });
 });
 

@@ -41,8 +41,8 @@ export default async function HourPage({
 
   return (
     <>
-      <MobileTopBar titleKey={titleKey} back backFallback="/prayers/hours" revealTitleOn="prayer-title" overlay beforeSearch={<ChantInBar />} />
-      <section className="min-h-screen bg-night px-5 pb-16 pt-8 md:px-8 md:pt-14">
+      <MobileTopBar titleKey={titleKey} back backFallback="/prayers/hours" revealTitleOn="prayer-title" beforeSearch={<ChantInBar />} />
+      <section className="prayer-page bg-page">
         <RecordPrayerOpened id={id} titleKey={titleKey} href={href} />
         {/* In the English the reader picked in Settings, Prayers (2.1, lib/prayers/modern.ts). */}
         <RuleInChosenEnglish file={`hours/${id}.json`} rule={hour} ruleHref={href} titleKey={titleKey} afterHead={<MetanyLine hour={id} />} />

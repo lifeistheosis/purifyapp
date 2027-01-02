@@ -109,7 +109,7 @@ if (WHICH === "journal") {
   await page.waitForTimeout(1500);
   fieldSel = process.env.FIELD ?? "[data-florilegium-naming] input";
 } else {
-  await open("/prayers/personal/");
+  await open("/prayers/names/");
   await page.waitForTimeout(2500);
   fieldSel = process.env.FIELD ?? '[role="dialog"] input:not([type=checkbox]):not([type=radio]), [role="dialog"] textarea';
 }

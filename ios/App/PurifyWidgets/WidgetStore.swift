@@ -271,6 +271,16 @@ struct Words {
         table[key] ?? english
     }
 
+    /// The form of a word that this number takes, "4 дня" and "5 дней": one of
+    /// the "|"-joined forms the app hands over, by the digit it gives each
+    /// number of days (docs/WIDGETS.md, `forms`), or nil when it gave none.
+    func form(_ key: String, _ count: Int) -> String? {
+        let each = Array((table["forms"] ?? "").utf8)
+        guard count >= 0, count < each.count, let forms = table[key]?.components(separatedBy: "|") else { return nil }
+        let at = Int(each[count]) - 48
+        return at >= 0 && at < forms.count ? forms[at] : nil
+    }
+
     /// One name from a "|"-joined list (weekdaysShort, monthsShort,
     /// monthsLong: Sunday and January first), or the phone's own name.
     func listItem(_ key: String, _ index: Int, _ fallback: [String]) -> String {

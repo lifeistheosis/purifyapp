@@ -88,7 +88,6 @@ export function DoorWall({ doors }: { doors: TileDoor[] }) {
                       {door.title}
                       {door.badge}
                     </span>
-                    {door.count ?? null}
                   </span>
                   {lines ? (
                     <span data-door-line="" className="door-line">

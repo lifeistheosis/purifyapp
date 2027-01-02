@@ -1,4 +1,4 @@
-import type { FastRuleId } from "@/lib/calendar/orthodox";
+import { JULIAN_OFFSET_DAYS, type CalStyle, type FastRuleId } from "@/lib/calendar/orthodox";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 import { prayerFor } from "@/lib/prayers/hourPrayer";
 import { emptyMyRule, type MyRule } from "@/lib/prayers/myRule";
@@ -24,11 +24,13 @@ import { EVENING_FROM_HOUR, MIDDAY_FROM_HOUR, type HourRuleId } from "@/lib/pray
  * Two of them agree with a number, and so follow it: `dayStreak` ("day in a
  * row", "days in a row") with the count the streak entry carries, which the
  * widget draws as it was handed, and `nameDayIn` with the days to the
- * patron's name day on the day the labels are handed over. That form holds
- * until the widget's own count crosses into another form (in English only on
- * the eve, in Russian every few days), and the next open puts it right.
- * `days`, under every countdown, cannot know its number at all, so it is the
- * form most numbers take.
+ * patron's name day on the day the labels are handed over.
+ *
+ * Those days go down while the app is closed, as do the days under every
+ * countdown, and a word that follows its number changes with them ("3 дня",
+ * "5 дней"). A widget has no such rules of its own, so it is handed every
+ * form (`daysForms`, `nameDayForms`) and which one each number takes
+ * (`forms`). `days` and `nameDayIn` are what it says past the last of them.
  *
  * The dates and the hour come from the device's own calendar in the app's
  * language (lib/i18n/deviceDates.ts says why through dateLocale), so a phone
@@ -54,6 +56,8 @@ export type LabelsInput = {
   streak?: number | null;
   /** Days from today to the patron's name day, which `nameDayIn` agrees with. */
   nameDayIn?: number | null;
+  /** The calendar the reader keeps, which the date of a fixed feast is told on. */
+  calendarStyle?: CalStyle;
   /** The reader's own rule, which stands before the day's prayers where it has that half (lib/prayers/ruleForHour.ts). */
   rule?: MyRule | null;
 };
@@ -124,11 +128,15 @@ function shortMonths(locale: string): string | undefined {
   return short.map((name, i) => (/\p{L}/u.test(name) ? name : long[i])).join("|");
 }
 
-/** "January 6", as the device writes a date in this language. */
-function feastDate(locale: string, month: number, day: number): string | undefined {
+/**
+ * "January 6", as the device writes a date in this language: the day a feast
+ * is kept on by the phone's own calendar, so Theophany is January 19 for a
+ * reader on the old one, as on every other widget beside it.
+ */
+function feastDate(locale: string, month: number, day: number, style: CalStyle): string | undefined {
   try {
     return new Intl.DateTimeFormat(dateLocale(locale), { month: "long", day: "numeric", timeZone: "UTC" }).format(
-      new Date(Date.UTC(2023, month, day, 12)),
+      new Date(Date.UTC(2023, month, day + (style === "old" ? JULIAN_OFFSET_DAYS : 0), 12)),
     );
   } catch {
     return undefined;
@@ -189,6 +197,39 @@ export function usualCount(locale: string): number {
   }
 }
 
+/** The longest count a widget shows: a name day a leap year away. */
+const MOST_DAYS = 366;
+
+/**
+ * Which of this language's forms each number of days takes, 0 to MOST_DAYS,
+ * as one digit each, and a number that takes each form. "0120..." and
+ * [0, 1, 2] say that 0 takes the first form, 1 the second, 2 the third.
+ */
+function formsByCount(locale: string): { at: string; each: number[] } | null {
+  try {
+    const rules = new Intl.PluralRules(locale);
+    const kinds: string[] = [];
+    const each: number[] = [];
+    let at = "";
+    for (let n = 0; n <= MOST_DAYS; n++) {
+      const kind = rules.select(n);
+      if (!kinds.includes(kind)) {
+        kinds.push(kind);
+        each.push(n);
+      }
+      at += kinds.indexOf(kind);
+    }
+    return { at, each };
+  } catch {
+    return null;
+  }
+}
+
+/** Every form joined with "|", or nothing where the catalog lacks one. */
+function joined(forms: (string | undefined)[] | undefined): string | undefined {
+  return forms?.length && forms.every((form) => form && !form.includes("|")) ? forms.join("|") : undefined;
+}
+
 /** A whole number of at least 0, or null. */
 function count(n: number | null | undefined): number | null {
   return typeof n === "number" && Number.isFinite(n) && n >= 0 ? Math.floor(n) : null;
@@ -208,6 +249,15 @@ export function widgetLabels(input: LabelsInput): WidgetLabels {
     return word && word !== key ? word : undefined;
   };
   const { locale } = input;
+  const style = input.calendarStyle ?? "new";
+  const forms = formsByCount(locale);
+  // The word alone, as it stands beside its number. A form that says its
+  // number itself (the Arabic for "one day" and "two days") is no word to
+  // stand beside one: there the plain word does, as in the name day's line.
+  const dayWord = (n: number) => {
+    const word = tn("streak.days", n);
+    return word?.includes(String(n)) ? word.replace(String(n), "").trim() : t("widget.day");
+  };
   const streak = count(input.streak);
   const nameDayIn = count(input.nameDayIn);
   const rule = input.rule ?? emptyMyRule();
@@ -252,9 +302,12 @@ export function widgetLabels(input: LabelsInput): WidgetLabels {
     keptToday: t("streak.keptShort"),
     coming: t("widget.coming"),
     days: t("widget.days"),
-    // After the number one: "1 day" on the eve of a fast, not "1 days". A
-    // widget uses it only for 1; every other number takes `days`.
+    // After the number one: "1 day" on the eve of a fast, not "1 days".
     day: t("widget.day"),
+    // The same word as each number takes it, and which form that is.
+    daysForms: joined(forms?.each.map(dayWord)),
+    nameDayForms: joined(forms?.each.map((n) => tn("widget.nameDayIn", n))),
+    forms: forms?.at,
     today0: t("calendar.today"),
     nextUpdate: t("widget.nextUpdate"),
     soon: t("bible.translationBadgeSoon"),
@@ -313,9 +366,9 @@ export function widgetLabels(input: LabelsInput): WidgetLabels {
     "season.nativity.title": t("widget.season.nativity.title"),
     "season.nativity.line": t("widget.season.nativity.line"),
     "season.theophany.title": t("profile.theme.theophany"),
-    "season.theophany.line": feastDate(locale, 0, 6),
+    "season.theophany.line": feastDate(locale, 0, 6, style),
     "season.dormition.title": t("widget.season.dormition.title"),
-    "season.dormition.line": feastDate(locale, 7, 15),
+    "season.dormition.line": feastDate(locale, 7, 15, style),
   };
 
   // The fast's chip, by the rule the day table names: labels["fast." + rule].

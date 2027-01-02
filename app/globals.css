@@ -1024,9 +1024,9 @@ html[data-bible-onward-seen] p[data-onward-hint] {
 }
 /* The tile's picture travels into the band and back out of it
    (lib/ui/routeMotion.ts). The band is there at once under the one arriving
-   on it, and the name is pictured apart, over the picture in flight, as Your
-   rule's head has it (.rule-head-words): arriving, it comes up over the
-   picture as it lands; leaving, it goes before the picture does. */
+   on it, and the name is pictured apart, over the picture in flight:
+   arriving, it comes up over the picture as it lands; leaving, it goes
+   before the picture does. */
 .cover-head-picture:is([data-carried-in], [data-landed]) .img-arrive {
  opacity: 1;
 }
@@ -2572,187 +2572,10 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
 @keyframes prayers-hero-in {
  from { opacity: 0; transform: translateY(8px); }
 }
-/* ── Your rule: the icon above, the steps below (1.8) ──
-   The owner's pick A of round r3-27 (note 73 of build 86, "A with a rule";
-   Homebase/boards/purify-master/variants/r3-27-your-rule.png): the page of
-   Your rule, components/prayers/mine/. The part's own icon fills the top of
-   the screen under the clear bar and fades in, as on a saint's
-   page (.under-topbar and .picture-melt above), with the page's name and
-   Pray my rule on its lower half; Morning and Evening on a carved track, as
-   Settings carves its choices (r3-01 A); the prayers as numbered steps on
-   one thread; the names as rows of medallions. The panels, plates and rows
-   the ways in, In which prayers and its ticks stand on are Settings' own
-   (.ui-group, .set-plate, .set-link), so every palette carries them.
-
-   All of it on the page's tokens. On Parchment nothing glows (white cannot
-   glow on paper): what is lit is the ink. Every movement here has its escape
-   under data-motion="reduce", at the end of this block. */
-.rule-head-picture {
- aspect-ratio: 39 / 34;
- max-height: 58svh;
-}
-@media (min-width: 768px) {
- .rule-head-picture {
-  aspect-ratio: 16 / 7;
-  border-radius: 26px;
- }
-}
-/* Both parts' icons stand in the box, the part shown lit: the switch crosses
-   from one to the other, and the first arrives as a saint's icon does. */
-.rule-head-img {
- position: absolute;
- inset: 0;
- width: 100%;
- height: 100%;
- object-fit: cover;
- opacity: 0;
- transition: opacity 600ms var(--ease-house);
-}
-.rule-head-img[data-on] {
- opacity: 1;
- animation: saint-icon-in 900ms var(--ease-house) backwards;
-}
-/* A shade under the bar, so its buttons read, and one from the icon's middle
-   down to the page, so the words on it read. */
-.rule-head-shade {
- position: absolute;
- inset: 0;
- /* For a WebView without color-mix (Android before 111). */
- background:
-  linear-gradient(to bottom, rgb(16 16 19 / 0.82) 0%, transparent 32%),
-  linear-gradient(to bottom, transparent 30%, rgb(16 16 19 / 0.52) 46%, rgb(16 16 19 / 0.88) 72%, rgb(16 16 19) 97%);
- background:
-  linear-gradient(to bottom, color-mix(in srgb, var(--color-night) 82%, transparent) 0%, transparent 32%),
-  linear-gradient(
-   to bottom,
-   transparent 30%,
-   color-mix(in srgb, var(--color-night) 52%, transparent) 46%,
-   color-mix(in srgb, var(--color-night) 88%, transparent) 72%,
-   var(--color-night) 97%
-  );
-}
-/* The picture of Your rule's tile on Prayers travels into this head, and
-   back out of it (1.9, the arbiter's call of 2026-11-11: "let Your rule's
-   tile wear the half the page will open on, so one picture travels";
-   lib/ui/routeMotion.ts, "A picture that leads to its own page"). Three
-   things make that one clean move, each seen first in the film
-   (node scripts/route-motion.mjs --film):
-
-   The icon is there at once. It fades in as a saint's does when the page is
-   simply opened, and under a picture arriving on it that fade is the picture
-   going out and coming back. Not while the box wears the name, nor after it
-   has landed, or the fade would begin again when the name is given back; the
-   switch still crosses from one half to the other by the icon's own
-   transition.
-
-   The picture travels as itself. A travelling picture is cut to a plate's
-   corners on the way; this one is a tile at one end, cut to its own corners
-   already, and the head at the other, which has none.
-
-   The head's words are pictured apart, over it. They stand on the picture's
-   lower half, and a picture in flight is drawn over the page it is arriving
-   on: the name, its line and Pray my rule were covered until it landed, then
-   appeared at once (the fault Fable Theology's first try met). While the box
-   wears the name they are their own part of the change: arriving, they come
-   up over the picture as it lands, once; leaving, they go before it does.
-   Where a browser has the transitions and not yet their classes, the picture
-   keeps a plate's corners on the way and nothing else differs. */
-.rule-head-picture:is([data-carried-in], [data-landed]) .rule-head-img[data-on] {
- animation: none;
-}
-::view-transition-old(carried.carried-rule),
-::view-transition-new(carried.carried-rule) {
- border-radius: 0;
-}
-.rule-head:has(> .rule-head-picture[data-carrying]) > .rule-head-words {
- view-transition-name: rule-words;
-}
-::view-transition-old(rule-words),
-::view-transition-new(rule-words) {
- mix-blend-mode: normal;
-}
-::view-transition-new(rule-words):only-child {
- animation: route-arrive 180ms var(--ease-house) 150ms both;
-}
-::view-transition-old(rule-words):only-child {
- animation: route-leave var(--duration-route-exit) var(--ease-house) both;
-}
-
-/* The name and its line on the icon's lower half. */
-.rule-head-words {
- margin-top: -196px;
-}
-@media (min-width: 768px) {
- .rule-head-words {
-  margin-top: -150px;
-  padding-inline: 28px;
- }
-}
-.rule-head-title {
- text-shadow: 0 2px 18px rgb(0 0 0 / 0.8);
-}
-.rule-head-line {
- text-shadow: 0 1px 10px rgb(0 0 0 / 0.8);
-}
-
-/* The steps: one thread from the first node to Add prayers, each node on it
-   numbered, Those I pray for lit, Add prayers a quiet ring; a hairline
-   between the rows, past the nodes. */
-.rule-thread {
- position: relative;
-}
-.rule-thread::before {
- content: "";
- position: absolute;
- inset-inline-start: 13px;
- top: 28px;
- bottom: 28px;
- width: 1.5px;
- background: linear-gradient(color-mix(in srgb, var(--color-paper) 22%, transparent), color-mix(in srgb, var(--color-paper) 10%, transparent));
-}
-.rule-step + .rule-step::before,
-.rule-steps + .rule-step::before {
- content: "";
- position: absolute;
- top: 0;
- inset-inline: 40px 0;
- height: 1px;
- background: var(--line);
-}
-.rule-add {
- position: relative;
-}
-.rule-node {
- position: relative;
- z-index: 1;
- display: grid;
- flex: none;
- place-items: center;
- width: 27px;
- height: 27px;
- border-radius: 50%;
- font-family: var(--font-heading);
- font-size: 12.5px;
- font-weight: 600;
- line-height: 1;
- font-variant-numeric: lining-nums tabular-nums;
- color: color-mix(in srgb, var(--color-paper) 80%, transparent);
- background: var(--card);
- box-shadow: inset 0 0 0 1.5px var(--line);
-}
-.rule-node[data-lit] {
- color: var(--color-night);
- background: var(--color-paper);
-}
-/* Add prayers: a quiet ring, never a dashed one (a dashed placeholder is the
-   kind the owner ruled out, build 93 notes 4 and 16). */
-.rule-node[data-quiet] {
- color: color-mix(in srgb, var(--color-paper) 70%, transparent);
- background: var(--color-night);
- box-shadow: none;
- border: 1.5px solid var(--line);
-}
-
+/* ── A way's picture and a tick (1.8) ──
+   The tall picture or plate at the start of a row (components/prayers/mine/WayRow.tsx: the prayer campaigns, a name's day),
+   and the round tick of a choice of several (PlaceChips.tsx, the campaigns' TickLines). They came with Your rule, which has
+   been drawn on other pieces since 2.1 (components/prayers/prayer-pages.css, mine/my-rule.css). */
 .rule-way-pic {
  flex: none;
  width: 34px;
@@ -2767,98 +2590,6 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
  height: 45px;
  border-radius: 8px;
 }
-
-/* The names: each list's name over its row of medallions. */
-.rule-names-label {
- font-family: var(--font-sans);
- font-size: 13px;
- font-weight: 600;
- line-height: 1.3;
- color: color-mix(in srgb, var(--color-paper) 58%, transparent);
-}
-.rule-meds {
- display: flex;
- flex-wrap: wrap;
- gap: 12px 6px;
- margin-top: 10px;
-}
-.rule-med {
- display: flex;
- flex-direction: column;
- align-items: center;
- width: 72px;
- padding-block: 2px;
- border-radius: 14px;
- -webkit-tap-highlight-color: transparent;
-}
-.rule-med:focus-visible {
- outline: 2px solid var(--color-paper);
- outline-offset: 2px;
-}
-.rule-med-disc {
- display: grid;
- place-items: center;
- width: 52px;
- height: 52px;
- border-radius: 50%;
- font-family: var(--font-heading);
- font-size: 20px;
- font-weight: 600;
- line-height: 1;
- color: color-mix(in srgb, var(--color-paper) 82%, transparent);
- background: var(--fill);
-}
-/* Add a name: the quiet ring of Add prayers, never dashed (build 93 notes 4
-   and 16; checkMock's "dashed"). */
-.rule-med-disc[data-add] {
- color: color-mix(in srgb, var(--color-paper) 60%, transparent);
- background: none;
- box-shadow: none;
- border: 1.5px solid var(--line);
-}
-.rule-med-name,
-.rule-med-sub {
- max-width: 100%;
- overflow: hidden;
- text-overflow: ellipsis;
- white-space: nowrap;
-}
-.rule-med-name {
- margin-top: 7px;
- font-size: 12.5px;
- font-weight: 600;
- line-height: 1.25;
- color: color-mix(in srgb, var(--color-paper) 88%, transparent);
-}
-.rule-med-sub {
- margin-top: 1px;
- font-size: 10.5px;
- line-height: 1.3;
- color: color-mix(in srgb, var(--color-paper) 50%, transparent);
-}
-.rule-meds-none {
- align-self: center;
- font-size: 13px;
- color: color-mix(in srgb, var(--color-paper) 50%, transparent);
-}
-/* The names' small lines on every palette (1.9, measured on the export
-   while the campaigns' medallions were drawn beside them). A list's name is
-   the ink at 58 percent and a medallion's line at 50, written here and not
-   as text-paper utilities, so the stylesheet's own lift of its faint text
-   (the utilities layer, further down) never reached them: 3.72:1 and 2.97:1
-   on Light, 3.91:1 on Candlelight, against the 4.5:1 every word is held to.
-   Each palette draws them at the share that lift gives it. */
-html[data-reading-mode="parchment"] :is(.rule-names-label, .rule-med-sub, .rule-meds-none) {
- color: color-mix(in srgb, var(--color-paper) 70%, transparent);
-}
-html[data-reading-mode="candlelight"] :is(.rule-med-sub, .rule-meds-none) {
- color: color-mix(in srgb, var(--color-paper) 60%, transparent);
-}
-:is(html[data-reading-mode="monastery"], html[data-reading-mode="councils"], html[data-reading-mode="cappadocian"]) :is(.rule-med-sub, .rule-meds-none) {
- color: color-mix(in srgb, var(--color-paper) 55%, transparent);
-}
-
-/* In which prayers: a tick by each prayer, white and glowing when it is on. */
 .rule-tick {
  display: grid;
  flex: none;
@@ -2871,40 +2602,6 @@ html[data-reading-mode="candlelight"] :is(.rule-med-sub, .rule-meds-none) {
 .rule-tick[data-on] {
  color: var(--color-night);
  background: var(--color-paper);
-}
-
-/* Parchment: paper lit from above, its shadows warm, and nothing glows. */
-html[data-reading-mode="parchment"] .rule-head-title,
-html[data-reading-mode="parchment"] .rule-head-line {
- text-shadow: none;
-}
-/* The line under the name, on Light: at the 75 percent it is written in it
-   read 4.49:1 over the morning's icon (the gate's third run, 2026-11-11);
-   at 80 it is about 4.9:1. The line alone: Pray my rule's length beside the
-   button is deeper in the head and keeps its own ink. */
-html[data-reading-mode="parchment"] .rule-head-words > .rule-head-line {
- color: color-mix(in srgb, var(--color-paper) 80%, transparent);
-}
-
-.rule-panel-arrive {
- animation: page-open-fade var(--duration-base) var(--ease-house) backwards;
-}
-/* The list follows the switch (build 93 note 16): a part's panel comes in
-   with the page's own fade each time it is shown, as the icon above crosses
-   to its own. A hidden panel shown again starts its animation over. */
-.rule-panel-follow,
-.rule-action-follow {
- animation: page-open-fade var(--duration-base) var(--ease-house) backwards;
-}
-:where([data-motion="reduce"]) :is(.rule-panel-arrive, .rule-panel-follow, .rule-action-follow) {
- animation: none;
-}
-
-/* With motion off, the icon is simply there and the switch simply turns. */
-:where([data-motion="reduce"]) .rule-head-img,
-:where([data-motion="reduce"]) .rule-head-img[data-on] {
- animation: none;
- transition: none;
 }
 
 /* ── A tile with its picture whole and its name on it (1.8, note 72) ──
@@ -7892,8 +7589,8 @@ html.is-native {
  box-shadow: var(--shadow-float);
 }
 
-/* ── Search: the one field and the one screen (1.8, the owner's pick of
-   r3-12, "C, with the mix of B"; his note 46 of build 80) ─────────────────
+/* ── Search: the one field (1.8; his note 46 of build 80) ─────────────────
+   The screen it stands in has its own sheet: components/search/search.css.
    The box he saw inside every field was the keyboard ring above
    (*:focus-visible): a text field matches it on a tap too, and each field's
    own focus:outline-none is a utility, which loses to an unlayered rule. So
@@ -7965,142 +7662,6 @@ html[data-input="keyboard"] .search-door:focus-visible {
 :where([data-motion="reduce"]) .search-field,
 :where([data-motion="reduce"]) .search-field .search-glass {
  transition: none;
-}
-
-/* The screen: the page's ground with a little light from the top (C). It
-   covers the tab bar and the players, so its foot makes room for the
-   screen's own edge only (.safe-pb-edge on the dock). */
-.search-ground {
- background: radial-gradient(70% 34% at 50% 0%, rgb(255 255 255 / 0.075), rgb(255 255 255 / 0) 70%), var(--color-night);
- background: radial-gradient(70% 34% at 50% 0%, color-mix(in srgb, var(--color-paper) 7.5%, transparent), transparent 70%), var(--color-night);
-}
-/* It arrives by fading in where it stands: no rise, so every box on it is in
-   its place from the first frame the screen draws (build 87, the owner's
-   note 83, "buggy" as it opened; the walk's section 44 records it). Filled
-   backwards, and opacity alone, so it holds nothing fixed inside it.
-
-   And it arrives and leaves as a page does (build 95 note 5, his word of
-   2026-11-13: "pressing the search created a weird visual bug and isn't
-   smooth when transitioning to that acreen"; CLAUDE.md, "Every page switch
-   is a transition"). Until then only the words faded: the screen's ground
-   and its field were drawn whole in the tap's frame, so the page under it
-   was cut away to an empty dark screen with the field at its foot, and the
-   words came after. Now the screen's ground (and, on a computer, the shade
-   round its card) covers the page in the time a page takes to leave, and
-   its words and its field (.search-in, the body and the dock) come 40ms
-   later in the time a page takes to arrive, as a page that goes back or
-   across does ("Every page switch moves"): two pages of words never read
-   through each other, nor the field and the tab bar it stands over. It
-   leaves the other way round: its words and its field go first, in the
-   time a page takes to leave, and its ground 40ms later, letting a finger
-   through to the page as it goes (components/search/CommandPalette.tsx,
-   close). Under the motion switch it is there, and gone, at once. */
-@keyframes search-in {
- from { opacity: 0; }
-}
-.search-in {
- animation: search-in var(--duration-route-enter) var(--ease-house) 40ms backwards;
-}
-:where([data-motion="reduce"]) .search-in {
- animation: none;
-}
-@keyframes search-cover {
- from { opacity: 0; }
-}
-@keyframes search-uncover {
- to { opacity: 0; }
-}
-.search-screen {
- animation: search-cover var(--duration-route-exit) var(--ease-house) backwards;
-}
-.search-screen[data-leaving] {
- animation: search-uncover var(--duration-route-exit) var(--ease-house) 40ms forwards;
- pointer-events: none;
-}
-.search-screen[data-leaving] .search-in {
- animation: search-uncover var(--duration-route-exit) var(--ease-house) forwards;
-}
-:where([data-motion="reduce"]) .search-screen {
- animation: none;
-}
-:where([data-motion="reduce"]) .search-screen[data-leaving] {
- animation: none;
-}
-:where([data-motion="reduce"]) .search-screen[data-leaving] .search-in {
- animation: none;
-}
-/* The field docked at the foot, in reach of the thumb, lifted off the page. */
-.search-dock {
- border-top: 1px solid rgb(255 255 255 / 0.08);
- border-top-color: color-mix(in srgb, var(--color-paper) 8%, transparent);
- box-shadow: var(--shadow-float);
- background: var(--page);
-}
-/* A raised round plate (the dock's way out) and a row's glyph on its small
-   plate, as Theology draws them. */
-.search-plate {
- border: 1px solid rgb(255 255 255 / 0.1);
- background: var(--fill);
- border-color: transparent;
-}
-/* The words found, lit in a name: white with a soft glow, ink on Parchment. */
-.search-hit {
- color: var(--color-paper);
- font-weight: 600;
-}
-/* A door: the library's part in its own picture, lit white when chosen. */
-.search-door-pic {
- position: relative;
- overflow: hidden;
- background-color: var(--color-night-soft);
- box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
-}
-.search-door-pic::after {
- content: "";
- position: absolute;
- inset: 0;
- border-radius: inherit;
- box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
- background: linear-gradient(180deg, rgb(0 0 0 / 0) 45%, rgb(0 0 0 / 0.3));
- pointer-events: none;
-}
-.search-door-mark {
- background: var(--fill);
-}
-.search-door-tile[aria-pressed="true"] .search-door-pic {
- box-shadow: 0 0 0 2px var(--color-night), 0 0 0 3.5px var(--color-paper);
-}
-.search-door-tile[data-off] .search-door-pic img {
- filter: grayscale(1) brightness(0.4);
-}
-.search-door-tile:focus-visible {
- outline: none;
-}
-.search-door-tile:focus-visible .search-door-pic {
- box-shadow: 0 0 0 2px var(--color-night), 0 0 0 3.5px color-mix(in srgb, var(--color-paper) 70%, transparent);
-}
-.search-count {
- background: var(--card);
- box-shadow: 0 0 0 1px var(--line);
-}
-/* B's strip: a place's kinds, the chosen one underlined in light. The rule
-   is ::before: ::after is .hit-44's, the tab's 44px to a finger, and a rule
-   drawn there is that 44px box (the chosen kind wore a white square over its
-   name from 0258a5320 to the gate's confirm run, 2026-11-12). */
-.search-tab[aria-selected="true"] {
- color: var(--color-paper);
-}
-.search-tab[aria-selected="true"]::before {
- content: "";
- position: absolute;
- inset-inline: -2px;
- bottom: -1px;
- height: 2px;
- border-radius: 2px;
- background: var(--color-paper);
-}
-.search-tab:focus-visible {
- outline-offset: 0;
 }
 
 /* ── Theology, the revamp (1.8, round 3 r3-13) ──
@@ -11971,36 +11532,11 @@ html.is-native .prayer-screen {
  flex-direction: column;
  align-items: center;
  min-height: 100dvh;
- padding: max(24dvh, min(48dvh, calc(100dvh - 18rem))) 0 calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
+ padding: max(24dvh, min(48dvh, calc(100dvh - 18rem)), calc(var(--icon-foot) + 1.5rem)) 0 calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
  text-align: center;
 }
-/* The icon stands at the end exactly where it stands at the head of the still page, so closing never shows it twice: the
-   screen reads that one's height as it opens (PrayerScreen.tsx), and has this one where there is no page under it. */
-[data-prayer-still],
-.prayer-screen {
- --prayer-foot-h: var(--tab-bar-h);
- --prayer-icon-h: min(calc(min(125vw, 62svh) + 2rem), max(34svh, calc(100svh - 12rem - env(safe-area-inset-bottom, 0px) - var(--prayer-foot-h))));
-}
-.prayer-screen-icon {
- position: absolute;
- inset: 0 0 auto;
- width: 100%;
- height: var(--prayer-icon-h);
- object-fit: cover;
- opacity: 0;
- transition: opacity 640ms var(--ease-house);
-}
-/* The end stands: the icon comes back, the bar goes, and what waits at the foot is whole. */
-.prayer-screen[data-at-end] .prayer-screen-icon {
- opacity: 0.42;
-}
-/* Only where the page has it large at its head: a tablet and a computer have a small plate there, and a phone on its side has
-   no room for it. */
-@media (min-width: 768px), (max-height: 500px) {
- .prayer-screen-icon {
-  display: none;
- }
-}
+/* The end stands: the icon comes back over the candle (components/prayers/prayer-pages.css), the bar goes,
+   and what waits at the foot is whole. */
 .prayer-screen[data-at-end] .prayer-screen-edge-foot {
  opacity: 0;
 }
@@ -12012,51 +11548,6 @@ html.is-native .prayer-screen {
 :where([data-motion="reduce"]) .prayer-screen :is(.prayer-screen-icon, .prayer-screen-edge-top, .prayer-screen-edge-foot, .prayer-screen-bar-row),
 :where([data-motion="reduce"]) .prayer-screen[data-at-end] .prayer-screen-bar-row {
  transition: none;
-}
-/* The name at the head of the still page, in the app's sans, as he was shown it. */
-[data-prayer-still] #prayer-title {
- font-family: var(--font-sans);
- font-weight: 600;
-}
-/* The still page a prayer is opened from (components/prayers/PrayerRuleReader.tsx): its icon begins at the screen's very top.
-   It stood 2rem down, under a strip of the ground: .under-topbar's own margin outranks the -mt-8 that takes the page's
-   padding back. It is taller by as much, so the name and Begin stand where they stood. */
-@media (max-width: 767.98px) {
- [data-prayer-still] .under-topbar {
-  margin-top: calc(-5rem - env(safe-area-inset-top, 0px));
- }
- html.is-native [data-prayer-still] .under-topbar {
-  margin-top: calc(-5rem - var(--inset-top));
- }
- /* And all of it shows. The icon takes what height the words leave it, so on a small phone, under a name of two lines or in
-    a look's picture, the last row, Pray with, stands clear of the tab bar and of the picture. The head is never held
-    shorter than its words: with the largest letters it is longer than the screen, and the page moves. */
- [data-prayer-still] > header {
-  min-height: calc(100svh - 5.6rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - var(--prayer-foot-h));
- }
- [data-prayer-still] > header > * {
-  flex-shrink: 0;
- }
- [data-prayer-still] > header > .under-topbar {
-  flex: 1 0 34svh;
-  min-height: 34svh;
-  max-height: calc(min(125vw, 62svh) + 2rem);
- }
- [data-prayer-still] .under-topbar > img {
-  aspect-ratio: auto;
-  height: 100%;
-  max-height: none;
- }
- html[data-look]:not([data-look="nightsky"], [data-look="linen"]) section:has([data-prayer-still]) {
-  margin-bottom: -1.5rem;
- }
-}
-/* One still screen, in the apps: the page is as long as what it shows. It had a whole screen's height under the bar's own,
-   and scrolled with nothing to see. What is left at the foot is less than the head leaves free there, so it shows only where
-   the words are longer than the screen. The website keeps its foot under a whole screen. */
-html.is-native section:has([data-prayer-still]) {
- min-height: 0;
- padding-bottom: 0.4rem;
 }
 /* The end's own words, in the app's sans, with no line over them: the page has them in the reader's letters under a rule. */
 .prayer-screen [data-rule-end] {

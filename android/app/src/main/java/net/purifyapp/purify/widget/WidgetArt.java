@@ -126,14 +126,20 @@ final class WidgetArt {
     private static final float FRAME = 1.5f;
     private static final float BREATH = 3f;
 
+    /** A frame's width for its height, at the least: four to five, which holds the face in every icon the app has of one saint. */
+    static final float SHAPE = 0.8f;
+
     /**
      * An icon in its frame, as it is: never toned, never melted, nothing ever
      * written on it. Cut to the frame's shape it keeps its upper part, where
-     * the face is. False when the app has no such file.
+     * the face is, and never loses its sides, where a face can stand too: in
+     * a room too narrow for its height the frame is lower, and begins where
+     * the room does. False when the app has no such file.
      */
-    static boolean icon(WidgetPen pen, WidgetIcon icon, RectF frame, float focusY) {
+    static boolean icon(WidgetPen pen, WidgetIcon icon, RectF room, float focusY) {
         Bitmap file = icon.none() ? null : read(pen.context, icon.path, 900);
         if (file == null) return false;
+        RectF frame = framed(room, file.getWidth() / (file.getHeight() * (1f - icon.from)));
         float corner = Math.min(14f, frame.width() * 0.16f);
         RectF line = new RectF(frame);
         line.inset(FRAME / 2, FRAME / 2);
@@ -156,6 +162,13 @@ final class WidgetArt {
         canvas.drawPath(outside, off);
         canvas.restoreToCount(layer);
         return true;
+    }
+
+    /** The frame in its room. A picture wider than it is tall is of several saints side by side, and keeps its whole width. */
+    private static RectF framed(RectF room, float picture) {
+        float tall = room.width() / SHAPE;
+        if (picture > 1.1f) tall = (room.width() - 2 * (FRAME + BREATH)) / picture + 2 * (FRAME + BREATH);
+        return new RectF(room.left, room.top, room.right, Math.min(room.bottom, room.top + tall));
     }
 
     // ── Files ───────────────────────────────────────────────────────────

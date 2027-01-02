@@ -16,7 +16,6 @@ const KEPT: Record<string, { lines: string[]; why: string }> = {
   "components/saints/CenturyTimeline.tsx": { lines: ["tabular-nums"], why: "the century scale's ticks" },
   "components/share/PictureSheet.tsx": { lines: ["line-clamp-2", "data-look-name"], why: "a look's name under its swatch, in the grid" },
   "components/theology/FathersShelf.tsx": { lines: ["line-clamp-2"], why: "a Father's name under his portrait, in the shelf" },
-  "components/search/SearchRows.tsx": { lines: ["line-clamp-2 font-sans text-[11px]", "search-count"], why: "a door's name in its tile, and its count in a badge" },
   "components/you/KeptShelf.tsx": { lines: ["line-clamp-2"], why: "a cover's line under it, in the shelf" },
   "components/you/KeptVerse.tsx": { lines: ["inline-grid h-4"], why: "a verse number in its small box" },
   "components/library/NewMarks.tsx": { lines: ["rounded-full bg-crimson"], why: "the New count, in its badge" },

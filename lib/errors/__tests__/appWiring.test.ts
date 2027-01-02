@@ -62,9 +62,8 @@ describe("the errors list's ears (A10)", () => {
 describe("the searches that found nothing (A11)", () => {
   it("are reported from the one search, once the words have settled and the lists arrived", () => {
     const palette = source("components/search/CommandPalette.tsx");
-    expect(palette).toMatch(/reportSearchMiss\(q, locale\)/);
-    // Only when nothing at all was found, and never before the lists are in.
-    expect(palette).toMatch(/if \(!open \|\| !q \|\| !lists \|\| found\.length > 0\) return;/);
-    expect(palette).toMatch(/window\.setTimeout\(\(\) => reportSearchMiss\(q, locale\), 1500\)/);
+    // Only when the words themselves found nothing anywhere (a near spelling is not them), and never before the lists are in.
+    expect(palette).toContain('const missed = shown && asked.words !== "" && answers !== null && (answers.how === "nothing" || answers.how === "near");');
+    expect(palette).toMatch(/if \(!missed\) return;\s*const settle = window\.setTimeout\(\(\) => reportSearchMiss\(asked\.words, locale\), 1500\);/);
   });
 });

@@ -26,6 +26,8 @@ const code = (file: string) =>
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/^\s*\/\/.*$/gm, "");
 const css = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
+/** The screen's own sheet (components/search/search.css). */
+const sheet = read("components/search/search.css").replace(/\/\*[\s\S]*?\*\//g, "");
 const rule = (selector: string) => {
   const at = css.indexOf(`${selector} {`);
   return at < 0 ? "" : css.slice(at, css.indexOf("}", at));
@@ -41,7 +43,7 @@ const DOORS: Record<string, string> = {
   "components/history/HistorySearch.tsx": 'place="history"',
   "components/prayers/PrayerSearch.tsx": 'place="prayers"',
   "components/dictionary/Dictionary.tsx": 'place="dictionary"',
-  "components/theology/TheologySearch.tsx": 'openSearch("theology")',
+  "components/theology/TheologySearch.tsx": 'openSearch("theology"',
 };
 /** The places that filter their own list: they keep filtering in place, in the same field. */
 const IN_PLACE = [
@@ -80,7 +82,7 @@ describe("the one field", () => {
     expect(active).not.toContain("box-shadow");
     expect(active).not.toMatch(/outline|58%/);
     // Nothing round the pill on any palette: no glow, no ring, and no rule of Light's own that draws one.
-    const block = css.slice(css.indexOf("/* ── Search: the one field and the one screen"), css.indexOf(".search-field .search-glass {"));
+    const block = css.slice(css.indexOf("/* ── Search: the one field"), css.indexOf(".search-field .search-glass {"));
     expect(block).not.toMatch(/0 0 24px|0 0 0 3px/);
     expect(css).not.toContain('html[data-reading-mode="parchment"] .search-field:focus-within');
     // The token turns with the palette, so Light's edge is its own ink.
@@ -101,7 +103,6 @@ describe("the one field", () => {
 
   it("moves only with Purify's motion on", () => {
     expect(css).toMatch(/:where\(\[data-motion="reduce"\]\) \.search-field,\s*:where\(\[data-motion="reduce"\]\) \.search-field \.search-glass \{\s*transition: none;/);
-    expect(css).toMatch(/:where\(\[data-motion="reduce"\]\) \.search-in \{\s*animation: none;/);
     // A result is the one row, whose ground alone changes as it is pressed.
     expect(css).not.toMatch(/\.search-row \{[^}]*transition/);
   });
@@ -123,7 +124,7 @@ describe("each field's line", () => {
   // fallbacks, against the room each field leaves at a 360px phone (its
   // page's padding, the field's magnifier and ends, and what stands beside
   // it), in all 21 languages. The longest of each, and its room:
-  //   "Search Purify"        hu 229 of 241px (the screen's dock), 256 (Discover)
+  //   "Search Purify"        hu 229 of 241px (the screen), 256 (Discover)
   //   "Search the Bible"     fr 182 of 256    "Search the saints"  fr 205 of 256
   //   "Find a word"          pt 167 of 256    "Search your journal" el 235 of 264
   //   "Search the prayer book", in the rule's sheet: fr 255 of 273
@@ -133,7 +134,8 @@ describe("each field's line", () => {
   // English too, the shop's and the reading room's in nearly all. A longer
   // line put back here has to be measured again first.
   const LINES: Record<string, string[]> = {
-    "components/search/CommandPalette.tsx": ['placeholder={t("search.ariaLabel")}'],
+    // Each place's own, as its field at rest says it (lib/search/places.ts, askOf).
+    "components/search/CommandPalette.tsx": ["placeholder={t(askOf(asked.turn))}"],
     "components/bible/BibleSearch.tsx": ['placeholderKey="bible.searchAria"'],
     "components/saints/SaintSearch.tsx": ['placeholderKey="settings.discordFavoriteSearch"'],
     "components/history/HistorySearch.tsx": ['short ? "search.open" : "study.history.searchChurchHistory"'],
@@ -177,26 +179,21 @@ describe("one search, opened from each place on that place", () => {
   it("is one screen, opened by one event, reading both lists with relative addresses so it works with no signal", () => {
     const screen = code(SCREEN);
     expect(screen).toContain("window.addEventListener(SEARCH_OPEN_EVENT, onOpen)");
-    expect(screen).toContain('loader<SearchItem>("/search-corpus.json")');
-    expect(screen).toContain('loader<TheologyEntry>("/theology-search.json")');
-    expect(screen).not.toMatch(/apiFetch|https?:\/\//);
-    // The field at the foot, over the keyboard, clear of the screen's edge.
-    expect(screen).toContain("const frame = useVisibleFrame();");
-    expect(screen).toContain("style={phone && frame ? { top: frame.top, height: frame.height } : undefined}");
-    expect(screen).toMatch(/data-search-dock=""[^>]*search-dock shrink-0", !keyboardUp && "safe-pb-edge/);
-    // How to leave: the plate, Back, Escape, a computer's backdrop. Back is
-    // the page's again once it begins to leave (build 95 note 5).
+    const library = code("lib/search/library.ts");
+    expect(library).toContain('list<SearchItem>("/search-corpus.json")');
+    expect(library).toContain('list<TheologyEntry>("/theology-search.json")');
+    for (const file of [SCREEN, "lib/search/library.ts"]) expect(code(file), file).not.toMatch(/apiFetch|https?:\/\//);
+    // How to leave: the arrow, Back, Escape, a computer's shade.
     expect(screen).toContain('aria-label={t("common.close")}');
     expect(screen).toContain("useAndroidBack(covering, close);");
     expect(screen).toMatch(/e\.key === "Escape"/);
+    expect(screen).toMatch(/onClick=\{close\} className="search-shade"/);
     // The page holds still under it and the floating pills step aside.
     expect(screen).toContain("setOverlayOpen(true);");
     expect(screen).toContain("lockBodyScroll();");
-    // "Search Purify": the line the sheet measured at 360px in every language.
-    expect(screen).toContain('placeholder={t("search.ariaLabel")}');
     // With no signal one quiet line says so, and the shop goes grey.
-    expect(screen).toContain("<OfflineLine />");
-    expect(screen).toContain('new Set<DoorId>(["shop"])');
+    for (const part of ["SearchRest", "SearchFound"]) expect(code(`components/search/${part}.tsx`), part).toContain("<OfflineLine />");
+    expect(code("components/search/SearchRest.tsx")).toContain('data-door="shop" data-away={online ? undefined : ""}');
   });
 
   it("keeps the words searched on the phone, and the old list of results is gone", () => {
@@ -207,76 +204,62 @@ describe("one search, opened from each place on that place", () => {
   });
 });
 
-describe("the screen holds still as it opens (build 87, the owner's note 83)", () => {
-  // Build 86 on his phone: "when you click search it leads you to this screen
-  // but buggy". Recorded frame by frame on its export, the screen drew
-  // "Search", Look in and the doors at its foot, held on the field by a
-  // spacer over the title, and when the keyboard came up a moment after the
-  // tap they all jumped up by its height, leaving the top third empty. The
-  // walk's section 44 records the built screen; this holds the source.
+// N18, his word of Android 122: "the universal search system is buggy and unoptimized. it needs a clean smooth
+// redesign". The field stood at the foot and rode the keys, and what stood over it was laid out again at each step of
+// their slide: the field at six heights in one opening, the first answer at five while one word was typed. What a
+// reader would notice if this broke: any of that again.
+describe("the field and the first answer stand where they stand (N18)", () => {
   const screen = code(SCREEN);
-  const empty = screen.slice(screen.indexOf("if (!typing) {"), screen.indexOf("} else if (compose) {"));
+  const found = code("components/search/SearchFound.tsx");
+  const own = (selector: string) => {
+    const at = sheet.indexOf(`\n${selector} {`);
+    return at < 0 ? "" : sheet.slice(at, sheet.indexOf("}", at));
+  };
 
-  it("stands from the top before anything is typed: the title first, no spacer over it", () => {
-    expect(empty.length).toBeGreaterThan(0);
-    const drawn = empty.slice(empty.indexOf("body = ("));
-    const first = drawn.split("\n").slice(1).map((line) => line.trim()).find((line) => line && line !== "<>") ?? "";
-    expect(first).toMatch(/^<h2 /);
-    expect(empty).not.toMatch(/flex-1/);
-    // The recent words under the doors, marked for the walk.
-    expect(empty).toContain('data-search-recent=""');
-    expect(empty.indexOf("<Doors ")).toBeLessThan(empty.indexOf("data-search-recent"));
+  it("has the field at the top, in the bar of a page, and never looks at the keys", () => {
+    expect(own(".search-bar")).toContain("inset: 0 0 auto;");
+    expect(sheet).toContain("--bar: calc(var(--inset-top, env(safe-area-inset-top, 0px)) + 3.75rem + 1px);");
+    for (const file of fs.readdirSync(path.join(ROOT, "components/search"))) {
+      expect(code(`components/search/${file}`), file).not.toMatch(/useVisibleFrame|visualViewport|keyboardUp|useKeyboard|\bdvh\b|\bsvh\b/);
+    }
   });
 
-  it("keeps the rows that scroll sideways at their own height in its column, however long the body runs", () => {
-    // The body is a column that scrolls; a row that scrolls sideways has no
-    // height of its own to keep in one. Build 87's walk: with the day under
-    // the doors the body ran taller than the room the keyboard leaves, and
-    // the doors were squeezed from 107px to 9 as it came up.
-    const rows = code("components/search/SearchRows.tsx");
-    const doors = /data-search-doors="" className=\{cn\("([^"]*)"/.exec(rows)?.[1] ?? "";
-    expect(doors).toContain("overflow-x-auto");
-    expect(doors.split(" ")).toContain("shrink-0");
-    const kinds = /data-search-kinds=""[\s\S]*?className="([^"]*)"/.exec(rows)?.[1] ?? "";
-    expect(kinds).toContain("overflow-x-auto");
-    expect(kinds.split(" ")).toContain("shrink-0");
-    expect(screen).toContain('className="search-in flex min-h-0 flex-1 flex-col overflow-y-auto');
+  it("keeps the height it had before the keys, in px, so that their slide lays out nothing in it", () => {
+    expect(screen).toContain("root.style.height = `${window.innerHeight}px`;");
+    // Taller, or turned on its side, it follows; shorter, only when it is not the keys.
+    expect(screen).toMatch(/window\.innerWidth !== wide \|\| window\.innerHeight > screen\.offsetHeight/);
+    expect(own(".search-screen")).toContain("contain: strict;");
   });
 
-  it("draws a kind's count at its name's share or more", () => {
-    // The counts stood at 34 of the ink: 3.10:1 on Dark and 2.01:1 on Light where the strip
-    // stands, under the 4.5:1 words need (checkMock on the Search sheet from Saints, the gate's
-    // confirm run, 2026-11-12). The name's own share reads on every palette and look.
-    const rows = code("components/search/SearchRows.tsx");
-    const strip = rows.slice(rows.indexOf("export function KindStrip"));
-    const name = Number(/className="search-tab [^"]*text-paper\/(\d+)"/.exec(strip)?.[1]);
-    const count = /on \? "text-paper\/(\d+)" : "text-paper\/(\d+)"\)\}>\{n\}/.exec(strip);
-    expect(name).toBe(50);
-    expect(Number(count?.[1])).toBeGreaterThanOrEqual(name);
-    expect(Number(count?.[2])).toBeGreaterThanOrEqual(name);
+  it("gives the first answer one height, for a name of one line or two and a line of one or two", () => {
+    expect(own(".ui-row.search-first")).toContain("min-height: 7rem;");
+    expect(own(".search-name")).toContain("-webkit-line-clamp: 2;");
+    expect(own(".search-first small")).toContain("-webkit-line-clamp: 2;");
+    expect(found).toContain("typed && i === 0 ? FirstAnswer : Answer");
   });
 
-  it("keeps the strip's place while the lists arrive, at the strip's own height", () => {
-    expect(screen).toContain("const stripComing = (corpus === null || !theologyIn) && (DOOR_KINDS[turn.door]?.length ?? 0) > 0;");
-    expect(empty).toContain('stripComing ? <div aria-hidden className="mt-3 h-[44px]" /> : null');
-    expect(code("components/search/SearchRows.tsx")).toContain('className="no-scrollbar flex h-[44px] shrink-0');
+  it("keeps the wall under the answers, drawn, so that clearing the field waits for nothing", () => {
+    expect(screen.indexOf("<SearchRest ")).toBeGreaterThan(0);
+    expect(screen.indexOf("<SearchRest ")).toBeLessThan(screen.indexOf("<SearchFound"));
+    expect(sheet).toMatch(/\[data-found\] \.search-rest \{\s*visibility: hidden;/);
   });
 
-  it("draws the strip only once every list has come, so no tab is drawn and then pushed along (Updates 38)", () => {
-    // The dictionary's words came first and their tab stood second, at 86px,
-    // then at 663px as Theology's kinds came in ahead of it (the gate's
-    // reduced walk, Search from a Father's page, Updates 37).
-    expect(screen).toMatch(/const strip = stripKinds\.length && !stripComing \? \(\s*<KindStrip /);
-    expect(screen).toMatch(/setTheology\(list\);\s*setTheologyIn\(true\);/);
-    // The dictionary is last on Theology's strip, so its words coming last move no tab.
-    expect(code("lib/search/places.ts")).toMatch(/theology: \[[^\]]*"dictionary"\]/);
+  it("keeps every part's chip in its place, whatever is typed", () => {
+    // They were sorted by how many they held, and moved under the finger at each letter.
+    expect(found).toContain('DOORS.filter((d) => d.id !== "all" && d.id !== "shop").map');
+    expect(found).toContain("disabled={!answers?.doors.has(d.id)}");
+    expect(found).not.toMatch(/\.sort\(/);
   });
 
-  it("arrives by fading in where it stands, with no rise", () => {
-    const keyframes = /@keyframes search-in \{([^}]*\})\s*\}/.exec(css)?.[1] ?? "";
-    expect(keyframes).toMatch(/from \{ opacity: 0; \}/);
-    expect(keyframes).not.toContain("transform");
-    expect(screen).toContain('className="search-in flex min-h-0 flex-1 flex-col overflow-y-auto');
+  it("draws the letter at once, and its answers as a change the next letter overtakes", () => {
+    expect(screen).toMatch(/setQuery\(words\);\s*ask\(/);
+    expect(screen).toMatch(/const ask = useCallback\(\(next[^)]*\)[^{]*\{\s*startTransition\(/);
+  });
+
+  it("keeps the keys up while a part is chosen, and lets them go when the list is moved", () => {
+    expect(found).toContain("onMouseDown={hold}");
+    expect(code("components/search/SearchRest.tsx")).toContain("onMouseDown={(e) => e.preventDefault()}");
+    for (const part of ["SearchRest", "SearchFound"]) expect(code(`components/search/${part}.tsx`), part).toContain("onTouchMove={onDrag}");
   });
 });
 

@@ -93,7 +93,7 @@ describe("the search fields drop nothing over the page", () => {
   }
 
   it("draws the one search fixed over the whole screen", () => {
-    const screen = readFileSync(join(process.cwd(), "components", "search", "CommandPalette.tsx"), "utf8");
-    expect(screen).toContain('className="fixed inset-0 z-[120]');
+    const sheet = readFileSync(join(process.cwd(), "components", "search", "search.css"), "utf8");
+    expect(sheet).toMatch(/\n\.search-screen \{[^}]*position: fixed;\s*inset: 0 0 auto;\s*z-index: 120;/);
   });
 });

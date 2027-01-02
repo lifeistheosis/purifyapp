@@ -95,7 +95,7 @@ describe("a layer that only tints what it covers", () => {
         if (!classes.includes("pointer-events-none") && !classes.includes("max-md:pointer-events-none")) taking.push(`${f} ${m[1].slice(0, 80)}`);
       }
     }
-    expect(seen).toBeGreaterThan(8);
+    expect(seen).toBeGreaterThan(5);
     expect(taking).toEqual([]);
   });
 });

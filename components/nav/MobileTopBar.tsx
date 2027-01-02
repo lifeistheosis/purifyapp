@@ -369,12 +369,13 @@ export function MobileTopBar({
         {ownSearch ? null : searchPlace ? (
           <button
             type="button"
-            onClick={() => {
+            onClick={(e) => {
               haptic("light");
-              openSearch(searchPlace);
+              openSearch(searchPlace, undefined, e.currentTarget);
             }}
             aria-label={t("search.open")}
             title={t("search.open")}
+            data-search-opener=""
             data-search-place={searchPlace}
             className="h-11 w-11 inline-flex shrink-0 items-center justify-center rounded-pill text-quiet transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2"
           >
