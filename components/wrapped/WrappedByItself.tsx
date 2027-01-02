@@ -28,6 +28,7 @@ const LOOK_MS = 400;
 const PATIENCE_MS = 20_000;
 /** Further down Today they are reading. */
 const AT_TOP = 40;
+const TOUCHES = ["pointerdown", "pointerup", "pointercancel", "scroll"] as const;
 
 const wait = (ms: number) => new Promise((done) => window.setTimeout(done, ms));
 
@@ -51,21 +52,22 @@ export function WrappedByItself() {
   useEffect(() => {
     if (!isDue(pathname)) return;
     let gone = false;
-    let touched = 0;
-    const since = Date.now();
-    const touch = () => {
-      touched = Date.now();
+    let held = false;
+    let touched = -LOOK_MS;
+    const since = performance.now();
+    const touch = ({ type }: Event) => {
+      if (type !== "scroll") held = type === "pointerdown";
+      touched = performance.now();
     };
-    window.addEventListener("pointerdown", touch, { passive: true, capture: true });
-    window.addEventListener("scroll", touch, { passive: true, capture: true });
+    for (const type of TOUCHES) window.addEventListener(type, touch, { passive: true, capture: true });
     const stopWaiting = waitForTurn("wrapped");
     const begin = async () => {
       const { atHand } = await import("@/lib/wrapped/atHand");
       if (!(await atHand(t)) || gone) return;
       router.prefetch("/wrapped");
-      for (let rest = 0; rest < REST_MS; rest = busy() || Date.now() - touched < LOOK_MS ? 0 : rest + LOOK_MS) {
+      for (let rest = 0; rest < REST_MS; rest = held || busy() || performance.now() - touched < LOOK_MS ? 0 : rest + LOOK_MS) {
         await wait(LOOK_MS);
-        if (gone || Date.now() - since > PATIENCE_MS) return;
+        if (gone || performance.now() - since > PATIENCE_MS) return;
       }
       if (!takeTurn("wrapped")) return;
       // Kept as played before it is: whatever happens to it, it does not come again at the next visit.
@@ -79,8 +81,7 @@ export function WrappedByItself() {
     return () => {
       gone = true;
       stopWaiting();
-      window.removeEventListener("pointerdown", touch, { capture: true });
-      window.removeEventListener("scroll", touch, { capture: true });
+      for (const type of TOUCHES) window.removeEventListener(type, touch, { capture: true });
     };
   }, [pathname, router, t]);
 

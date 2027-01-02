@@ -54,8 +54,9 @@ describe("Purify Wrapped by itself", () => {
     const { isDue, markPlayed } = await load();
     expect(isDue("/")).toBe(true);
     expect(markPlayed()).toBe(true);
-    expect([...kept]).toEqual([[KEY, "2027-07-01"]]);
-    expect(now.told).toEqual([{ data: { [META]: "2027-07-01" } }]);
+    expect([...kept]).toEqual([[KEY, "theirs"]]);
+    // No time and no device: the privacy page says so of the news they have seen.
+    expect(now.told).toEqual([{ data: { [META]: true } }]);
     on("2027-07-02");
     expect(isDue("/")).toBe(false);
   });
@@ -71,19 +72,19 @@ describe("Purify Wrapped by itself", () => {
   });
 
   it("the account remembers, wherever it played", async () => {
-    now.user!.user_metadata[META] = "2027-07-01";
+    now.user!.user_metadata[META] = true;
     const { isDue } = await load();
     on("2027-07-03");
     expect(isDue("/")).toBe(false);
   });
 
   it("what the account did not hear goes to it with the next open, and once", async () => {
-    kept.set(KEY, "2027-07-01");
+    kept.set(KEY, "theirs");
     const { isDue } = await load();
     on("2027-07-05");
     expect(isDue("/")).toBe(false);
     expect(isDue("/")).toBe(false);
-    expect(now.told).toEqual([{ data: { [META]: "2027-07-01" } }]);
+    expect(now.told).toEqual([{ data: { [META]: true } }]);
   });
 
   it("with nobody signed in it is Purify's own year, and plays again for their own once they are", async () => {
@@ -91,13 +92,13 @@ describe("Purify Wrapped by itself", () => {
     const { isDue, markPlayed } = await load();
     expect(isDue("/")).toBe(true);
     markPlayed();
-    expect(kept.get(KEY)).toBe("2027-07-01 ours");
+    expect(kept.get(KEY)).toBe("ours");
     expect(now.told).toEqual([]);
     expect(isDue("/")).toBe(false);
     now.user = reader();
     expect(isDue("/")).toBe(true);
     markPlayed();
-    expect(kept.get(KEY)).toBe("2027-07-01");
+    expect(kept.get(KEY)).toBe("theirs");
     now.user = null;
     expect(isDue("/"), "signed out again").toBe(false);
   });
@@ -173,22 +174,22 @@ describe("before it plays by itself", () => {
   });
 
   it("their account is asked whether it has played elsewhere: then it is kept here, and told nothing new", async () => {
-    now.account = { [META]: "2027-07-01" };
+    now.account = { [META]: true };
     on("2027-07-03");
     expect(await atHand()).toBe(false);
-    expect(kept.get(KEY)).toBe("2027-07-03");
+    expect(kept.get(KEY)).toBe("theirs");
     expect(now.told).toEqual([]);
   });
 
   it("an account with nothing to tell sees Purify's own year, but not twice on one phone", async () => {
     now.found = year([], "2027-03-01");
     expect(await atHand()).toBe(true);
-    kept.set(KEY, "2027-07-01 ours");
+    kept.set(KEY, "ours");
     expect(await atHand()).toBe(false);
-    expect(kept.get(KEY)).toBe("2027-07-01");
+    expect(kept.get(KEY)).toBe("theirs");
     expect(now.told).toHaveLength(1);
     now.found = year(["2026-12-20"]);
-    kept.set(KEY, "2027-07-01 ours");
+    kept.set(KEY, "ours");
     expect(await atHand(), "their own").toBe(true);
   });
 
