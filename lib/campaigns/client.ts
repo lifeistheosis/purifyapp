@@ -34,6 +34,7 @@ import type {
   PublicCampaign,
   ReportReason,
 } from "./model";
+import { nineCount, type NineCount } from "./nine";
 import { campaignPartNow } from "./useCampaignsOpen";
 
 const JSON_POST = { method: "POST", headers: { "content-type": "application/json" } } as const;
@@ -46,7 +47,7 @@ async function body(res: Response): Promise<Record<string, unknown>> {
   }
 }
 
-export type BoardResult = { state: "closed" } | { state: "ok"; campaigns: PublicCampaign[] } | { state: "error" };
+export type BoardResult = { state: "closed" } | { state: "ok"; campaigns: PublicCampaign[]; nine?: NineCount } | { state: "error" };
 
 /** The board, "Newly asked". */
 export async function fetchBoard(): Promise<BoardResult> {
@@ -55,7 +56,8 @@ export async function fetchBoard(): Promise<BoardResult> {
     const res = await apiFetch("/api/campaigns");
     if (res.status === 404) return { state: "closed" };
     if (!res.ok) return { state: "error" };
-    return { state: "ok", campaigns: ((await body(res)).campaigns as PublicCampaign[] | undefined) ?? [] };
+    const said = await body(res);
+    return { state: "ok", campaigns: (said.campaigns as PublicCampaign[] | undefined) ?? [], nine: nineCount(said.nine) };
   } catch {
     return { state: "error" };
   }
@@ -64,7 +66,14 @@ export async function fetchBoard(): Promise<BoardResult> {
 /** One of the reader's circles, as the choice "Who can see it" shows it. */
 export type CircleChoice = { id: string; name: string; kind: string };
 
-const NO_CIRCLES: { circles: CircleChoice[]; campaigns: PublicCampaign[] } = { circles: [], campaigns: [] };
+export type CirclesResult = {
+  circles: CircleChoice[];
+  campaigns: PublicCampaign[];
+  /** It could not be read, which says nothing of what is in them. */
+  failed?: true;
+};
+
+const NO_CIRCLES: CirclesResult = { circles: [], campaigns: [] };
 
 /**
  * The reader's circles, and the campaigns running in them
@@ -72,18 +81,18 @@ const NO_CIRCLES: { circles: CircleChoice[]; campaigns: PublicCampaign[] } = { c
  * no circle, or when it cannot be read: the choice and the list are then
  * simply not drawn, and a campaign is for everyone in Community as before.
  */
-export async function fetchCircles(): Promise<{ circles: CircleChoice[]; campaigns: PublicCampaign[] }> {
+export async function fetchCircles(): Promise<CirclesResult> {
   if (!campaignsInBuild()) return NO_CIRCLES;
   try {
     const res = await apiFetch("/api/campaigns/circles", { cache: "no-store" });
-    if (!res.ok) return NO_CIRCLES;
+    if (!res.ok) return res.status === 404 ? NO_CIRCLES : { ...NO_CIRCLES, failed: true };
     const json = await body(res);
     const circles = (Array.isArray(json.circles) ? json.circles : []).filter(
       (c): c is CircleChoice => typeof (c as CircleChoice)?.id === "string" && typeof (c as CircleChoice)?.name === "string" && (c as CircleChoice).name.length > 0,
     );
     return { circles, campaigns: Array.isArray(json.campaigns) ? (json.campaigns as PublicCampaign[]) : [] };
   } catch {
-    return NO_CIRCLES;
+    return { ...NO_CIRCLES, failed: true };
   }
 }
 

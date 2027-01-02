@@ -23,8 +23,8 @@ import { cn } from "@/lib/cn";
 import { walkthroughsEnabled } from "@/lib/walkthroughs/flags";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 
-// Labels come from the catalog at render time (nav.discoverMenu.*).
-type Child = { key: string; href: string };
+// Labels come from the catalog at render time (nav.discoverMenu.*, or the one it names).
+type Child = { key: string; href: string; label?: string };
 
 export const DISCOVER_CHILDREN: Child[] = [
   // The full Discover library, in the same menologion order as the
@@ -34,7 +34,7 @@ export const DISCOVER_CHILDREN: Child[] = [
   { key: "history", href: "/history" },
   { key: "reading", href: "/reading" },
   // Community prayer, gated by the campaigns flag until its tables are live.
-  ...(campaignsEnabled() ? [{ key: "campaigns", href: "/campaigns" }] : []),
+  ...(campaignsEnabled() ? [{ key: "campaigns", href: "/campaigns", label: "community.prayTogether" }] : []),
   // Chants (1.7), in the slot the Kitchen had, for every reader.
   { key: "chants", href: "/chants" },
   // Guided walkthroughs (lib/walkthroughs), dark until the whole of Job is written.
@@ -247,7 +247,7 @@ export function DiscoverDropdown({
                     : "text-quiet hover:text-ink hover:bg-fill",
                 )}
               >
-                {t(`nav.discoverMenu.${c.key}`)}
+                {t(c.label ?? `nav.discoverMenu.${c.key}`)}
               </Link>
             );
           })}

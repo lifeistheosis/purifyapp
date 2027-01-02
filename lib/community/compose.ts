@@ -68,8 +68,7 @@ export const COMPOSE_KIND_KEYS: Record<ComposeKind, string> = {
 
 /**
  * The pictures at the head. Every one is in the apps already: Pentecost is
- * Community's own (COMMUNITY_PICTURE, components/community/CommunityHead.tsx),
- * the Three Hierarchs are the Prayers' icon of them, and St Prochorus writing
+ * Community's own tile on Discover, the Three Hierarchs are the Prayers' icon of them, and St Prochorus writing
  * (Lambardos, 1602) is the paywall's. A chapter's cover is the read-aloud
  * cover of its book, which the apps ask of the website, with the manuscript
  * plate they carry when there is no signal.

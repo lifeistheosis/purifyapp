@@ -1,9 +1,9 @@
-// How Pray together and Talk together are drawn and how they move (1.8, the
-// owner's pick of r3-02): the raised half slides between the halves, the
-// Pentecost icon fades in behind the name, and with Purify's motion off both
-// simply stand. Every light is white, and on Parchment, where white cannot
-// glow, the plain ink. The CSS sits beside the feature's own (the fold), not
-// at the foot of the file.
+// How Community is drawn and how it moves (1.8, the owner's pick of r3-02):
+// the raised half slides between Pray together and Talk together, the picture
+// at the head of the page a post is written on fades in behind its name, and
+// with Purify's motion off both simply stand. Every light is white, and on
+// Parchment, where white cannot glow, the plain ink. The CSS sits beside the
+// feature's own (the fold), not at the foot of the file.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -44,25 +44,21 @@ describe("the switch", () => {
 
 });
 
-describe("Pray together's head", () => {
-  it("fades the icon in behind the name, and with motion off it is simply there", () => {
+// The head of the page a post is written on (components/community/ComposePage.tsx). Until 2.1 Pray together opened under it
+// too, and its section was laid over the picture's foot: that picture went by his Yes of 2026-12-26.
+describe("the picture at the head", () => {
+  it("fades in behind the name, and with motion off it is simply there", () => {
     expect(css).toMatch(/@keyframes community-picture-in \{\s*from \{\s*opacity: 0;\s*transform: scale\(1\.04\);\s*\}\s*\}/);
     expect(bodies(".community-head-img")).toMatch(/animation:\s*community-picture-in 900ms var\(--ease-house\) backwards;/);
     expect(bodies(':where([data-motion="reduce"]) .community-head-img')).toMatch(/animation:\s*none;/);
   });
 
-  it("melts the icon into the page's own ground, on every palette", () => {
+  it("melts into the page's own ground, on every palette", () => {
     const shade = bodies(".community-head-shade");
     expect(shade).toContain("var(--page) 96%");
     // One rule for every look: in a light one it is laid deeper, by --light.
     expect(css).not.toMatch(/\] \.community-head-shade/);
     expect(shade).toContain("calc(55% + 27% * var(--light))");
-  });
-
-  it("lays the section over the picture's foot, not under it", () => {
-    // The picture is placed absolutely, and a section that is not positioned
-    // would be painted beneath it.
-    expect(read("components/community/CommunityClient.tsx")).toMatch(/<section className="relative mx-auto w-full max-w-\[720px\]/);
   });
 });
 

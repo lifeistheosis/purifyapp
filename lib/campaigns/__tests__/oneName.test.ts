@@ -31,14 +31,12 @@ describe("German has one name for a prayer campaign", () => {
     expect(other).toEqual([]);
   });
 
-  it("the campaigns' own pages say Gebetsaktion, and so do the plan's line, the Discover row and the three notices", () => {
+  // The Discover row and the three notices were held here too. None of them names a campaign since 2.1: the row is "Pray
+  // together", and a notice speaks of a prayer request (his Yes of 2026-12-26).
+  it("the campaigns' own lines say Gebetsaktion, and so does the plan's", () => {
     // The pages' own word, by weight: dozens of lines, not a stray one.
     expect(Object.values(words).filter((line) => line.includes("Gebetsaktion")).length).toBeGreaterThan(50);
     expect(words["premium.free.campaigns"]).toBe("Gebetsaktionen, gemeinsam gebetet");
-    expect(words["nav.discoverMenu.campaigns"]).toBe("Gebetsaktionen");
-    expect(words["community.campaignApproved"]).toBe("Purify hat deine Gebetsaktion freigegeben");
-    expect(words["community.campaignUpdate"]).toBe("Eine Gebetsaktion, für die du betest, hat Neuigkeiten");
-    expect(words["community.removedYour.campaign"]).toBe("Wir haben deine Gebetsaktion entfernt: {reason}.");
   });
 
   it("the Privacy page's German says the same, and its English is as he signed it", () => {
