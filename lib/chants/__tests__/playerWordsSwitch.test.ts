@@ -144,9 +144,9 @@ describe("the Words screen", () => {
   const sheet = readFileSync(join(process.cwd(), "components/player/NowPlayingSheet.tsx"), "utf8").replace(/\s+/g, " ");
   const play = readFileSync(join(process.cwd(), "lib/chants/play.ts"), "utf8").replace(/\s+/g, " ");
 
-  it("carries the chant page's own switch, under the title, for a chant with its sound written out", () => {
+  it("carries the chant page's own switch, over the words, for a chant with its sound written out", () => {
     expect(sheet).toContain("const chantWords = usePlayerWords(audio.src);");
-    expect(sheet).toContain('{chantWords ? ( <WordsViewSwitch variant={chantWords} view={wordsView} className="mt-3 shrink-0 self-start -ms-2" /> ) : null}');
+    expect(sheet).toContain('className="np-words"> {chantWords ? <WordsViewSwitch variant={chantWords} view={wordsView} /> : null} {wordsBuilt ?');
     expect(play).toContain("return kept && src && kept.src === src && kept.lines.some((l) => l.translit) ? kept : null;");
   });
 

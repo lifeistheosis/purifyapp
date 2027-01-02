@@ -15,9 +15,14 @@
 // words and spaces, laid out the same; the rows all stand, so a hand's scroll,
 // a tap to seek and the rows' smooth move work as before.
 //
+// A chapter and a chant are drawn the same way since 2.2 (N49). Their words had
+// been a span each through the whole text, and as the player opened every line
+// turned quiet: the first chapter of John was 1,201 elements to style again in
+// the press, on a phone six times slower than this machine.
+//
 // What a reader would notice if this broke: a catch as Now Playing opens on a
-// Father's work or a life, or as Words is chosen, closed or opened again; or a
-// chapter's or a chant's words no longer lighting word by word.
+// chapter, a Father's work or a life, or as Words is chosen, closed or opened
+// again; or a chapter's or a chant's words no longer lighting word by word.
 
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -29,10 +34,10 @@ import { WORDS_BUILT_CLOSED, WORDS_SPANNED_NEAR, buildsLongWords, captionLines, 
 const text = (lines: number, words: number) =>
   Array.from({ length: lines }, (_, i) => ({ time: i, text: Array.from({ length: words }, (_, j) => `w${i}x${j}`).join(" ") }));
 
-function draw(source: { time: number; text: string }[], current: number, spanNear?: number) {
+function draw(source: { time: number; text: string }[], current: number) {
   const lines = captionLines(source, source.length);
   return renderToStaticMarkup(
-    createElement(LiveCaptions, { source, lines, timed: true, current, live: true, look: "player", onSeek() {}, spanNear }),
+    createElement(LiveCaptions, { source, lines, timed: true, current, live: true, look: "player", onSeek() {} }),
   );
 }
 
@@ -52,33 +57,37 @@ describe("a long text's words are built only in the Words view", () => {
   });
 });
 
-describe("a long text's words are a span each only near the line being read", () => {
+describe("the words are a span each only near the line being sung or read", () => {
   const discourse = text(2000, 12);
 
-  it("is a long text", () => {
+  it("knows a long text", () => {
     expect(captionWordCount(discourse)).toBeGreaterThan(WORDS_BUILT_CLOSED);
   });
 
   it("spans the line before the one being read to four after it, and draws every row", () => {
-    const html = draw(discourse, 1000, WORDS_SPANNED_NEAR);
+    expect(WORDS_SPANNED_NEAR).toBe(4);
+    const html = draw(discourse, 1000);
     expect(spannedLines(html)).toEqual([999, 1000, 1001, 1002, 1003, 1004]);
     expect(wordSpans(html)).toBe(6 * 12);
     expect((html.match(/<li /g) ?? []).length).toBe(2000);
     // Before any line is read: from the first.
-    expect(spannedLines(draw(discourse, -1, WORDS_SPANNED_NEAR))).toEqual([0, 1, 2, 3, 4]);
+    expect(spannedLines(draw(discourse, -1))).toEqual([0, 1, 2, 3, 4]);
   });
 
-  it("draws the same words and spaces as a span each, so the lines lay out the same", () => {
-    const near = draw(discourse.slice(0, 300), 150, WORDS_SPANNED_NEAR);
-    const every = draw(discourse.slice(0, 300), 150);
-    expect(wordSpans(every)).toBe(300 * 12);
-    expect(plain(near)).toBe(plain(every));
+  it("draws the same words and spaces with spans and without, so a line lays out the same", () => {
+    const html = draw(discourse.slice(0, 300), 150);
+    expect(plain(html)).toBe(discourse.slice(0, 300).map((l) => l.text).join(""));
     // A far line is its words in one text, in the same holder.
-    expect(near).toContain(`<span data-sung-main="true">${discourse[10].text}</span>`);
+    expect(html).toContain(`<span data-sung-main="true">${discourse[10].text}</span>`);
   });
 
-  it("leaves a chapter's and a chant's words a span each, as note 8 has them", () => {
-    const psalm = text(176, 14);
-    expect(wordSpans(draw(psalm, 40))).toBe(176 * 14);
+  it("draws a chapter and a chant so too, each line's words in place before the line is reached", () => {
+    const john = text(51, 20);
+    for (let i = 0; i < john.length; i++) {
+      const near = spannedLines(draw(john, i));
+      expect(near).toContain(i);
+      if (i + 1 < john.length) expect(near).toContain(i + 1);
+      expect(wordSpans(draw(john, i))).toBeLessThanOrEqual(6 * 20);
+    }
   });
 });

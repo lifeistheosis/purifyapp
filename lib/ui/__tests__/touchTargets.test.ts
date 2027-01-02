@@ -727,7 +727,8 @@ describe("touch targets", () => {
     // A study's step link is 44 tall in its own box now (the gate's first run measured its 26; lib/theology/__tests__/studyGate.test.ts).
     has("components/theology/TopicReader.tsx", 'data-study-step="" className="study-step tap-press');
     has("components/theology/study.css", "min-height: 44px;");
-    has("components/prayers/NowPlayingBar.tsx", 'className="tap-press hit-44 flex min-w-0 flex-1 items-center gap-3 text-start"');
+    // The small player's own, drawn in to 40 (2.2, N49).
+    has("components/prayers/NowPlayingBar.tsx", 'const OPENS = "mini-player-opens tap-press hit-44 flex h-full min-w-0 flex-1 items-center text-start";');
     const deck = readFileSync(join(ROOT, "components/theology/PassageDeck.tsx"), "utf8");
     expect((deck.match(/className="tap-press hit-44 (?:ms-2|ms-0\.5) hidden size-9 /g) ?? []).length).toBe(2);
   });

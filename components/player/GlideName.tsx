@@ -34,12 +34,14 @@ const DOCK_TYPE = "font-sans text-ui font-semibold leading-tight text-paper";
 
 /**
  * Whether the surface the line stands on is drawn in to its small pill (the
- * reader reading on, focus mode, the mini player drawn in): the line is
- * hidden and narrowing then, so it is not measured.
+ * reader reading on, focus mode): the line is hidden and narrowing then, so
+ * it is not measured. The small player's two faces keep their own sizes
+ * whichever shows (app/globals.css), so a track that follows another while it
+ * is drawn in is measured at once.
  */
-function drawnIn(): boolean {
-  const root = document.documentElement;
-  return document.body.hasAttribute(AWAY_ATTR) || root.classList.contains("reader-focus") || root.classList.contains("now-playing-drawn");
+function drawnIn(line: HTMLElement): boolean {
+  if (line.closest("[data-mini-player]")) return false;
+  return document.body.hasAttribute(AWAY_ATTR) || document.documentElement.classList.contains("reader-focus");
 }
 
 export function GlideName({ text, className = DOCK_TYPE }: { text: string; className?: string }) {
@@ -56,7 +58,7 @@ export function GlideName({ text, className = DOCK_TYPE }: { text: string; class
     let was = "";
     let wait = 0;
     const place = () => {
-      if (drawnIn() || !line.clientWidth) return;
+      if (drawnIn(line) || !line.clientWidth) return;
       // The name's own direction, from its words (the run's dir="auto").
       const rtl = readsRtl(run);
       const next = titleGlide(name.offsetWidth, line.clientWidth, rtl);

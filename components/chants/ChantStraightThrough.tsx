@@ -54,7 +54,7 @@ export function ChantStraightThrough() {
             slug: next.row.slug,
             title: tr(chantTitleKey(next.row.key)),
             variant,
-            coverSrc: next.row.cover?.src,
+            cover: next.row.cover,
             prefs: words,
             open: false,
           });
