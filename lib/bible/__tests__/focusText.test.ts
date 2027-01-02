@@ -59,6 +59,13 @@ describe("Focus in a chapter", () => {
     expect(CSS).not.toMatch(/pointer-events|visibility/);
   });
 
+  it("is not ended by the press of Escape that closes the Fathers over it", () => {
+    // Every listener hears the key: one press closed the sheet and left Focus with it, on a computer, until January 2, 2027.
+    const PREFS = code("components/reader/ReaderPrefs.tsx");
+    expect(PREFS).toContain('if (e.key === "Escape" && !isPageCovered()) setFocus(false);');
+    expect(PREFS).not.toMatch(/if \(e\.key === "Escape"\) setFocus/);
+  });
+
   it("is the first tile under the three dots, and closes the sheet as it begins", () => {
     const sheet = code("components/bible/ReaderSheet.tsx");
     const first = sheet.slice(sheet.indexOf("<Tiles>") + "<Tiles>".length).trim();

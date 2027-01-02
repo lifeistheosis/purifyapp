@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ENOUGH, LOW_WINDOW, REST_MOST, heldAt, restHeight, wayBack, wayIntoSight } from "@/lib/reader/textInSight";
+import { ENOUGH, LOW_WINDOW, REST_MOST, heldAt, openBeside, restHeight, wayBack, wayIntoSight } from "@/lib/reader/textInSight";
 
 /**
  * What is read stays in sight while the reader's settings are open (his note
@@ -41,6 +41,14 @@ describe("the page goes to its words as the sheet rises", () => {
     expect(wayIntoSight({ top: 0, foot: 0 }, OPEN)).toBe(0);
     // A window so low that the sheet covers it all.
     expect(wayIntoSight({ top: 420, foot: 9000 }, { top: 36, foot: 20 })).toBe(0);
+  });
+
+  it("goes to them on a phone on its side too, where the sheet stands beside the page and is as high as the window", () => {
+    const beside = openBeside(12, 434, 434);
+    expect(beside).toEqual({ top: 12, foot: 434 });
+    expect(wayIntoSight({ top: 384, foot: 9000 }, beside)).toBe(384 - 12);
+    // Upright the sheet is under it, and only what is over it counts.
+    expect(openBeside(36, 450, 964)).toEqual(OPEN);
   });
 });
 

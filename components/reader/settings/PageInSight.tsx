@@ -17,7 +17,7 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 
-import { heldAt, wayBack, wayIntoSight, type Held, type Span } from "@/lib/reader/textInSight";
+import { heldAt, openBeside, wayBack, wayIntoSight, type Held, type Span } from "@/lib/reader/textInSight";
 import { prefersReducedMotion, scrollBehavior } from "@/lib/ui/motion";
 
 /** What is read, piece by piece: a chapter's verses, a work's paragraphs. */
@@ -65,7 +65,7 @@ export function PageInSight({
     let now = own;
     const first = span(pieces[0]);
     const last = span(pieces[pieces.length - 1]);
-    const way = wayIntoSight({ top: first.top, foot: last.foot }, { top, foot: window.innerHeight - rest(panel) });
+    const way = wayIntoSight({ top: first.top, foot: last.foot }, openBeside(top, rest(panel), window.innerHeight));
     // No further than the page goes.
     const by = Math.max(-window.scrollY, Math.min(way, root.scrollHeight - window.innerHeight - window.scrollY));
     const moved = Math.abs(by) > 1;

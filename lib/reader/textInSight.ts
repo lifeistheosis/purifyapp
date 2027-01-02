@@ -44,6 +44,11 @@ export const REST_MOST = 0.56;
 /** A window lower than this is a phone on its side: the sheet stands beside the page there, whole. */
 export const LOW_WINDOW = 500;
 
+/** What the sheet leaves open of the window: what is over it, and on a phone on its side, where it stands beside the page, the whole height. */
+export function openBeside(top: number, rest: number, window: number): Span {
+  return { top, foot: window < LOW_WINDOW ? window : window - rest };
+}
+
 /** The height the sheet opens at: to the foot of what it shows first, never over `REST_MOST`, and whole on a phone on its side. */
 export function restHeight(foot: number, tall: number, window: number): number {
   if (window < LOW_WINDOW) return tall;
