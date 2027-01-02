@@ -7,14 +7,18 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import nextUpdate from "@/data/changelog/next-update.json";
+import roles from "@/lib/looks/roles.json";
 import { addItem, emptyMyRule } from "@/lib/prayers/myRule";
 import { isUnverified } from "@/lib/saints/iconRights";
 import { SAINTS } from "@/lib/saints/saints";
 import type { StripDay } from "@/lib/streak/compute";
+import { FLAMES } from "@/lib/streak/flames";
+import { tierLevel } from "@/lib/streak/tiers";
 
 import { WIDGET_KEYS } from "../bridge";
 import {
   calendarStyleEntry,
+  lookEntry,
   patronEntry,
   patronFacts,
   prayedDates,
@@ -57,6 +61,8 @@ describe("the streak", () => {
       // A day a save held is drawn as kept, and today is not kept yet.
       week: [true, true, true, true, true, true, false],
       on: TODAY,
+      // The reader's own flame, as the app draws it at twelve days.
+      flame: JSON.parse(JSON.stringify(FLAMES[tierLevel(12)])),
     });
   });
 
@@ -252,14 +258,41 @@ describe("the next update", () => {
   });
 });
 
+describe("the look", () => {
+  const worn = (look: string | null) => JSON.parse(lookEntry(look));
+
+  it("is the worn look's own colors, each by its one job", () => {
+    expect(worn("forest")).toMatchObject({ family: "dark", card: roles.forest.card, ink: roles.forest.ink, red: roles.forest.red });
+    expect(worn("parchment")).toMatchObject({ family: "light", accent: roles.parchment.accent });
+    // The shade is the screen's alone.
+    expect(worn("forest").shade).toBeUndefined();
+  });
+
+  it("is Dark for a look this build does not know, and for none", () => {
+    expect(worn("tomorrow")).toEqual(worn("default"));
+    expect(worn(null)).toEqual(worn("default"));
+    expect(worn("constructor")).toEqual(worn("default"));
+  });
+
+  it("stands on what a sheet stands on in that look", () => {
+    // app/looks.css, --sheet-on: a widget lies over the wallpaper as a sheet lies over the app.
+    const css = readFileSync("app/looks.css", "utf8");
+    for (const id of Object.keys(roles)) {
+      const block = css.slice(css.indexOf(`[data-tile="${id}"] {`));
+      expect(worn(id).ground, id).toBe(block.match(/--sheet-on: var\(--(page|card)\)/)![1]);
+    }
+  });
+});
+
 describe("every entry at once", () => {
   const facts = patronFacts({ kind: "saint", slug: "nicholas-the-wonderworker" }, TODAY, "old");
 
-  it("is the seven keys of the contract, each a string the plugin keeps", () => {
+  it("is the eight keys of the contract, each a string the plugin keeps", () => {
     const entries = widgetEntries({
       today: TODAY,
       calendarStyle: "old",
       labels: { today: "Today" },
+      look: "parchment",
       streak: VIEW,
       prayed: { morning: [TODAY], midday: [], evening: [] },
       patron: facts,

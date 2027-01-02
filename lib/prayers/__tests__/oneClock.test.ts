@@ -221,13 +221,13 @@ describe("the widgets' own clocks", () => {
     const swift = source(`${SWIFT}HomeViews.swift`);
     for (const id of HOUR_RULES) {
       const after = `after${id[0].toUpperCase()}${id.slice(1)}`;
-      for (const key of [id, `${id}Prayers`, `${id}Minutes`, after]) {
+      for (const key of [`${id}Prayers`, `${id}Minutes`, after]) {
         expect(java, key).toContain(`WidgetData.label(context, "${key}", `);
         expect(swift, key).toContain(`words.text("${key}", `);
       }
     }
-    expect(java).toContain("WidgetData.text(prayed, prayer)");
-    expect(java).toContain('WidgetOpen.tap(context, id, "pray/" + prayer)');
+    expect(java).toContain('WidgetData.text(WidgetData.handed(context, "prayed"), prayer)');
+    expect(java).toContain('super("pray/" + prayer, ');
     expect(swift).toContain('return "pray/" + moment.prayer.rawValue');
     expect(source(`${SWIFT}WidgetStore.swift`)).toMatch(/enum DayPrayer: String \{\s*case morning\s*case midday\s*case evening\s*\}/);
   });

@@ -264,7 +264,9 @@ export function ReaderDock({
           bottom: "calc(var(--tab-bar-h) + var(--readings-flow-h, 0px) + env(safe-area-inset-bottom, 0px) + 12px)",
         }}
       >
-        <div className="flex w-full max-w-md justify-center">
+        {/* The tabs' ground, up behind the card: no words show between the two (N38, and the same for a reading). */}
+        <div aria-hidden className="reader-dock-seat" />
+        <div className="relative flex w-full max-w-md justify-center">
           {/* The box, with no ground of its own and no taps of its own: the card's
               ground, the card and the pill on its own ground stand at its foot. */}
           <div ref={surfaceRef} data-covered={covered ? "" : undefined} className="reader-dock pointer-events-none relative">

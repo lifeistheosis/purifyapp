@@ -136,6 +136,21 @@ function feastDate(locale: string, month: number, day: number): string | undefin
 }
 
 /**
+ * How this language writes a day of each month, "{d}" standing for the day:
+ * "January {d}", "{d} января", "{d} de enero". The order, and the form the
+ * month's name takes beside a number, are the language's own, and a widget
+ * knows neither.
+ */
+function monthDays(locale: string): string | undefined {
+  try {
+    const format = new Intl.DateTimeFormat(dateLocale(locale), { month: "long", day: "numeric", timeZone: "UTC" });
+    return YEAR.map((day) => format.formatToParts(day).map((part) => (part.type === "day" ? "{d}" : part.value)).join("")).join("|");
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * The hour a prayer begins (lib/prayers/ruleForHour.ts), as this language
  * tells the time: "5 PM" where the clock has twelve hours, "17:00" where it
  * has twenty-four, since "17" alone reads as a number and not an hour.
@@ -226,6 +241,7 @@ export function widgetLabels(input: LabelsInput): WidgetLabels {
     middayMinutes: minutes(midday.minutes),
     eveningMinutes: minutes(evening.minutes),
     prayedToday: t("shop.prayedToday"),
+    begin: t("today.prayNow.begin"),
     // What comes after each: after one's own morning, the evening.
     afterMorning: midday.part === "midday" ? at("widget.afterMorning", MIDDAY_FROM_HOUR) : eveningNext,
     afterMidday: eveningNext,
@@ -264,12 +280,15 @@ export function widgetLabels(input: LabelsInput): WidgetLabels {
 
     // The dates.
     weekdaysShort: names(locale, { weekday: "short" }, WEEK),
+    weekdaysNarrow: names(locale, { weekday: "narrow" }, WEEK),
+    weekdaysLong: names(locale, { weekday: "long" }, WEEK),
+    monthDays: monthDays(locale),
     monthsLong: names(locale, { month: "long" }, YEAR),
     monthsShort: shortMonths(locale),
 
     // The configure screen.
     "variant.verse.minimal": t("widget.variant.verse.minimal"),
-    "variant.verse.mosaic": t("widget.variant.verse.mosaic"),
+    "variant.verse.mosaic": t("widgetsNew.verse.picture"),
     "variant.today.day": t("widget.variant.today.day"),
     "variant.today.week": t("widget.variant.today.week"),
     "variant.today.rotating": t("widget.variant.today.rotating"),

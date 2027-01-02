@@ -222,13 +222,13 @@ How the build puts the widgets together:
   still works, but the workflow refuses a local-first archive whose widgets
   lack it.
 - **The pictures.** `node scripts/ios-widget-assets.mjs` copies the Mosaic
-  pictures Android ships (`android/app/src/main/res/drawable-nodpi/mosaic_*.webp`)
+  pictures (`docs/vault/widgets-night/mosaic_*.webp`)
   into data sets in `ios/App/PurifyWidgets/Assets.xcassets`. The copies are
-  git-ignored, so the Android folder stays the one place they live. The
+  git-ignored, so that folder stays the one place they live. The
   workflow runs it after the sync and stops if a picture is missing. On a Mac,
   run it once before opening Xcode.
 - **The app's side.** `WidgetBridge`, a Capacitor plugin that lives in the app
-  (`ios/App/App/WidgetBridgePlugin.swift`), stores the six keys of
+  (`ios/App/App/WidgetBridgePlugin.swift`), stores the keys of
   `docs/WIDGETS.md` in the App Group and asks every widget to redraw.
   Capacitor registers only packaged plugins by itself, so
   `PurifyBridgeViewController` registers this one; `Main.storyboard` names

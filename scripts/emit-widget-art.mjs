@@ -1,4 +1,6 @@
-// Bake the Mosaic pack into pictures for the Android home screen widgets.
+// Bake the Mosaic pack into pictures for the home screen widgets of 1.6 to 2.0.
+// Android left them on 2027-01-02; the iPhone's still carry them
+// (scripts/ios-widget-assets.mjs), from docs/vault/widgets-night.
 //
 // The art is the approved mock's own engine, scripts/widget-art/widget-art.js,
 // run unchanged in Playwright's Chromium on a page this script builds itself
@@ -55,7 +57,7 @@ const opt = (name, fallback) => {
   const v = args[i + 1];
   return v && !v.startsWith("--") ? v : fallback;
 };
-const OUT = path.resolve(opt("--out", path.join(REPO, "android/app/src/main/res/drawable-nodpi")));
+const OUT = path.resolve(opt("--out", path.join(REPO, "docs/vault/widgets-night")));
 const PLAYWRIGHT = opt("--playwright", `${MAIN}/node_modules/playwright/index.mjs`);
 const FONTS = opt("--fonts", `${MAIN}/.next/dev/static`);
 const PREVIEWS = args.includes("--previews") ? opt("--previews", MOCK) : null;
