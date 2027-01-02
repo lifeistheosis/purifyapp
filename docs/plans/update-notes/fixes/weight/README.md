@@ -35,4 +35,4 @@ The pages grow without new pages: each of the 2,679 carries its own copy of the 
 
 `frame.mjs <a copy of an export>` does number 1 on a copy: all 2,679 pages come back byte for byte. `same.mjs` then opened 34 places in both copies: the same text, no errors. Not tried: a phone.
 
-`weigh.mjs <export> <json>` weighs every file, `by.mjs <now> <then>` compares two, `inter.py` counts number 2, `asked.py` finds pictures no file names (a name can be built in code: each was read by hand), `pics.mjs` presses the pictures again, `dict.py` tries the text. They hold this machine's own paths.
+`weigh.mjs <export> <json>` weighs every file, `by.mjs <now> <then>` compares two, `inter.py` counts number 2, `asked.py` finds pictures no file names (a name can be built in code: each was read by hand), `pics.mjs` presses the pictures again, `dict.py` and `frame.py` try the text, `how.mjs` shows that each page opened came through the packed file. They hold this machine's own paths.
