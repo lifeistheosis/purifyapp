@@ -139,8 +139,8 @@ describe("the Plus page's tiles", () => {
     expect(sheet.match(/<PlansDock\b/g)).toHaveLength(1);
     expect(sheet.indexOf("<PlusTryPage")).toBeLessThan(sheet.indexOf("<PlansDock"));
     // The one dock, keyed: drawn anew, its picture faded out as the tile grew, and the tiles beside it were seen over the plans.
-    expect(screen).toMatch(/const foot = \(\s*<Foot key="foot" wide=\{wide\}>\s*\{children\}\s*<\/Foot>\s*\);/);
-    expect(screen).toMatch(/<Beside wide=\{wide\} trying>[\s\S]*?<TryingOnScreen tryer=\{tryer\} owned=\{owned !== null\} \/>\s*<\/div>\s*\{foot\}\s*<\/Beside>/);
+    expect(screen).toContain('const foot = <Foot key="foot">{children}</Foot>;');
+    expect(screen).toMatch(/<Beside trying>[\s\S]*?<TryingOnScreen tryer=\{tryer\} owned=\{owned !== null\} \/>\s*<\/div>\s*\{foot\}\s*<\/Beside>/);
     expect(screen.match(/<Foot /g)).toHaveLength(1);
     // On a phone the two plans step back behind the button meanwhile; what the button commits to never does.
     const css = code("app/globals.css");
