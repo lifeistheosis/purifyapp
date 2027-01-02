@@ -25,6 +25,12 @@ const words = en as Record<string, string>;
 const css = read(`${DIR}/editor.css`).replace(/\/\*[\s\S]*?\*\//g, "");
 const rule = (selector: string) => new RegExp(`(?:^|[\\n}])\\s*${selector.replace(/[.[\]():*+?^$|\\]/g, "\\$&")} \\{([^}]*)\\}`).exec(css)?.[1] ?? "";
 
+/** Phones as they are: width, height, and what each keeps for itself at its top and its foot. */
+const PHONES = [
+  [320, 568, 20, 0], [360, 640, 24, 0], [360, 640, 24, 48], [375, 667, 20, 0], [412, 732, 24, 48], [360, 740, 24, 24], [360, 740, 24, 48],
+  [360, 780, 28, 24], [360, 800, 30, 48], [375, 812, 50, 34], [390, 844, 47, 34], [412, 915, 36, 24], [430, 932, 59, 34], [434, 964, 42, 24],
+] as const;
+
 const NOTHING: LookDraft = { bannerColor: null, picture: false, themePrimary: null, themeAccent: null, decoration: null, effect: null, nameColor: null, bannerMotion: null, hiddenBadges: [] };
 const PLAIN: Cosmetics = { bannerColor: null, bannerUrl: null, themePrimary: null, themeAccent: null, decoration: null, effect: null, nameColor: null, bannerMotion: null };
 const PICTURE = "https://example.com/banner.webp";
@@ -57,9 +63,25 @@ const choices = (html: string) =>
 
 describe("the card, while a reader chooses", () => {
   it("stands over the choices on a phone, and beside them where both have room", () => {
-    for (const [w, h] of [[360, 640], [360, 740], [390, 844], [412, 915], [430, 932]]) expect(stageFor(w, h), `${w}x${h}`).toMatchObject({ way: "stack", low: false });
+    for (const [w, h, top, foot] of PHONES) expect(stageFor(w, h, 1, h - top - foot), `${w}x${h}`).toMatchObject({ way: "stack" });
+    for (const [w, h, top, foot] of PHONES.filter((p) => p[1] - p[2] - p[3] > 700)) expect(stageFor(w, h, 1, h - top - foot), `${w}x${h}`).toMatchObject({ low: false, short: false });
     expect(stageFor(844, 390).way).toBe("side");
     for (const [w, h] of [[800, 1180], [1032, 800], [1280, 860]]) expect(stageFor(w, h), `${w}x${h}`).toMatchObject({ way: "wide", low: false });
+  });
+
+  // What each piece takes, read off the pages by checks/rows.mjs; a row is a tile of 68 with its name under it.
+  it("leaves two rows of choices in sight on every phone, with the Save bar up (N42)", () => {
+    for (const letters of [1, 1.15, 1.3, 1.44]) {
+      const more = letters - 1;
+      for (const [w, h, top, foot] of PHONES) {
+        const free = h - top - foot;
+        const s = stageFor(w, h, letters, free);
+        const card = s.low ? 157 + 60 * more : s.band + s.face / 2 + 122 + 77 * more;
+        const room = free - 51 - card - 4 - (s.short ? 0 : 74) - 80 - (s.tight ? 72 : 68 + 90 * more);
+        // The lowest phones of all keep a row and a half in large letters: nothing else can leave.
+        expect(room, `${w}x${h}, ${free} free, letters ${letters}`).toBeGreaterThan(free < 600 && letters > 1 ? 140 : 168);
+      }
+    }
   });
 
   it("leaves the choices the greater half of the screen, whatever the phone", () => {
@@ -72,13 +94,16 @@ describe("the card, while a reader chooses", () => {
   });
 
   it("says itself in few words on a low screen and in the largest letters", () => {
-    expect(stageFor(320, 568).low).toBe(true);
-    expect(stageFor(390, 844, 1.35)).toMatchObject({ low: false, tight: false, large: false });
+    expect(stageFor(320, 568)).toMatchObject({ low: true, short: true, tight: false });
+    // By what is left between the phone's own bars, never by its height alone.
+    expect(stageFor(360, 740, 1, 740)).toMatchObject({ low: false });
+    expect(stageFor(360, 740, 1, 740 - 24 - 48)).toMatchObject({ low: true, short: false });
+    expect(stageFor(412, 915, 1.35, 855)).toMatchObject({ low: false, tight: false, large: false });
     // The same letters on a lower phone leave the choices no room under the whole card: while its look is chosen it says the
     // name alone. What is typed in Words is still on it.
-    expect(stageFor(360, 780, 1.35)).toMatchObject({ low: true, tight: true, large: false });
-    expect(stageFor(360, 780, 1.15)).toMatchObject({ low: false, tight: false, large: false });
-    expect(stageFor(390, 844, 1.6)).toMatchObject({ low: true, large: true });
+    expect(stageFor(360, 780, 1.35, 728)).toMatchObject({ low: true, tight: true, large: false });
+    expect(stageFor(360, 780, 1.1, 728)).toMatchObject({ low: false, tight: false, large: false });
+    expect(stageFor(390, 844, 1.6, 763)).toMatchObject({ low: true, large: true });
   });
 
   it("is held under the bar, which stays, with the tools under it", () => {

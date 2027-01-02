@@ -330,20 +330,20 @@
   [
    "without a word an earlier day is written",
    "rule",
-   "const plus = !good && (word ? r.plusUntil !== null : later(r.plusUntil, plusIs));",
-   "const plus = !good && r.plusUntil !== null;"
+   "const plusTo = word ? r.plusUntil : later(r.plusUntil, day(others.plus_until));",
+   "const plusTo = r.plusUntil;"
   ],
   [
    "a word of Plus writes an earlier day of Pro",
    "rule",
-   "const pro = word === \"pro\" ? r.proUntil !== null : later(r.proUntil, proIs);",
-   "const pro = word ? r.proUntil !== null : later(r.proUntil, proIs);"
+   "const proTo = word === \"pro\" ? r.proUntil : later(r.proUntil, day(others.pro_until));",
+   "const proTo = word ? r.proUntil : later(r.proUntil, day(others.pro_until));"
   ],
   [
    "a word of Pro leaves a later day of Pro",
    "rule",
-   "const pro = word === \"pro\" ? r.proUntil !== null : later(r.proUntil, proIs);",
-   "const pro = later(r.proUntil, proIs);"
+   "const proTo = word === \"pro\" ? r.proUntil : later(r.proUntil, day(others.pro_until));",
+   "const proTo = later(r.proUntil, day(others.pro_until));"
   ],
   [
    "beside Plus for good the row keeps the name of a Pro that is over",
@@ -518,6 +518,48 @@
    "server",
    "if (written && news === seen) break;",
    "if (written) break;"
+  ],
+  [
+   "what a word gave too much stays",
+   "server",
+   "atHand?.tier ?? null, now.getTime(), others));",
+   "atHand?.tier ?? null, now.getTime()));"
+  ],
+  [
+   "it takes back what somebody else gave as well",
+   "server",
+   "return wrote[day] && is && ms(wrote[day]) === ms(is) ? was[day] : is;",
+   "return wrote[day] ? was[day] : is;"
+  ],
+  [
+   "what somebody else took back is put there again",
+   "server",
+   "    const others: HeldDays = { plus_until: leftBy(\"plus_until\"), pro_until: leftBy(\"pro_until\") };\n",
+   "    const others: HeldDays = { plus_until: leftBy(\"plus_until\"), pro_until: leftBy(\"pro_until\") };\n    was = others;\n"
+  ],
+  [
+   "it takes back more than it gave",
+   "server",
+   "    wrote = { ...wrote, ...columns };\n    was = others;\n",
+   "    wrote = { ...wrote, ...columns };\n"
+  ],
+  [
+   "a turn that changes nothing forgets what was given",
+   "server",
+   "wrote = { ...wrote, ...columns };",
+   "wrote = columns;"
+  ],
+  [
+   "the look names a store beside a gift's day",
+   "rule",
+   "...(word || plus || good ? { plus_source:",
+   "...(row ? { plus_source:"
+  ],
+  [
+   "beside Plus for good the look leaves the name",
+   "rule",
+   "...(word || plus || good ? { plus_source:",
+   "...(word || plus ? { plus_source:"
   ],
   [
    "a gift opened in that instant is not news",

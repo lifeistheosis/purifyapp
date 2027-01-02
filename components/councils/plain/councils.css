@@ -92,6 +92,11 @@
 .council-plain > .ui-text + .ui-heading {
  margin-top: calc(var(--spacing) * 6);
 }
+/* Who wrote these words, quietly, at their end. */
+.council-plain > .ui-caption,
+.council-local > .ui-caption {
+ margin-top: calc(var(--spacing) * 4);
+}
 .council-plain > .ui-group {
  margin-top: calc(var(--spacing) * 5);
 }

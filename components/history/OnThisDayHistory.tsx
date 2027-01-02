@@ -42,9 +42,8 @@ export function OnThisDayHistory({
           >
             <p className="font-sans text-caption font-semibold text-paper/60">
               {e.displayDate}
-              {/* Julian/conventional dates are commemorations, not civil
-                  anniversaries, say so instead of implying a Gregorian date. */}
-              {e.calendar && e.calendar.basis !== "gregorian" ? (
+              {/* A day the Church keeps says so; the sack and the fall of the City have their date alone (lib/history/events.ts, `kept`). */}
+              {e.calendar?.kept ? (
                 <span className="text-paper/55">
                   {" "}
                   <T k="study.commemoratedToday" />

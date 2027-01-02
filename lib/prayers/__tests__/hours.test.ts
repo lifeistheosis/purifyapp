@@ -14,6 +14,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { currentHourSlug, getHour, listHours } from "@/lib/prayers/hours";
 import { HOUR_STARTS, currentHourSlug as hourNow } from "@/lib/prayers/hourNow";
+import { ruleIdForHour } from "@/lib/prayers/ruleForHour";
 
 describe("the Hours' own hours, apart from their texts (1.8, note 72)", () => {
   it("are one list: the registry reads them from lib/prayers/hourNow.ts", () => {
@@ -22,8 +23,10 @@ describe("the Hours' own hours, apart from their texts (1.8, note 72)", () => {
   });
 
   it("carry none of the five services, so a screen that lights the Hour does not download them", () => {
-    const src = fs.readFileSync(path.join(process.cwd(), "lib/prayers/hourNow.ts"), "utf8");
-    expect(src).not.toMatch(/^import\b/m);
+    const imports = (file: string) => fs.readFileSync(path.join(process.cwd(), file), "utf8").match(/^import\b.*$/gm) ?? [];
+    // The day's one clock alone, which brings nothing with it.
+    expect(imports("lib/prayers/hourNow.ts")).toEqual(['import { MORNING_FROM_HOUR } from "@/lib/prayers/ruleForHour";']);
+    expect(imports("lib/prayers/ruleForHour.ts")).toEqual([]);
   });
 });
 
@@ -59,11 +62,15 @@ describe("currentHourSlug", () => {
     }
   });
 
-  it("falls back to the First Hour before dawn rather than to nothing", () => {
-    // Midnight through 5am precede the First Hour at 6. A reader awake then
-    // must still be told which Hour is theirs.
-    for (const h of [0, 1, 2, 3, 4, 5]) {
+  it("is still Compline through the night until four, and then the First Hour, the next to come", () => {
+    // A reader awake then must still be told which Hour is theirs, by the same clock as Today and Prayers.
+    for (const h of [0, 1, 2, 3]) {
+      expect(currentHourSlug(h), `hour ${h}`).toBe("compline");
+      expect(ruleIdForHour(h), `hour ${h}`).toBe("evening");
+    }
+    for (const h of [4, 5]) {
       expect(currentHourSlug(h), `hour ${h}`).toBe("first-hour");
+      expect(ruleIdForHour(h), `hour ${h}`).toBe("morning");
     }
   });
 
