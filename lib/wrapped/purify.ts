@@ -11,5 +11,5 @@ export const inPurify = (): InPurify => ({
   saints: SAINTS.length,
   works: SAINTS.reduce((sum, s) => sum + s.works.length, 0),
   history: publishedEvents().length,
-  languages: LOCALES.filter((l) => isLocaleSelectable(l.code)).length,
+  languages: LOCALES.filter((l) => isLocaleSelectable(l.code) && !l.unread).length,
 });

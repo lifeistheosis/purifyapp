@@ -58,6 +58,7 @@ export const COVERAGE_WORDS: Readonly<Record<LocaleCode, Partial<Record<Coverage
   ne: { menus: "मेनु मात्र", menusBible: "मेनु र बाइबल" },
   pl: { menus: "Tylko menu", menusBible: "Menu i Biblia" },
   ur: { menus: "صرف مینو", menusBible: "مینو اور بائبل" },
+  ku: { menus: "Tenê menu", menusBible: "Menu û Pirtûka Pîroz" },
 };
 
 /** What a language's row says it covers, in that language. */

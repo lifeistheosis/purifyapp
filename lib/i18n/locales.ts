@@ -37,7 +37,15 @@ export type LocaleCode =
   | "id"
   | "ne"
   | "pl"
-  | "ur";
+  | "ur"
+  | UnreadLocale;
+
+/**
+ * Written, and read by no native reader yet: Kurmanji (docs/plans/update-notes/admin/kurmanji/README.md). Such a language
+ * is in a build for Ven's own phone alone (lib/build/testBuild.ts), never on the website and never in a store. Its words
+ * stand apart from the ones readers have, in lib/i18n/unread/, and lib/i18n/__tests__/unread.test.ts holds them.
+ */
+export type UnreadLocale = "ku";
 
 export type Locale = {
   code: LocaleCode;
@@ -62,9 +70,19 @@ export type Locale = {
   comingSoon: string;
   /** Optional note about the locale's status. */
   status?: string;
+  /** No native reader has read it yet: in Ven's own build alone (UnreadLocale). */
+  unread?: true;
 };
 
 export const DEFAULT_LOCALE: LocaleCode = "en";
+
+/** Asked here and not of lib/build/testBuild.ts: plain Node reads this file too, where "@/" leads nowhere. */
+const UNREAD_HERE: boolean = process.env.NEXT_PUBLIC_TEST_BUILD === "1";
+
+/** The languages no native reader has read, whatever the build. */
+export const UNREAD_LOCALES: Locale[] = [
+  { code: "ku", nativeLabel: "Kurmancî", englishLabel: "Kurdish (Kurmanji)", ready: true, unread: true, dir: "ltr", comingSoon: "Di demeke nêzîk de" },
+];
 
 // Beta 2.3: all twenty-one locales ship public (owner decision,
 // 2026-07-19). Core chrome is translated per locale and missing keys
@@ -95,6 +113,7 @@ export const LOCALES: Locale[] = [
   { code: "ne", nativeLabel: "नेपाली", englishLabel: "Nepali", ready: true, dir: "ltr", comingSoon: "चाँडै आउँदैछ" },
   { code: "pl", nativeLabel: "Polski", englishLabel: "Polish", ready: true, dir: "ltr", comingSoon: "Wkrótce" },
   { code: "ur", nativeLabel: "اردو", englishLabel: "Urdu", ready: true, dir: "rtl", comingSoon: "جلد آرہا ہے" },
+  ...(UNREAD_HERE ? UNREAD_LOCALES : []),
 ];
 
 /** True if a locale is considered shippable today. */
@@ -145,6 +164,7 @@ export const DEVICE_SPELLINGS: Record<string, LocaleCode> = {
   tl: "fil", // Tagalog, the name Filipino went by before BCP-47 gave it its own
   in: "id", // Indonesian, as Java and older Android spell it
   mo: "ro", // Moldavian, retired in 2008 in favour of "ro"
+  ...(UNREAD_HERE ? { kmr: "ku" as const } : null), // Kurmanji's own code; "ckb", Sorani, is another language
 };
 
 /**

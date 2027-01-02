@@ -7,16 +7,17 @@
 // small lazy chunk per locale; the static export ships all of them and
 // the app only ever loads the one it needs.
 
-import type { LocaleCode } from "./locales";
+import type { LocaleCode, UnreadLocale } from "./locales";
 
 export type Messages = Record<string, string>;
 
 type CatalogModule = { default: unknown };
 
 const CATALOG_IMPORTS: Record<
-  Exclude<LocaleCode, "en">,
+  Exclude<LocaleCode, "en" | UnreadLocale>,
   () => Promise<CatalogModule>
-> = {
+> &
+  Partial<Record<UnreadLocale, () => Promise<CatalogModule>>> = {
   es: () => import("./messages/es.json"),
   ro: () => import("./messages/ro.json"),
   el: () => import("./messages/el.json"),
@@ -37,6 +38,9 @@ const CATALOG_IMPORTS: Record<
   ne: () => import("./messages/ne.json"),
   pl: () => import("./messages/pl.json"),
   ur: () => import("./messages/ur.json"),
+  // No native reader has read it: in Ven's own build alone. The switch is asked for in this very file, so that the
+  // builder leaves the words themselves out of every other build (scripts/next-build.mjs sets it empty for the website).
+  ...(process.env.NEXT_PUBLIC_TEST_BUILD === "1" ? { ku: () => import("./unread/ku.json") } : {}),
 };
 
 /**
@@ -54,8 +58,8 @@ export async function loadClientCatalog(code: LocaleCode): Promise<Messages> {
   const en = (await import("./messages/en.json")).default as Messages;
   if (code === "en") return { ...en };
   try {
-    const mod = await CATALOG_IMPORTS[code]();
-    return { ...en, ...(mod.default as Messages) };
+    const mod = await CATALOG_IMPORTS[code]?.();
+    return { ...en, ...(mod?.default as Messages | undefined) };
   } catch {
     // Chunk failed to load (offline before it was cached): English keeps
     // the app usable, the next switch attempt retries.
@@ -151,7 +155,7 @@ export function readyLanguageAhead(native: () => boolean): void {
     const catalog = (async () => {
       const en = (await import("./messages/en.json")).default as Messages;
       try {
-        return { ...en, ...((await CATALOG_IMPORTS[asked]()).default as Messages) };
+        return { ...en, ...((await CATALOG_IMPORTS[asked]?.())?.default as Messages | undefined) };
       } catch {
         return { ...en };
       }

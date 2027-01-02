@@ -10,6 +10,10 @@
 // NODE_OPTIONS, not a flag on this process: the step can run in a child
 // process, and only the environment reaches every child. A heap size the
 // caller already set is kept.
+//
+// The switch of a build for Ven's own phone (lib/build/testBuild.ts) is set empty here unless someone set it. Next writes
+// a public setting into the pages only when it is set, and only then can it leave out what stands behind it: unset, the
+// website carried the words no native reader has read (lib/i18n/unread/) in a file that nothing opens.
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 
@@ -21,6 +25,6 @@ const NODE_OPTIONS = /--max-old-space-size=/.test(inherited) ? inherited : `${in
 
 const result = spawnSync(process.execPath, [require.resolve("next/dist/bin/next"), "build", ...process.argv.slice(2)], {
   stdio: "inherit",
-  env: { ...process.env, NODE_OPTIONS },
+  env: { NEXT_PUBLIC_TEST_BUILD: "", ...process.env, NODE_OPTIONS },
 });
 process.exit(result.status ?? 1);

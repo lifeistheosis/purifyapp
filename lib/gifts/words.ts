@@ -3,8 +3,8 @@
  * (components/gifts/GiftBox.tsx).
  *
  * "3 months" and "March 26, 2027" come from the device, with each language's own plurals and order. Many phones carry
- * no Georgian and no Nepali (lib/i18n/deviceDates.ts), and a card is one thing: English may not stand in the middle of
- * it. So those two are written here as the platform would write them. Neither bends a noun after a number.
+ * no Georgian, no Nepali and no Kurmanji (lib/i18n/deviceDates.ts), and a card is one thing: English may not stand in
+ * the middle of it. So those are written here as the platform would write them. None bends a noun after a number.
  *
  * Pure: lib/gifts/__tests__/words.test.ts.
  */
@@ -16,8 +16,11 @@ type Unit = "day" | "week" | "month" | "year";
 const UNITS: Record<string, Record<Unit, string>> = {
   ka: { day: "დღე", week: "კვირა", month: "თვე", year: "წელი" },
   ne: { day: "दिन", week: "हप्ता", month: "महिना", year: "वर्ष" },
+  ku: { day: "roj", week: "hefte", month: "meh", year: "sal" },
 };
 const NEPALI_MONTHS = ["जनवरी", "फेब्रुअरी", "मार्च", "अप्रिल", "मे", "जुन", "जुलाई", "अगस्ट", "सेप्टेम्बर", "अक्टोबर", "नोभेम्बर", "डिसेम्बर"];
+/** Kurmanji's months as they stand before their year: "26ê Adara 2027an". No phone's engine writes them. */
+const KURMANJI_MONTHS = ["Çileya", "Sibata", "Adara", "Nîsana", "Gulana", "Hezîrana", "Tîrmeha", "Tebaxa", "Îlona", "Cotmeha", "Mijdara", "Berfanbara"];
 const nepali = (words: string) => words.replace(/\d/g, (c) => "०१२३४५६७८९"[Number(c)]);
 /** "Until" bends the month in these two, and no device does that: "до 26. децембра 2027.", "2027 წლის 26 დეკემბრამდე". */
 const UNTIL_SERBIAN = ["јануара", "фебруара", "марта", "априла", "маја", "јуна", "јула", "августа", "септембра", "октобра", "новембра", "децембра"];
@@ -62,6 +65,7 @@ export function giftUntil(when: Date, locale: string, line: (day: string) => str
   const [d, m, y] = [when.getDate(), when.getMonth(), when.getFullYear()];
   if (locale === "sr") return `До ${keep(`${d}. ${UNTIL_SERBIAN[m]} ${y}.`)}`;
   if (locale === "ka") return keep(`${y} წლის ${d} ${UNTIL_GEORGIAN[m]}`);
+  if (locale === "ku") return line(keep(`${d}ê ${KURMANJI_MONTHS[m]} ${y}an`));
   const day = locale === "ne" && !writesDatesIn("ne") ? nepali(`${y} ${NEPALI_MONTHS[m]} ${d}`) : new Intl.DateTimeFormat(dateLocale(locale), { month: "long", day: "numeric", year: "numeric" }).format(when);
   return endings(line(keep(day)));
 }

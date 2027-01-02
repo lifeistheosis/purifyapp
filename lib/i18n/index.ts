@@ -5,7 +5,7 @@
 // their slice via the <MessagesProvider> mounted in the root layout.
 
 import "server-only";
-import { DEFAULT_LOCALE, type LocaleCode, resolveLocale } from "./locales";
+import { DEFAULT_LOCALE, type LocaleCode, resolveLocale, type UnreadLocale } from "./locales";
 import { interpolate, resolvePluralKey } from "./plural";
 
 /** Flat-key catalog. Nested keys use dot notation: "nav.home". */
@@ -33,7 +33,8 @@ import ne from "./messages/ne.json";
 import pl from "./messages/pl.json";
 import ur from "./messages/ur.json";
 
-const CATALOGS: Record<LocaleCode, Messages> = {
+/** The website has no unread language (./locales.ts): asked for one, it speaks English. */
+const CATALOGS: Record<Exclude<LocaleCode, UnreadLocale>, Messages> & Partial<Record<UnreadLocale, Messages>> = {
   en: en as Messages,
   es: es as Messages,
   ro: ro as Messages,

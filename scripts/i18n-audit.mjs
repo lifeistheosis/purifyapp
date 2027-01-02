@@ -38,6 +38,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DIR = join(ROOT, "lib", "i18n", "messages");
 const BASE = "en";
+/** The languages no native reader has read yet, in Ven's own build alone (lib/i18n/locales.ts, UnreadLocale). */
+export const UNREAD_DIR = join(ROOT, "lib", "i18n", "unread");
 
 /**
  * German editorial copy deliberately lives in en.json.
@@ -91,8 +93,8 @@ export function isPluralVariant(key, base) {
  */
 export const COUNTLESS_OK = new Set(["zero", "one", "two"]);
 
-function readCatalog(code) {
-  const file = join(DIR, `${code}.json`);
+function readCatalog(code, dir = DIR) {
+  const file = join(dir, `${code}.json`);
   const raw = readFileSync(file, "utf8");
   try {
     return { ok: true, data: JSON.parse(raw), raw };
@@ -103,10 +105,10 @@ function readCatalog(code) {
   }
 }
 
-function auditLocale(code, base) {
+function auditLocale(code, base, dir = DIR) {
   const errors = [];
   const warnings = [];
-  const parsed = readCatalog(code);
+  const parsed = readCatalog(code, dir);
 
   if (!parsed.ok) {
     errors.push({ kind: "parse", detail: parsed.error });
@@ -261,13 +263,17 @@ function auditBase(base) {
   return { code: BASE, errors, warnings, missingKeys: [], translated: Object.keys(base).length, identical: 0, total: Object.keys(base).length };
 }
 
-export function audit(only = null) {
+/**
+ * @param {string | null} [only] one language, or every one of the folder
+ * @param {string} [dir]
+ */
+export function audit(only = null, dir = DIR) {
   const baseParsed = readCatalog(BASE);
   if (!baseParsed.ok) {
     return { base: null, results: [], fatal: `en.json does not parse: ${baseParsed.error}` };
   }
   const base = baseParsed.data;
-  const codes = readdirSync(DIR)
+  const codes = readdirSync(dir)
     .filter((f) => f.endsWith(".json"))
     .map((f) => f.replace(/\.json$/, ""))
     .filter((c) => c !== BASE)
@@ -276,7 +282,7 @@ export function audit(only = null) {
   const results = [auditBase(base)];
   for (const c of codes) {
     if (only && c !== only) continue;
-    results.push(auditLocale(c, base));
+    results.push(auditLocale(c, base, dir));
   }
   return { base, results, fatal: null };
 }
