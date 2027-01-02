@@ -55,8 +55,7 @@
  *    page, so keeping the page's length keeps nothing under the finger: it
  *    is let go the moment that is seen (the watching, below), in the same
  *    frame, and the page does what it would have. That is another fault
- *    with another mend (the page has to go with the thing, not stay), and
- *    the prayer book makes its own.
+ *    with another mend: the page has to go with the thing, not stay.
  *  - The reader's own scroll, and a change of page.
  *
  * The watching is a ResizeObserver on the holder and on what stands in it,

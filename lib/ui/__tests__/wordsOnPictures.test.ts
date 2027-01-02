@@ -185,7 +185,7 @@ describe("the pixel walk", () => {
   const tool = read("scripts/words-on-pictures.mjs");
 
   it("measures every place this file holds", () => {
-    for (const place of ["prayers", "you", "discover", "reading", '"pill-prayers"', '"pill-you"']) {
+    for (const place of ["you", "discover", "reading", '"pill-you"']) {
       expect(tool, place).toMatch(new RegExp(`\\n  ${place}: \\{ to: "/`));
     }
   });
