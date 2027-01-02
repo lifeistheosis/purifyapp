@@ -1,6 +1,7 @@
 // The main screens of the walk. Each: a name, an address, what the walk does there first, and the part that is measured.
 import { sleep, still } from "./lib.mjs";
 import { community, DAY, ID, NOW } from "../../community/feed/checks/sample.mjs";
+import { PROFILES } from "../../community/profiles/checks/sample.mjs";
 const to = (y) => async (page) => { await page.evaluate((y) => scrollTo({ top: y < 0 ? document.documentElement.scrollHeight : y, behavior: "instant" }), y); await sleep(500); };
 /** A true tap on the first visible control whose name matches. */
 export const tapName = (re) => async (page) => {
@@ -43,6 +44,6 @@ export const COMMUNITY = [
   { id: "feast", name: "The saint of the day's post", to: `/community/?post=${ID.feast}`, o: full },
 ];
 /** The screens a command names: "all", the names above, or any address of the app ("/bible/psalms/50/"), so each chat runs the checks on its own page. */
-export const pick = (which = "all") => which === "all" ? SCREENS : which.split(",").map((w) => { const s = [...SCREENS, ...OVER, ...COMMUNITY].find((s) => s.id === w) ?? (w.startsWith("/") ? { id: w.replace(/\W+/g, "-").replace(/^-|-$/g, "") || "home", name: w, to: w } : null); if (!s) throw new Error(`no screen is called ${w}: an address begins with /`); return s; });
+export const pick = (which = "all") => which === "all" ? SCREENS : which.split(",").map((w) => { const s = [...SCREENS, ...OVER, ...COMMUNITY, ...PROFILES].find((s) => s.id === w) ?? (w.startsWith("/") ? { id: w.replace(/\W+/g, "-").replace(/^-|-$/g, "") || "home", name: w, to: w } : null); if (!s) throw new Error(`no screen is called ${w}: an address begins with /`); return s; });
 /** The app's pages, for the counts that read the whole of it. */
 export const PAGES = ["/", "/discover/", "/bible/", "/bible/john/1/", "/bible/psalms/50/", "/prayers/", "/prayers/morning/", "/prayers/personal/", "/prayers/prayer-rope/", "/prayers/akathists/", "/prayers/hours/", "/prayers/learning/", "/prayers/today/", "/account/", "/account/profile/", "/account/profile/edit/", "/settings/", "/settings/reading-mode/", "/settings/calendar/", "/settings/language/", "/settings/space/", "/settings/prayers/", "/settings/about/", "/settings/account/", "/settings/data/", "/settings/storage/", "/whats-new/", "/saints/", "/saints/apostle-jude/", "/saints/mary-of-egypt/", "/calendar/", "/fasting/", "/councils/", "/councils/chalcedon/", "/history/", "/theology/", "/theology/creed/", "/heresies/", "/heresies/arianism/", "/chants/", "/chants/agni-parthene/", "/premium/", "/plans/", "/plans/nativity/", "/reading/", "/reading/books/", "/saved/", "/florilegium/", "/journal/", "/community/", "/walkthroughs/job/", "/start/", "/signin/", "/dictionary/", "/catechism/", "/apologetics/", "/topics/", "/fathers-on/", "/who-said-it/", "/gift/", "/support/", "/faq/"];

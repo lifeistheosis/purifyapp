@@ -1,8 +1,9 @@
 // Copy the Mosaic pictures into the iPhone widget extension's asset catalog.
 //
-// The pictures are baked once, for Android, by scripts/emit-widget-art.mjs:
-// android/app/src/main/res/drawable-nodpi/mosaic_<paint>_<square|wide>.webp.
-// The iPhone widgets show the same pictures (docs/WIDGETS.md), so this copies
+// The pictures were baked once, by scripts/emit-widget-art.mjs, and lie in
+// docs/vault/widgets-night/mosaic_<paint>_<square|wide>.webp: Android's
+// widgets left them on 2027-01-02 (docs/WIDGETS.md, section 4), and the
+// iPhone's show them until they are drawn on the same design. This copies
 // them and never draws them again. Each becomes a data set in
 // ios/App/PurifyWidgets/Assets.xcassets, which the extension opens by name
 // (NSDataAsset) and decodes with ImageIO, cut to the widget's size
@@ -10,7 +11,7 @@
 // image set, because an asset catalog keeps any file as data, while WebP in
 // an image set is nothing Apple promises.
 //
-// The copies are not committed (ios/.gitignore): the Android folder stays the
+// The copies are not committed (ios/.gitignore): that folder stays the
 // one place the pictures live, so they cannot drift apart. The iOS workflow
 // runs this after `npx cap sync ios` and before the archive, and it stops the
 // build when a picture the widgets draw is missing, rather than shipping
@@ -25,7 +26,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const FROM = path.join(REPO, "android/app/src/main/res/drawable-nodpi");
+const FROM = path.join(REPO, "docs/vault/widgets-night");
 const CATALOG = path.join(REPO, "ios/App/PurifyWidgets/Assets.xcassets");
 
 // Every picture the widgets ask for. The names are the art engine's own:
@@ -41,7 +42,7 @@ if (!fs.existsSync(path.join(CATALOG, "Contents.json"))) {
   process.exit(1);
 }
 
-// Start clean, so a picture renamed or dropped on the Android side does not
+// Start clean, so a picture renamed or dropped there does not
 // linger here from an earlier run.
 for (const entry of fs.readdirSync(CATALOG)) {
   if (/^mosaic_.+\.dataset$/.test(entry)) {
@@ -80,7 +81,7 @@ console.log(
 
 if (missing.length > 0) {
   const what =
-    `${missing.length} picture(s) missing from android/app/src/main/res/drawable-nodpi: ` +
+    `${missing.length} picture(s) missing from docs/vault/widgets-night: ` +
     `${missing.join(", ")}. They are made by node scripts/emit-widget-art.mjs.`;
   if (allowMissing) {
     console.warn(`! ${what} Those widgets fall back to a plain card.`);

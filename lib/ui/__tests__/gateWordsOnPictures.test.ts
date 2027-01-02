@@ -5,10 +5,11 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { profileSurface, surfaceClass } from "@/components/community/profile/ProfileCard";
+import { profileSurface, surfaceClass } from "@/components/community/profile/ProfileHead";
 import { SectionMasthead } from "@/components/mobile/SectionMasthead";
 import { GREYS, THEMES, THEME_ACCENT_MAX_LUMINANCE, luminance, readableThemeAccent, readableThemeColor, type Cosmetics } from "@/lib/profile/cosmetics";
 import { asWorn, word } from "@/lib/looks/__tests__/asWorn";
+import { THEME_LOOKS } from "@/lib/profile/look";
 
 /**
  * Words over pictures: the three finds of Fable Themes' sweep that fell to
@@ -125,15 +126,6 @@ describe("the reading room's feelings doors", () => {
 
 type Rgb = [number, number, number];
 const CSS = asWorn().replace(/\/\*[\s\S]*?\*\//g, "");
-/** A palette's or a look's own ink (--color-paper), as its block in globals.css writes it; Dark's is the theme's. */
-function paperOf(selector: string): Rgb {
-  for (const m of CSS.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
-    if ((m[1].split(";").pop() ?? "").trim() !== selector) continue;
-    const hex = /--color-paper\s*:\s*#([0-9a-f]{6})\b/i.exec(m[2])?.[1];
-    if (hex) return [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16)) as Rgb;
-  }
-  throw new Error(`${selector}: no --color-paper`);
-}
 const lin = (c: number) => {
   const v = c / 255;
   return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
@@ -178,35 +170,19 @@ describe("a saint's web, the line under each name", () => {
 });
 
 // The arbiter, 18:48 UTC, a fourth from Admin's open-reader walk (127 screens): readers' profile
-// sheets on /community/. Measured again on the export, 25 readers' sheets opened by their shared
-// links: the "Favorite verse" label under 4.5:1 on 7 (4.19 Monastery, 4.23 Candlelight, 4.46 Dark at
-// its least), and on one card painted in its reader's theme the line with the @handle at 3.50 on
-// Candlelight.
+// sheets on /community/, where the "Favorite verse" label and the line with the @handle read under
+// 4.5:1 as shares of the ink. Since N41 no word on a profile is a share of a color: each is one of the
+// card's own eleven, and every look and every theme holds their measures (app/looks.css and
+// lib/looks/__tests__; lib/profile/__tests__/look.test.ts).
 describe("a reader's profile sheet", () => {
-  const card = code("components/community/profile/ProfileCard.tsx");
-  const LOOK = { Dark: "default", Candlelight: "candlelight", Monastery: "monastery" } as const;
-
-  it("draws the Favorite verse label, in its panel's lit corner, 4.5:1 or more on every dark palette", () => {
-    const share = Number(/<p className=\{cn\(EYEBROW, "relative flex items-center gap-1\.5 text-paper\/(\d+)"\)\}>/.exec(card)?.[1] ?? 52);
-    // The ground under the label at its least kind, measured on the sheets it failed on.
-    const GROUND: Record<keyof typeof LOOK, Rgb> = { Dark: [56, 56, 59], Candlelight: [49, 49, 52], Monastery: [49, 56, 67] };
-    for (const palette of Object.keys(LOOK) as (keyof typeof LOOK)[]) {
-      expect(onGround(word(LOOK[palette], share), 1, GROUND[palette]), `${palette}, at ${share} percent`).toBeGreaterThanOrEqual(4.5);
+  it("speaks in the card's own colors, never in a share of one", () => {
+    for (const file of ["ProfileHead", "ProfileCard", "ProfileBadges", "ProfileViewer", "ProfileHoverCard", "SharedProfile"]) {
+      expect(code(`components/community/profile/${file}.tsx`), file).not.toMatch(/text-(?:paper|ink|white|black)\/\d|text-night/);
     }
-  });
-
-  it("draws the @handle line stronger on a card in its reader's theme, 4.5:1 or more on its colour", () => {
-    // On a theme the line stands on the theme's own colour; elsewhere on the card's own ground, as before.
-    expect(card).toMatch(/profileSurface\(profile\.cosmetics\)\.themed \? "text-paper\/(\d+)" : "text-paper\/60"/);
-    const share = Number(/profileSurface\(profile\.cosmetics\)\.themed \? "text-paper\/(\d+)"/.exec(card)?.[1] ?? 60);
-    const theme = { bannerColor: null, bannerUrl: null, themePrimary: "#55555c", themeAccent: "#18181b", decoration: null, effect: null };
-    expect(profileSurface(theme).themed).toBe(true);
-    expect(profileSurface({ ...theme, themePrimary: null, themeAccent: null }).themed).toBe(false);
-    // The ground under the line on the themed card where it failed (the same on every palette: the theme's own colour).
-    const ground: Rgb = [70, 67, 66];
-    for (const palette of Object.keys(LOOK) as (keyof typeof LOOK)[]) {
-      expect(onGround(word(LOOK[palette], share), 1, ground), `${palette}, at ${share} percent`).toBeGreaterThanOrEqual(4.5);
-    }
+    const own = fs.readFileSync(path.join(ROOT, "components/community/profile/profile.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const said = [...own.matchAll(/(?<![\w-])color:\s*([^;]+);/g)].map((m) => m[1]);
+    expect(said.length).toBeGreaterThan(3);
+    for (const c of said) expect(c).toMatch(/^var\(--(?:ink|quiet|accent|on)\)$/);
   });
 });
 
@@ -235,9 +211,9 @@ describe("a card painted in its reader's theme", () => {
 
   it("is its own island on every palette, in the dark palette's ink", () => {
     expect(surfaceClass(profileSurface(gilded)).split(" ")).toEqual(expect.arrayContaining(["dark-island", "theme-island"]));
-    // A banner without a theme keeps the island it had (dark on Parchment); a plain card follows the palette.
-    expect(surfaceClass(profileSurface({ ...gilded, themePrimary: null, themeAccent: null, bannerColor: "#7d1d27" }))).toBe("dark-island bg-night-soft");
-    expect(surfaceClass(profileSurface({ ...gilded, themePrimary: null, themeAccent: null }))).toBe("bg-night-soft");
+    // A card without a theme, with a banner or without, follows the reader's own look: only its band is the member's.
+    expect(surfaceClass(profileSurface({ ...gilded, themePrimary: null, themeAccent: null, bannerColor: "#7d1d27" }))).toBe("pf-ground");
+    expect(surfaceClass(profileSurface({ ...gilded, themePrimary: null, themeAccent: null }))).toBe("pf-ground");
     // The island's tokens, under no palette's name: the dark palette's own (the theme block's).
     expect(island, "a block that names .theme-island on its own").not.toBe("");
     const dark = blockFor("@theme");
@@ -250,13 +226,12 @@ describe("a card painted in its reader's theme", () => {
     expect(rule, "the island's rule for its faint lines").not.toBeNull();
     expect(share).toBe(75);
     const listed = new Set([...rule![1].matchAll(/\.text-paper\\\/(\d+)/g)].map((m) => Number(m[1])));
-    // Every share under 75 that a profile's words are written at (a hover's or a placeholder's is not a line at rest).
+    // Every share under 75 that the older pieces still standing on a themed card are written at (a hover's or a placeholder's is not a line at rest).
     const written = new Set<number>();
-    for (const file of fs.readdirSync(path.join(ROOT, "components/community/profile")).filter((f) => f.endsWith(".tsx"))) {
-      for (const m of code(`components/community/profile/${file}`).matchAll(/(?<![\w:-])text-paper\/(\d+)\b/g)) written.add(Number(m[1]));
+    for (const file of ["components/community/CommunityAvatar.tsx", "components/community/ActionMenu.tsx", "components/campaigns/ProfileCampaigns.tsx", "components/billing/plusTry/TryProfile.tsx"]) {
+      for (const m of code(file).matchAll(/(?<![\w:-])text-paper\/(\d+)\b/g)) written.add(Number(m[1]));
     }
     const faint = [...written].filter((n) => n >= 40 && n < share).sort((a, b) => a - b);
-    expect(faint.length).toBeGreaterThan(6);
     expect(faint.filter((n) => !listed.has(n)), "shares the island leaves as the palette draws them").toEqual([]);
     // The two voices (app/pieces.css, which is read after this sheet) leave the card alone, so this rule is the one drawn.
     const quiet = /:is\(\.text-paper\\\/40[^{]*\{/.exec(fs.readFileSync(path.join(ROOT, "app/pieces.css"), "utf8"))?.[0];
@@ -266,28 +241,12 @@ describe("a card painted in its reader's theme", () => {
   it("holds 4.5:1 where its faint lines stand, on every house theme and grey", () => {
     const ink = (token(island, "--color-paper") ?? "#000000").replace("#", "");
     const white = [0, 2, 4].map((i) => parseInt(ink.slice(i, i + 2), 16)) as Rgb;
-    // The ground under each card's least kind faint line, the least kind hundredth under its letters,
-    // measured on the export with the theme painted by the card's own code (a reader's sheet with its
-    // verse, saint, parish and links; the same on every palette now, the card being its own island).
-    const GROUND: Record<string, Rgb> = {
-      gilded: [97, 82, 57],
-      paschal: [91, 46, 51],
-      theotokos: [46, 61, 87],
-      vespers: [66, 51, 75],
-      pentecost: [54, 76, 59],
-      theophany: [72, 81, 87],
-      night: [49, 49, 52],
-      smoke: [60, 60, 63],
-      stone: [72, 72, 76],
-      silver: [83, 83, 88],
-    };
-    expect(Object.keys(GROUND)).toEqual(expect.arrayContaining([...THEMES.map((t) => t.id), ...GREYS.map((g) => g.id)]));
-    for (const [theme, ground] of Object.entries(GROUND)) {
-      expect(onGround(white, share / 100, ground), `${theme}, at ${share} percent`).toBeGreaterThanOrEqual(4.5);
+    // On the theme's page and on its card, which is the lighter of the two (lib/profile/look.ts).
+    expect(Object.keys(THEME_LOOKS)).toEqual(expect.arrayContaining([...THEMES.map((t) => t.id), ...GREYS.map((g) => g.id)]));
+    const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as Rgb;
+    for (const [theme, look] of Object.entries(THEME_LOOKS)) {
+      for (const ground of [look.page, look.card]) expect(onGround(white, share / 100, rgb(ground)), `${theme}, at ${share} percent`).toBeGreaterThanOrEqual(4.5);
     }
-    // The least kind is the Favorite verse label in its panel's lit corner, on every one. What the card
-    // drew it in before on Candlelight, that palette's ink at the label's own 66, is 3.2:1 on the gilded card.
-    expect(onGround(paperOf('html[data-reading-mode="candlelight"]'), 0.66, GROUND.gilded)).toBeLessThan(4.5);
   });
 
   it("draws a theme's foot no lighter than the house's darkest feet, which keeps every house theme as it is", () => {
@@ -300,20 +259,8 @@ describe("a card painted in its reader's theme", () => {
       const top = readableThemeColor(pick)!;
       const foot = readableThemeAccent(top)!;
       expect(luminance(foot), pick).toBeLessThanOrEqual(THEME_ACCENT_MAX_LUMINANCE);
-      const ground = String(profileSurface({ ...gilded, themePrimary: top, themeAccent: top }).style?.background);
-      expect(ground, pick).toContain(`${top} 0%`);
-      expect(ground, pick).toContain(`${foot} 100%`);
     }
     expect(readableThemeAccent("#ff0000")).toMatch(/^#[0-9a-f]{2}0000$/);
     expect(readableThemeAccent("red")).toBeNull();
-    // And on it the faint lines hold: the ground under the least kind (the Favorite verse label again),
-    // measured on the export with each pick's foot so deepened. With the foot left at the top colour's
-    // limit, the same label read 2.87:1 on the white pick, and words at full ink on the panels 3.95:1.
-    const ink = (token(island, "--color-paper") ?? "#000000").replace("#", "");
-    const white = [0, 2, 4].map((i) => parseInt(ink.slice(i, i + 2), 16)) as Rgb;
-    const OWN: Record<string, Rgb> = { red: [139, 30, 30], white: [81, 81, 81], yellow: [85, 85, 30], cyan: [30, 91, 91] };
-    for (const [pick, ground] of Object.entries(OWN)) {
-      expect(onGround(white, share / 100, ground), `a reader's own ${pick}, at ${share} percent`).toBeGreaterThanOrEqual(4.5);
-    }
   });
 });

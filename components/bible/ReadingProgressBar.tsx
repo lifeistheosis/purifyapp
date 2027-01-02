@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { keepBookPlace } from "@/lib/bible/bookPlaces";
 import { arrivalVerse, readLastRead, verseOfHash, writeLastRead } from "@/lib/bible/lastRead";
 import { verseAtReadingPlace } from "@/lib/bible/verseInView";
 import { watchOwnScroll } from "@/lib/ui/ownScroll";
@@ -14,7 +15,8 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
  *   scroll, never through React state.
  * - The place (`purify:bible:last`, lib/bible/lastRead.ts), which the Bible
  *   tab opens on (1.8, the owner's pick A of r3-20, "Straight into the
- *   book") and every Continue reading row offers. This is its one writer.
+ *   book") and every Continue reading row offers. This is its one writer,
+ *   and the one of the place in each book (lib/bible/bookPlaces.ts).
  *
  * How the place is kept (the owner's note 68 of 2026-10-31). On build 85 a
  * reader who read John 3 down to verse 14 and left by any tap found it kept
@@ -66,7 +68,9 @@ export function ReadingProgressBar({
  lastWriteTs = Date.now();
  written = verse;
  pending = null;
- writeLastRead({ book: slug, bookName, chapter, verse, totalVerses, ts: lastWriteTs });
+ const place = { book: slug, bookName, chapter, verse, totalVerses, ts: lastWriteTs };
+ keepBookPlace(place);
+ writeLastRead(place);
  }
 
  // Throttle: write at most ~once/750ms so scrolling doesn't thrash

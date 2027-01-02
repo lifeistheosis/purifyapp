@@ -44,11 +44,28 @@ html[data-reading-mode="parchment"] .wrapped.dark-island {
  margin-inline: auto;
  padding: 10px var(--side) 0;
 }
+/* As in a saint's story: the tracks still to come are the ink, thin. */
 .wrapped .ui-track > i {
+ position: relative;
  overflow: hidden;
- background: var(--line);
+ background: none;
+}
+.wrapped .ui-track > i::before {
+ content: "";
+ position: absolute;
+ inset: 0;
+ background: var(--ink);
+ opacity: 0.38;
+}
+/* How many scenes there are is known when the year has been put together. */
+.wrapped .ui-track {
+ transition: opacity 260ms var(--ease-house);
+}
+.wrapped .ui-track[data-waits] {
+ opacity: 0;
 }
 .wrapped .ui-track b {
+ position: relative;
  display: block;
  height: 100%;
  border-radius: inherit;
@@ -93,9 +110,73 @@ html[dir="rtl"] .wrapped .ui-track b {
  line-height: 1.45;
  text-wrap: pretty;
 }
-/* The words come when the stones begin to lie. */
+/* The last scene's own button. */
+.wrapped-end {
+ margin-top: calc(var(--spacing) * 5);
+}
+/* What stands over the stones: in the box the picture is drawn in, of 360 by 440 points, as large as the room lets it be.
+   The layer is turned with the wall (lib/wrapped/play.ts), about the same point. */
+.wrapped-overs {
+ position: absolute;
+ inset: 0;
+ pointer-events: none;
+ transform-origin: var(--box-cx, 50%) var(--box-cy, 50%);
+ will-change: transform;
+}
+.wrapped-overs > div {
+ position: absolute;
+ inset: 0;
+}
+.wrapped-over {
+ position: absolute;
+ left: calc(var(--box-x, 0px) + var(--x) * var(--box-k, 1px));
+ top: calc(var(--box-y, 0px) + var(--y) * var(--box-k, 1px));
+ width: calc(var(--w) * var(--box-k, 1px));
+ height: calc(var(--h) * var(--box-k, 1px));
+ max-width: none;
+}
+.wrapped-over > svg {
+ width: 100%;
+ height: 100%;
+}
+.wrapped-verse {
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+ gap: calc(14 * var(--box-k, 1px));
+ text-align: center;
+}
+.wrapped-verse blockquote {
+ font-family: var(--font-serif);
+ font-size: calc(var(--size) * var(--box-k, 1px));
+ line-height: 1.38;
+ text-wrap: balance;
+}
+.wrapped-verse figcaption {
+ color: var(--quiet);
+ font-size: calc(16 * var(--box-k, 1px));
+}
+/* The words come when the stones begin to lie, and go at once when they lift again. */
 .wrapped-say {
  animation: wrapped-say 420ms var(--ease-house) both;
+}
+.wrapped-say[data-goes] {
+ animation: wrapped-goes 160ms ease-out both;
+}
+.wrapped-words > .wrapped-say[data-goes] {
+ position: absolute;
+ inset: 0 var(--side) auto;
+}
+/* From as far as they had come: who taps on at once never sees them flash. */
+@keyframes wrapped-goes {
+ from {
+  opacity: var(--from, 1);
+ }
+ to {
+  opacity: 0;
+  transform: translate3d(0, -4px, 0);
+ }
 }
 @keyframes wrapped-say {
  from {

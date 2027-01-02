@@ -26,6 +26,8 @@ export type Light = {
   pitch?: number;
   /** A band of light that goes once across it, from -0.3 (not there yet) to 1.3 (gone). */
   sweep?: number;
+  /** A finger on the wall: where it is, and how far the stones about it have risen to it, 0 to 1. */
+  finger?: readonly [number, number, number];
 };
 
 export type StonePainter = {
@@ -47,6 +49,7 @@ uniform vec4 lean;
 uniform float eye;
 uniform float seconds;
 uniform float sweep;
+uniform vec3 finger;
 uniform vec3 ground;
 uniform vec3 dark;
 uniform vec3 white;
@@ -65,10 +68,15 @@ void main() {
   vec2 cut = vec2(dice(seed + corner.x * 3.1 + corner.y * 7.7), dice(seed * 1.7 + corner.x * 5.3 - corner.y * 2.9)) - 0.5;
   vec2 size = turn.zw;
   float thick = min(size.x, size.y) * 0.62;
-  vec3 p = vec3((corner.xy + cut * 0.1) * size * (corner.z < 0.0 ? 0.88 : 1.0), corner.z * thick);
-  // Each lies a hair out of level, as the masters set them, so that the light finds another stone wherever it goes.
-  float over = turn.x + (dice(seed * 2.3) - 0.5) * 0.3;
-  float side = turn.y + (dice(seed * 3.9) - 0.5) * 0.3;
+  vec3 p = vec3((corner.xy * size + cut * min(size * 0.1, vec2(1.3))) * (corner.z < 0.0 ? 0.88 : 1.0), corner.z * thick);
+  // Each lies a hair out of level, as the masters set them, so that the light finds another stone wherever it goes. A
+  // large one less than a small one.
+  float loose = 0.3 * min(1.0, 11.0 / max(size.x, size.y));
+  // Under a finger they rise, and lean away from it, as grass does from a hand.
+  vec2 off = place.xy - finger.xy;
+  float near = finger.z * exp(-dot(off, off) / 4200.0);
+  float over = turn.x + (dice(seed * 2.3) - 0.5) * loose + near * sin(off.y * 0.05 + seed) * 0.5;
+  float side = turn.y + (dice(seed * 3.9) - 0.5) * loose + near * sin(off.x * 0.05 - seed) * 0.5;
   float co = cos(over), so = sin(over), cs = cos(side), ss = sin(side);
   float ca = cos(place.w), sa = sin(place.w);
   p = vec3(p.x, p.y * co - p.z * so, p.y * so + p.z * co);
@@ -79,7 +87,7 @@ void main() {
   f = vec3(f.x * cs + f.z * ss, f.y, f.z * cs - f.x * ss);
   f = leaned(vec3(f.x * ca - f.y * sa, f.x * sa + f.y * ca, f.z));
 
-  vec3 at = leaned(vec3(place.xy - stage.zw, place.z - thick * 0.5) + p);
+  vec3 at = leaned(vec3(place.xy - stage.zw, place.z - thick * 0.5 + near * 26.0) + p);
   float w = max(eye - at.z, 1.0);
   vec2 screen = at.xy * eye / w + stage.zw - stage.xy * 0.5;
   gl_Position = vec4(screen.x * 2.0 / stage.x, -screen.y * 2.0 / stage.y, (w - eye) / 2600.0, 1.0);
@@ -183,6 +191,7 @@ export function stonePainter(canvas: HTMLCanvasElement | OffscreenCanvas, most: 
   const uEye = at("eye");
   const uSeconds = at("seconds");
   const uSweep = at("sweep");
+  const uFinger = at("finger");
   const uGround = at("ground");
   const uDark = at("dark");
   const uWhite = at("white");
@@ -206,7 +215,7 @@ export function stonePainter(canvas: HTMLCanvasElement | OffscreenCanvas, most: 
       gl.uniform3f(uWhite, ...white);
       gl.clearColor(...ground, 1);
     },
-    paint(s, { seconds, yaw = 0, pitch = 0, sweep = -1 }, fresh = true) {
+    paint(s, { seconds, yaw = 0, pitch = 0, sweep = -1, finger = [0, 0, 0] }, fresh = true) {
       if (fresh) {
         n = Math.min(s.n, most);
         for (let i = 0, k = 0; i < n; i++, k += EACH) {
@@ -224,6 +233,7 @@ export function stonePainter(canvas: HTMLCanvasElement | OffscreenCanvas, most: 
       }
       gl.uniform1f(uSeconds, seconds);
       gl.uniform1f(uSweep, sweep);
+      gl.uniform3f(uFinger, ...finger);
       gl.uniform4f(uLean, Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch));
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       if (two) two.drawElementsInstanced(gl.TRIANGLES, order.length, gl.UNSIGNED_SHORT, 0, n);
@@ -275,8 +285,9 @@ export function flatPainter(canvas: HTMLCanvasElement | OffscreenCanvas): StoneP
         const seen = Math.max(0, Math.min(1, 1 + s.z[i] / 620)) ** 2;
         if (seen < 0.02 || eye - s.z[i] < eye * 0.12) continue;
         const cut = cutOf(i);
-        const over = s.over[i] + (sine(cut * 2.3) - 0.5) * 0.3;
-        const side = s.side[i] + (sine(cut * 3.9) - 0.5) * 0.3;
+        const loose = 0.3 * Math.min(1, 11 / Math.max(s.w[i], s.h[i]));
+        const over = s.over[i] + (sine(cut * 2.3) - 0.5) * loose;
+        const side = s.side[i] + (sine(cut * 3.9) - 0.5) * loose;
         const cs = Math.cos(side);
         const co = Math.cos(over);
         // The way its face looks, as the other painter has it.

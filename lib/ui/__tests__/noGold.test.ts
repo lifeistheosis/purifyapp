@@ -55,6 +55,10 @@ const ALLOWED: Record<string, string> = {
   "components/community/profile/AvatarFrame.tsx":
     "Plus profile cosmetics: the frames (the laurel, the halo, the candle and its flame)",
   "components/community/profile/art/frames.ts": "Plus profile cosmetics: the Nativity star and the Dormition lilies, drawn (note 54)",
+  "components/community/profile/art/band.ts": "Plus profile cosmetics: the gold threads of the Church's colors as cloth, and the gold leaf laid on them (N41)",
+  "components/community/profile/art/scenes.ts": "Plus profile cosmetics: the effects, drawn: gold dust, candles, the glasses of Pascha, a censer (N41)",
+  "components/community/profile/profile.css": "Plus profile cosmetics: the gold leaf's sheen and the candle's warmth over a reader's own picture (N41)",
+  "lib/profile/look.ts": "Plus profile cosmetics: the accents of the Church's themes (N41)",
   // The quote share pictures take colour (his word of 2026-10-30), a flame's
   // among them. Their looks are listed in lib/share/verseCard.ts, whose warm
   // ones are orange and olive and so need no place here; the drawing has gold.
@@ -76,10 +80,10 @@ const ALLOWED: Record<string, string> = {
 
 /**
  * Rules of app/globals.css that draw the Plus profile cosmetics, which may be
- * gold: the profile effects (gold dust, candlelight, Paschal embers), the name
- * colours (gold, gilded, dawn, royal) and the moving banners (shimmer, glow).
+ * gold: the name colours (gold, gilded, dawn, royal). The rest of a profile is
+ * drawn in its own files, named above.
  */
-const PLUS_CSS = /\.(?:pfx|name-color|banner-motion|banner-drift)\b|@keyframes\s+(?:pfx-|bm-|af-)/;
+const PLUS_CSS = /\.name-color\b/;
 
 // ── Reading a file ────────────────────────────────────────────────────────
 
@@ -404,7 +408,7 @@ describe("the gold scanner", () => {
   });
 
   it("knows a stylesheet rule's selector, so the Plus cosmetics' rules can be told apart", () => {
-    const css = ".pfx-gold-dust .pfx-p { background: #efd9a3; }\n.shop-lit { color: #efd9a3; }";
+    const css = ".name-color-gold { color: #efd9a3; }\n.shop-lit { color: #efd9a3; }";
     const found = findGold(css, "css");
     expect(found.map((f) => PLUS_CSS.test(f.context))).toEqual([true, false]);
   });
@@ -432,9 +436,9 @@ describe("no gold, yellow or amber in the app", () => {
 
   it("leaves the Plus profile cosmetics their gold in the stylesheet, and only those rules", () => {
     const css = hits.filter((h) => h.file === "app/globals.css");
-    expect(css.length).toBeGreaterThan(5);
+    expect(css.length).toBeGreaterThan(3);
     expect(css.every((h) => PLUS_CSS.test(h.context)), css.map((h) => `${h.line} ${h.context}`).join("\n")).toBe(true);
-    for (const rule of [".pfx-gold-dust", ".name-color-gold", ".name-color-gilded", ".banner-motion-shimmer"]) {
+    for (const rule of [".name-color-gold", ".name-color-gilded"]) {
       expect(css.some((h) => h.context.includes(rule)), rule).toBe(true);
     }
   });

@@ -18,7 +18,7 @@ import { useTranslationChoice } from "./TranslationList";
  * the pill does not.
  *
  * From build 98 note 7 (the owner: "incorporate the change Bible version with
- * this screen") it opens the books sheet on its versions (MobileChapterSheet,
+ * this screen") it opens the picker on its versions (picker/BookPicker.tsx,
  * lib/bible/booksSheet.ts), so the books and the versions are one sheet: the
  * same rows the ••• sheet and the computer's pill show (TranslationList), the
  * one being read checked, downloads with them, and the switch keeps the

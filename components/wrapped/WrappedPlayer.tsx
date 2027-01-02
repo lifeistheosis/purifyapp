@@ -5,7 +5,8 @@
 // on at once, a tap at the start side goes back, a finger held stops it, and so does the button beside the cross.
 //
 // The stones are drawn by lib/wrapped/play.ts, which tells React when a scene changes and never for a frame. What they
-// spell out is said in words too, for who hears the screen.
+// spell out is said in words too, for who hears the screen. An icon, the cross, a verse and a badge are never made of
+// stones: each stands over them in its own place, in one piece (./WrappedOver.tsx).
 
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -24,19 +25,39 @@ import { stoneColors } from "@/lib/wrapped/colors";
 import { useStandsStill } from "@/lib/wrapped/motion";
 import { Play, roomOf, type Place } from "@/lib/wrapped/play";
 import type { Scene } from "@/lib/wrapped/story";
+import { eyeOf } from "@/lib/wrapped/stones/flight";
 
+import { WrappedOver } from "./WrappedOver";
 import "./wrapped.css";
 
-/** A press shorter than this is a tap; longer, and it is a finger that holds the story. */
+/** A press shorter than this is a tap; longer, and it is a finger that holds the story. So is one that went further than this. */
 const TAP_MS = 220;
+const TAP_FAR = 14;
 
-export function WrappedPlayer({ story, onClose, end }: { story: readonly Scene[]; onClose: () => void; end?: ReactNode }) {
+const START: Place = { scene: 0, beat: 0 };
+const nameOf = (p: Place) => `${p.scene}.${p.beat}`;
+
+type Props = {
+  story: readonly Scene[];
+  /** The story has all its scenes. Until then it is the first stone, which waits (lib/wrapped/story.ts, waiting). */
+  whole: boolean;
+  /** One more than before: from the last picture the stones fly back to the first. */
+  round: number;
+  onClose: () => void;
+  /** What stands under the last words. */
+  end: ReactNode;
+};
+
+export function WrappedPlayer({ story, whole, round, onClose, end }: Props) {
   const { t } = useTranslate();
   const root = useRef<HTMLDivElement>(null);
   const room = useRef<HTMLDivElement>(null);
+  const over = useRef<HTMLDivElement>(null);
   const tracks = useRef<HTMLDivElement>(null);
   const play = useRef<Play | null>(null);
-  const [place, setPlace] = useState<Place>({ scene: 0, beat: 0 });
+  const telling = useRef(story);
+  // Where the story is, and where it just was: those words go as the others come.
+  const [[place, was], setPlaces] = useState<[Place, Place | null]>([START, null]);
   const [paused, setPaused] = useState(false);
   const still = useStandsStill();
 
@@ -57,29 +78,36 @@ export function WrappedPlayer({ story, onClose, end }: { story: readonly Scene[]
   useEffect(() => {
     const el = root.current;
     const box = room.current;
-    if (!el || !box) return;
+    const layer = over.current;
+    if (!el || !box || !layer) return;
     // A canvas of its own each time: one that has let go of the phone's graphics chip gets it no second time.
     const canvas = document.createElement("canvas");
     canvas.className = "wrapped-wall";
     canvas.setAttribute("aria-hidden", "true");
     el.prepend(canvas);
-    const fills = [...(tracks.current?.querySelectorAll<HTMLElement>("b") ?? [])];
     const p = new Play({
       canvas,
-      story,
+      over: layer,
+      story: telling.current,
       family: getComputedStyle(el).fontFamily,
       colors: stoneColors(el),
       still,
       slow: isSlowDevice(),
-      onPlace: setPlace,
-      onFill: (scene, share) => fills[scene]?.style.setProperty("transform", `scaleX(${share})`),
+      onPlace: (now) => {
+        for (const say of el.querySelectorAll<HTMLElement>(".wrapped-say")) say.style.setProperty("--from", getComputedStyle(say).opacity);
+        setPlaces(([last]) => (nameOf(last) === nameOf(now) ? [now, null] : [now, last]));
+      },
+      onFill: (scene, share) => (tracks.current?.children[scene]?.firstElementChild as HTMLElement | undefined)?.style.setProperty("transform", `scaleX(${share})`),
       onTick: haptic,
     });
     play.current = p;
     let gone = false;
     const measure = () => {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      if (!gone && el.clientWidth) p.measure(roomOf({ width: el.clientWidth, height: el.clientHeight }, box.getBoundingClientRect(), dpr));
+      if (gone || !el.clientWidth) return;
+      const r = roomOf({ width: el.clientWidth, height: el.clientHeight }, box.getBoundingClientRect(), Math.min(2, window.devicePixelRatio || 1));
+      // What stands over the stones stands in the same box, at the same size, and is turned about the same point.
+      for (const [name, px] of Object.entries({ k: r.k, x: r.x, y: r.y, cx: r.stage.cx, cy: r.stage.cy, eye: eyeOf(r.stage) })) layer.style.setProperty(`--box-${name}`, `${px}px`);
+      p.measure(r);
     };
     // The stones are laid after the letters, so the letters have to be there.
     void document.fonts.load(`850 100px ${getComputedStyle(el).fontFamily}`, "0123456789").catch(() => {}).then(measure);
@@ -94,9 +122,16 @@ export function WrappedPlayer({ story, onClose, end }: { story: readonly Scene[]
       canvas.remove();
       play.current = null;
     };
-  }, [story, still]);
+  }, [still]);
 
-  useEffect(() => play.current?.hold("button", paused), [paused, story, still]);
+  useEffect(() => {
+    telling.current = story;
+    play.current?.tell(story);
+  }, [story]);
+  useEffect(() => play.current?.hold("button", paused), [paused, still]);
+  useEffect(() => {
+    if (round) play.current?.again();
+  }, [round]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -116,26 +151,35 @@ export function WrappedPlayer({ story, onClose, end }: { story: readonly Scene[]
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  const press = useRef<{ at: number; id: number } | null>(null);
+  const press = useRef<{ at: number; id: number; x: number; y: number } | null>(null);
   const down = (e: PointerEvent) => {
     if ((e.target as Element).closest("a, button, [data-own-touch]") || press.current) return;
-    press.current = { at: e.timeStamp, id: e.pointerId };
+    press.current = { at: e.timeStamp, id: e.pointerId, x: e.clientX, y: e.clientY };
     play.current?.hold("finger", true);
+    play.current?.touch(e.clientX, e.clientY);
+  };
+  const move = (e: PointerEvent) => {
+    if (press.current?.id === e.pointerId) play.current?.touch(e.clientX, e.clientY);
   };
   const up = (e: PointerEvent, tap: boolean) => {
     if (press.current?.id !== e.pointerId) return;
-    const short = e.timeStamp - press.current.at < TAP_MS;
+    const { at, x, y } = press.current;
+    const short = e.timeStamp - at < TAP_MS && Math.hypot(e.clientX - x, e.clientY - y) < TAP_FAR;
     press.current = null;
     play.current?.hold("finger", false);
+    play.current?.letGo();
     if (!tap || !short || !root.current) return;
     const share = e.clientX / root.current.clientWidth;
     play.current?.step((document.documentElement.dir === "rtl" ? 1 - share : share) < 0.3 ? -1 : 1);
   };
 
   const scene = story[place.scene] ?? story[0];
-  const beat = scene.beats[place.beat] ?? scene.beats[0];
   const last = place.scene === story.length - 1;
   const clock = !still && !(last && place.beat === scene.beats.length - 1);
+  const shown = [was && !still ? was : null, place].flatMap((p) => {
+    const beat = p && story[p.scene]?.beats[p.beat];
+    return beat ? [{ name: nameOf(p), beat, goes: p === was }] : [];
+  });
 
   return createPortal(
     <div
@@ -145,16 +189,18 @@ export function WrappedPlayer({ story, onClose, end }: { story: readonly Scene[]
       aria-label={t("wrappedNew.name")}
       tabIndex={-1}
       data-scene={scene.id}
+      data-place={nameOf(place)}
       data-held={paused || undefined}
       data-still={still || undefined}
       className="wrapped dark-island"
       onPointerDown={down}
+      onPointerMove={move}
       onPointerUp={(e) => up(e, true)}
       onPointerCancel={(e) => up(e, false)}
       onContextMenu={(e) => e.preventDefault()}
     >
       <div className="wrapped-top">
-        <div ref={tracks} className="ui-track" aria-hidden="true">
+        <div ref={tracks} className="ui-track" aria-hidden="true" data-waits={!whole || undefined}>
           {story.map((s) => (
             <i key={s.id}>
               <b />
@@ -168,22 +214,35 @@ export function WrappedPlayer({ story, onClose, end }: { story: readonly Scene[]
             </button>
           ) : null}
           <button type="button" className="ui-icon" aria-label={t("wrappedNew.close")} onClick={onClose}>
-            <Close size={24} />
+            <Close size={22} />
           </button>
         </div>
       </div>
+      <div ref={over} className="wrapped-overs">
+        {shown.map(({ name, beat, goes }) =>
+          beat.over ? (
+            <div key={name} data-goes={goes || undefined} className="wrapped-say" style={{ animationDelay: goes ? undefined : `${Math.round(beat.ms * 0.8)}ms` }}>
+              {beat.over.map((o, i) => (
+                <WrappedOver key={i} over={o} />
+              ))}
+            </div>
+          ) : null,
+        )}
+      </div>
       <div ref={room} className="wrapped-room" />
       <div className="wrapped-words" aria-live="polite">
-        {beat.words ? (
-          <div key={`${place.scene}.${place.beat}`} className="wrapped-say" style={{ animationDelay: still ? "0ms" : `${Math.round(beat.ms * 0.62)}ms` }}>
-            <h2 className="wrapped-head">
-              {beat.words.spoken ? <span className="sr-only">{beat.words.spoken} </span> : null}
-              {beat.words.head}
-            </h2>
-            {beat.words.line ? <p className="wrapped-line">{beat.words.line}</p> : null}
-          </div>
-        ) : null}
-        {last ? end : null}
+        {shown.map(({ name, beat: { words, ms }, goes }) =>
+          words ? (
+            <div key={name} data-goes={goes || undefined} aria-hidden={goes || undefined} className="wrapped-say" style={{ animationDelay: goes ? undefined : `${Math.round(ms * 0.62)}ms` }}>
+              <h2 className="wrapped-head">
+                {words.spoken ? <span className="sr-only">{words.spoken} </span> : null}
+                {words.head}
+              </h2>
+              {words.line ? <p className="wrapped-line">{words.line}</p> : null}
+            </div>
+          ) : null,
+        )}
+        {last && whole ? end : null}
       </div>
     </div>,
     document.body,

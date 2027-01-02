@@ -138,19 +138,13 @@ describe("the catalog", () => {
     }
   });
 
-  it("every animated banner is drawn, and holds still on the motion switch", () => {
-    for (const m of BANNER_MOTIONS) {
-      expect(m).toMatch(/^[a-z0-9-]{1,40}$/);
-      expect(CSS).toContain(`.banner-motion-${m}`);
-    }
-    expect(CSS).toContain(':where([data-motion="reduce"]) .banner-motion::before');
-    expect(CSS).toContain(':where([data-motion="reduce"]) .banner-drift-img');
-  });
-
-  it("every effect is drawn by a stylesheet rule, and every one holds still on the motion switch", () => {
-    for (const fx of [...EFFECTS, ...SEASONAL_EFFECTS]) expect(CSS).toContain(`.pfx-${fx} .pfx-p`);
-    expect(CSS).toContain(':where([data-motion="reduce"]) .pfx .pfx-p');
-    expect(CSS).toContain(':where([data-motion="reduce"]) .af-flame');
+  it("every moving banner and every effect is an id of its own, drawn in the profile's own stylesheet and drawings (band.test.ts)", () => {
+    for (const id of [...BANNER_MOTIONS, ...EFFECTS, ...SEASONAL_EFFECTS]) expect(id).toMatch(/^[a-z0-9-]{1,40}$/);
+    const own = fs.readFileSync(path.join(process.cwd(), "components/community/profile/profile.css"), "utf8");
+    for (const m of BANNER_MOTIONS.filter((x) => x !== "drift")) expect(own, m).toContain(`.pf-lit[data-light="${m}"]`);
+    expect(own).toContain(".pf-weave[data-drift]");
+    // The shared stylesheet carries none of it any more: what is left there is the names' colors, which the feed wears.
+    expect(CSS).not.toMatch(/\.pfx|\.banner-motion|\.banner-drift|\.profile-(top|banner|cloth|medal)|\.af-flame/);
   });
 });
 
