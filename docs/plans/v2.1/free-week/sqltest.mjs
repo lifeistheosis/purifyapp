@@ -3,8 +3,10 @@
 // the project's own files for the Plus table, Pro, the Community mark, the email columns and Plus for life, then the free
 // week's file twice (it must run twice), then every kind of account goes through the week and out again: the start (and
 // two starts at once), a renewal, a cancellation, a plan's end, a purchase and a gift during the week, Plus for life
-// bought and refunded, the end by the real timer (pg_cron, as on Supabase), and the way back. What the daily email job
-// makes of the rows is lib/email/__tests__/freeWeek.test.ts. Needs Postgres 16 with pg_cron on this machine, run as root.
+// bought and refunded, the end by the real timer (pg_cron, as on Supabase), and the way back. Then everyone who has Plus
+// of their own, one of each kind, whose row the end must not write at all, and a purchase that lands in the very moment of
+// it, from either side. What the daily email job makes of the rows is lib/email/__tests__/freeWeek.test.ts. Needs Postgres
+// 16 with pg_cron on this machine, run as root.
 //
 //   node docs/plans/v2.1/free-week/sqltest.mjs
 //   node docs/plans/v2.1/free-week/sqltest.mjs --paste    print what the owner pastes: the file without its comments,
@@ -82,10 +84,12 @@ const close = () => {
   try { asPg(`${BIN}/pg_ctl -D ${dir}/data -m immediate stop >/dev/null`); } catch { /* never started */ }
   fs.rmSync(dir, { recursive: true, force: true });
 };
+const timeComes = () =>
+  q(`update public.plus_weeks set ends_at = now() - interval '1 minute' where kind = 'running' and settled_at is null;
+     update public.entitlements e set plus_until = w.ends_at from public.plus_weeks w where w.user_id = e.user_id and w.kind = 'running' and w.settled_at is null and e.plus_source = 'comp'`);
 /** The week's time comes, and the timer, set to look every second, does the rest. */
 const timerEnds = async () => {
-  q(`update public.plus_weeks set ends_at = now() - interval '1 minute' where kind = 'running' and settled_at is null;
-     update public.entitlements e set plus_until = w.ends_at from public.plus_weeks w where w.user_id = e.user_id and w.kind = 'running' and e.plus_source = 'comp'`);
+  timeComes();
   q("select cron.alter_job(jobid, schedule := '1 second') from cron.job where jobname = 'plus-week-end'");
   for (const t0 = Date.now(); Date.now() - t0 < 20000 && q("select count(*) from public.plus_weeks where kind = 'running' and settled_at is null") !== "0"; ) await new Promise((r) => setTimeout(r, 200));
   await new Promise((r) => setTimeout(r, 300));
@@ -244,6 +248,81 @@ try {
   check("the paste a second time: the same, and nothing twice", `${send().stdout.trim().split("\n").pop().split("|").slice(0, 3).join("|")} ${q("select count(*) from public.entitlements")}`, "2|1|0 3");
   await timerEnds();
   check("its timer ends the week by itself, and only the member's own row is left", `${q("select string_agg(plus_source, ',') from public.entitlements")} ${q("select count(*) from cron.job")}`, "google 0");
+
+  // Everyone with Plus of their own, on a server of their own. The start leaves the row as it is, or seven days longer
+  // where Plus was given with an end (after a Pro that was given, the seven days are Plus). The end does not write it at
+  // all: its updated_at is the same to the microsecond.
+  close();
+  open();
+  const OWN = [
+    // who, from where, days of Plus left, days of Pro left, does it renew, did a charge fail
+    ["pays on Google Play", "google", 20, null, true],
+    ["pays on the App Store", "apple", 12, null, true],
+    ["pays on the website", "stripe", 300, null, true],
+    ["renews three hours after the end", "google", 0.125, null, true],
+    ["turned renewal off, and is paid to a later day", "google", 9, null, false],
+    ["is on trial", "apple", 2, null, true],
+    ["has a failed card, in the store's days of grace", "apple", 6, null, false, true],
+    ["pays for Pro", "stripe", 25, 25, true],
+    ["pays for Pro on top of a longer Plus", "stripe", 300, 25, true],
+    ["was given Plus for good", "comp", 27000, null, null],
+    ["has Plus from before the paywall", "legacy", 27000, null, null],
+    ["has a gift with days left", "gift", 30, null, null],
+    ["was given Plus with days left", "comp", 30, null, null],
+    ["was given Pro with days left", "comp", 30, 30, null],
+    ["has Plus for life", "life"],
+    // Free as the week began, and theirs since.
+    ["bought in the week", "week"],
+    ["bought Pro in the week", "week-pro"],
+  ];
+  const day = (d) => (d === null ? "null" : `now() + interval '${d * 24} hours'`);
+  q(`insert into auth.users (id) select ('00000000-0000-0000-0000-' || lpad(n::text, 12, '0'))::uuid from generate_series(1, ${OWN.length + 4}) n;
+     insert into public.profiles (id) select id from auth.users;
+     insert into public.entitlements (user_id, plus_until, plus_source, pro_until, auto_renew, billing_issue_at) values
+       ${OWN.flatMap(([, from, plus, pro, renews, failed], i) => (plus === undefined ? [] : [`('${id(i + 1)}', ${day(plus)}, '${from}', ${day(pro)}, ${renews}, ${failed ? "now() - interval '1 day'" : "null"})`])).join(", ")};
+     select public.grant_plus_lifetime('${id(OWN.findIndex(([, from]) => from === "life") + 1)}', 'cs_own', 'pi_own', 24900, null, null)`);
+  const held = (rows, i) => JSON.stringify(rows.find((r) => r.user_id === id(i + 1)) ?? "no row");
+  const asTheyWere = snap();
+  q(WEEK);
+  q(START);
+  for (const [i, [, from]] of OWN.entries()) if (from.startsWith("week")) event(i + 1, "now() + interval '30 days'", "google", from === "week-pro");
+  const inTheWeek = snap();
+  await timerEnds();
+  const afterTheEnd = snap();
+  for (const [i, [who, from, plus]] of OWN.entries()) {
+    const longer = (from === "gift" || from === "comp") && plus < 27000;
+    const before = JSON.parse(held(asTheyWere, i)), during = JSON.parse(held(inTheWeek, i));
+    const added = (k) => Math.round((Date.parse(during[k]) - Date.parse(before[k])) / 86_400_000);
+    const start = from.startsWith("week") ? access(i + 1) === "true google" : longer ? added("plus_until") === 7 && before.pro_until === during.pro_until : held(asTheyWere, i) === held(inTheWeek, i);
+    check(`${who}: theirs through the week${longer ? ", seven days longer" : ""}, and the end does not touch the row`, `${start} ${held(inTheWeek, i) === held(afterTheEnd, i)} ${access(i + 1).split(" ")[0]}`, "true true true");
+  }
+  check("the four who have nothing of their own are as they were: no row", q(`select count(*) from public.entitlements where user_id > '${id(OWN.length)}'`), 0);
+
+  // A purchase in the very moment of the end, written as the webhook writes it (lib/billing/webhookGrant.ts): the row is
+  // changed where it stands, and made when there is none. One reader never had a row, and one left Plus long ago.
+  const [NEW, LEFT] = [OWN.length + 1, OWN.length + 2];
+  const buys = (n) => `do $$ begin
+    update public.entitlements set plus_until = now() + interval '30 days', plus_source = 'google', updated_at = now() where user_id = '${id(n)}';
+    if not found then insert into public.entitlements (user_id, plus_until, plus_source, updated_at) values ('${id(n)}', now() + interval '30 days', 'google', now()); end if;
+  end $$;`;
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  for (const [order, first, then] of [
+    ["the purchase is being written as the end comes", (n) => `begin; ${buys(n)} select pg_sleep(1); commit;`, () => "select public.end_plus_weeks()"],
+    ["the end is being written as the purchase comes", () => "begin; select public.end_plus_weeks(); select pg_sleep(1); commit;", buys],
+  ]) for (const [who, n] of [["a reader who never had Plus", NEW], ["one who left long ago", LEFT]]) {
+    q(`insert into public.entitlements (user_id, plus_until, plus_source) values ('${id(LEFT)}', now() - interval '80 days', 'google') on conflict (user_id) do update set plus_until = excluded.plus_until, plus_source = excluded.plus_source;
+       update public.entitlements set plus_until = now() - interval '80 days', plus_source = 'google' where user_id = '${id(NEW)}'`);
+    q(`select * from public.start_plus_week('crossing-${n}-${order.slice(4, 7)}', now() + interval '7 days')`);
+    q("select cron.unschedule('plus-week-end')");
+    timeComes();
+    const t0 = Date.now();
+    const one = qAsync(first(n));
+    await pause(300);
+    q(then(n));
+    const waited = Date.now() - t0;
+    const said = await one;
+    check(`${order}, ${who}: it waits for the other, and what they bought stands`, `${waited > 900} ${/ERROR/.test(said)} ${access(n)} ${days(n)}`, "true false true google 30.00");
+  }
 } finally {
   close();
 }
